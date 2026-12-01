@@ -309,15 +309,20 @@
   <footer>结果由规则引擎推导，供教学参考；条件不足时请以多分支结果为准。</footer>
 </main>
 
+<!-- pages-runtime -->
 <script>
 const $ = (id) => document.getElementById(id);
 let MODE = "react";
 let TEMP = "", MEDIUM = "水溶液", DTEMP = "", DCOND = "";
 
 /* ---------- 化学式排版：下标 / 电荷上标 ---------- */
+function escapeHtml(text){
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 function pretty(text){
   if (!text) return "";
-  let s = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let s = escapeHtml(text);
   // 条件标注 =Δ= 高亮
   s = s.replace(/=([^=]{1,14})=/g, '<span class="cond">=$1=</span>');
   // 电荷 ^2- / ^+ 之类
@@ -370,8 +375,13 @@ $("b").addEventListener("input", syncLabels);
 let EXAMPLES = {reactions: [], decompose: []};
 async function loadExamples(){
   if (!EXAMPLES.reactions.length){
-    const r = await fetch("/api/examples");
-    EXAMPLES = await r.json();
+    $("ex-list").textContent = "正在加载示例…";
+    try {
+      EXAMPLES = await request("examples");
+    } catch (error) {
+      $("ex-list").textContent = error.message;
+      return;
+    }
   }
   const list = MODE === "react" ? EXAMPLES.reactions : EXAMPLES.decompose;
   $("ex-title").textContent = MODE === "react" ? "快速示例" : "分解反应示例";
@@ -390,6 +400,7 @@ async function loadExamples(){
         $("conc-b").value = (ex.concentration || {})[ex.b] || "";
         $("amt-a").value = (ex.amounts || {})[ex.a] || "";
         $("amt-b").value = (ex.amounts || {})[ex.b] || "";
+        $("ratio").value = ex.ratio || "";
         syncLabels();
         runPredict();
       } else {
@@ -425,7 +436,7 @@ function eqBlock(eq, idx, total){
   return `<div class="step">
     ${label}
     <div class="eq">${pretty(eq.text)}
-      <button class="copy" data-copy="${eq.text.replace(/"/g,"&quot;")}">复制</button>
+      <button class="copy" data-copy="${escapeHtml(eq.text)}">复制</button>
     </div>
     ${ionic}
     ${notes ? `<div class="notes">${notes}</div>` : ""}
@@ -436,12 +447,12 @@ function eqBlock(eq, idx, total){
 function renderResult(data){
   const box = $("result");
   if (data.error){
-    box.innerHTML = `<div class="banner err">${data.error}</div>`;
+    box.innerHTML = `<div class="banner err">${escapeHtml(data.error)}</div>`;
     return;
   }
   if (!data.can_react){
     box.innerHTML = `<div class="card"><div class="banner neutral">
-      <strong>不发生反应</strong><br>${data.reason || "未满足反应条件"}</div></div>`;
+      <strong>未预测到反应</strong><br>${escapeHtml(data.reason || "未满足反应条件")}</div></div>`;
     return;
   }
   let html = "";
@@ -452,15 +463,15 @@ function renderResult(data){
   }
   data.branches.forEach((br, i) => {
     const assumed = Object.entries(br.assumed || {})
-      .map(([k, v]) => `<span class="assume">${k} ${v}</span>`).join(" ");
+      .map(([k, v]) => `<span class="assume">${escapeHtml(k)} ${escapeHtml(v)}</span>`).join(" ");
     const head = `<div class="branch-head">
         ${data.branches.length > 1 ? `<span class="branch-no">分支 ${i + 1}</span>` : ""}
         ${assumed}
-        ${br.description ? `<span class="meta">${br.description}</span>` : ""}
+        ${br.description ? `<span class="meta">${escapeHtml(br.description)}</span>` : ""}
       </div>`;
     let body = "";
     if (!br.reacts){
-      body = `<div class="banner neutral">${br.description || "该条件下不反应"}</div>`;
+      body = `<div class="banner neutral">${escapeHtml(br.description || "该条件下未预测到反应")}</div>`;
     } else {
       const steps = br.steps.map((e, j) => eqBlock(e, j + 1, br.steps.length)).join("");
       const overall = br.overall
@@ -485,11 +496,13 @@ function renderResult(data){
 }
 
 /* ---------- 请求 ---------- */
-async function post(url, payload){
-  const r = await fetch(url, {
+async function request(route, payload){
+  if (window.chemRequest) return window.chemRequest(route, payload);
+  const r = await fetch(`/api/${route}`, payload === undefined ? undefined : {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify(payload)
   });
+  if (!r.ok) throw new Error("预测服务暂时无法使用，请重试。");
   return r.json();
 }
 
@@ -514,9 +527,11 @@ async function runPredict(){
   }
   $("go").disabled = true; $("go").textContent = "推理中…";
   try {
-    const data = await post("/api/predict", payload);
+    const data = await request("predict", payload);
     renderResult(data);
     if (data.can_react) remember(`${payload.a} + ${payload.b}`, payload);
+  } catch (error) {
+    renderResult({error: error.message});
   } finally {
     $("go").disabled = false; $("go").textContent = "预 测 反 应";
   }
@@ -527,10 +542,12 @@ async function runDecompose(){
   if (!formula){ renderResult({error: "请填写物质化学式"}); return; }
   $("dgo").disabled = true; $("dgo").textContent = "推理中…";
   try {
-    const data = await post("/api/decompose",
+    const data = await request("decompose",
       {formula, temperature: DTEMP, condition: DCOND});
     renderResult(data);
     if (data.can_react) remember(`${formula} 分解`, {mode:"decompose", formula, temperature: DTEMP});
+  } catch (error) {
+    renderResult({error: error.message});
   } finally {
     $("dgo").disabled = false; $("dgo").textContent = "预 测 分 解";
   }

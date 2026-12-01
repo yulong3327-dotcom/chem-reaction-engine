@@ -1,0 +1,54 @@
+name: Publish teacher trial
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "chemengine/**"
+      - "webapp/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get browser Python runtime
+        run: |
+          mkdir -p runtime-build
+          npm pack pyodide@0.27.7 --pack-destination runtime-build
+          tar -xzf runtime-build/pyodide-0.27.7.tgz -C runtime-build
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/pyodide/pyodide/0.27.7/LICENSE -o runtime-build/package/LICENSE-PYODIDE
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/python/cpython/v3.12.7/LICENSE -o runtime-build/package/LICENSE-PYTHON
+      - run: python webapp/build_pages.py _site runtime-build/package
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

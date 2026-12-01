@@ -79,6 +79,8 @@ demo.py                  # 13 个用例的演示输出
 
 ## 网页界面（交给老师实测）
 
+教师可以直接打开 [在线试用页](https://yulong3327-dotcom.github.io/chem-reaction-engine/)。预测在浏览器中运行，打开网页后即可输入化学式和反应条件。
+
 双击 `启动界面.bat`，或在项目根目录运行：
 
 ```bash
