@@ -370,7 +370,8 @@
     "C6H5COOH": "weak_acid",
     "H2C2O4": "weak_acid",
     "C2H2": "gas",
-    "SiH4": "gas"
+    "SiH4": "gas",
+    "HAlO2": "weak_acid"
   },
   "strong_acids": [
     "HCl",
@@ -472,7 +473,8 @@
     "CH3COO-": "CH3COOH",
     "HCOO-": "HCOOH",
     "C6H5COO-": "C6H5COOH",
-    "C2O4^2-": "H2C2O4"
+    "C2O4^2-": "H2C2O4",
+    "AlO2-": "HAlO2"
   },
   "cation_to_base": {
     "NH4+": "NH3·H2O"
@@ -805,7 +807,13 @@
       "ox": "ClO3-",
       "red": "Cl-",
       "rank": 1.4,
-      "requires": "H+"
+      "requires": "H+",
+      "deep_oxidation": {
+        "S": "SO4^2-",
+        "S2-": "S",
+        "HS-": "S",
+        "H2S": "S"
+      }
     },
     {
       "ox": "ClO-",
@@ -817,6 +825,12 @@
         "when_red": [
           "Cl-"
         ]
+      },
+      "deep_oxidation": {
+        "S": "SO4^2-",
+        "S2-": "S",
+        "HS-": "S",
+        "H2S": "S"
       }
     },
     {
@@ -852,7 +866,13 @@
     {
       "ox": "Cl2",
       "red": "Cl-",
-      "rank": 2
+      "rank": 2,
+      "deep_oxidation": {
+        "S": "SO4^2-",
+        "H2S": "S",
+        "S2-": "S",
+        "HS-": "S"
+      }
     },
     {
       "ox": "NO2",
@@ -930,7 +950,18 @@
       "ox": "SO2",
       "red": "S",
       "rank": 6.8,
-      "ox_active": false
+      "ox_active": false,
+      "ox_in": [
+        "NO3-",
+        "Cl2",
+        "F2",
+        "ClO-",
+        "ClO3-",
+        "MnO4-",
+        "Cr2O7^2-",
+        "O3",
+        "PbO2"
+      ]
     },
     {
       "ox": "S",
@@ -963,7 +994,10 @@
       "ox": "H+",
       "red": "H2",
       "rank": 10,
-      "acid_only": true
+      "acid_only": true,
+      "ox_in": [
+        "F2"
+      ]
     },
     {
       "ox": "Fe2+",
@@ -3277,7 +3311,8 @@
         "加热",
         "高温"
       ],
-      "condition_label": "催化剂"
+      "condition_label": "催化剂",
+      "non_aqueous": true
     },
     {
       "id": "nh3-cl2-little",
@@ -3288,7 +3323,8 @@
       "products": [
         "N2",
         "HCl"
-      ]
+      ],
+      "non_aqueous": true
     },
     {
       "id": "nh3-o2-pure",
@@ -6031,7 +6067,19 @@
         "S",
         "SO2",
         "H2O"
-      ]
+      ],
+      "coeffs": {
+        "reactants": {
+          "Na2S": 1,
+          "H2SO4": 2
+        },
+        "products": {
+          "Na2SO4": 1,
+          "S": 1,
+          "SO2": 1,
+          "H2O": 2
+        }
+      }
     },
     {
       "id": "feso4-h2so4-conc",

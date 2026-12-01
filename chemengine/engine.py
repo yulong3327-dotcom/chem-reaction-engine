@@ -151,6 +151,10 @@ class ReactionEngine:
             break
         if eq is None and cond.medium == MEDIUM_AQUEOUS:
             eq = self._redox_multi(subs, cond)
+        if eq is None and cond.medium == MEDIUM_AQUEOUS:
+            chained = self._multi_pairwise(subs, cond)
+            if chained is not None:
+                return ReactionResult(can_react=True, branches=[chained])
         if isinstance(eq, _NoReaction):
             return ReactionResult(can_react=False, reason=eq.reason)
         if eq is None:
@@ -159,6 +163,51 @@ class ReactionEngine:
                 reason="未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应",
             )
         return ReactionResult(can_react=True, branches=[ReactionBranch(steps=[eq])])
+
+    def _multi_pairwise(
+        self, subs: list[Substance], cond: Condition
+    ) -> ReactionBranch | None:
+        """多反应物兜底：水作溶剂时化归为双反应物；否则按"两两反应 + 产物再与第三者反应"串联。
+
+        NaAlO2 + CO2 + H2O -> 等价于 NaAlO2 + CO2（水溶液）；
+        CaCl2 + NaHCO3 + NaOH -> NaHCO3 + NaOH = Na2CO3 + H2O，Na2CO3 + CaCl2 = CaCO3↓ + 2NaCl。
+        要求每种反应物都被消耗，否则不判反应（避免把旁观物质当成反应物）。
+        """
+        non_water = [s for s in subs if s.formula != "H2O"]
+        if len(non_water) == 2 and len(subs) == 3:
+            first = self._react_once(non_water[0], non_water[1], cond)
+            if first is None or isinstance(first, _NoReaction) or first.non_aqueous:
+                return None
+            return ReactionBranch(steps=[first])
+        if len(non_water) != 3 or len(subs) != 3:
+            return None
+        for i in range(3):
+            for j in range(i + 1, 3):
+                k = 3 - i - j
+                eq1 = self._react_once(subs[i], subs[j], cond)
+                if (eq1 is None or isinstance(eq1, _NoReaction) or eq1.non_aqueous
+                        or not eq1.ionic_text or eq1.condition_label):
+                    continue
+                for _, pf in eq1.products:
+                    if pf == "H2O":
+                        continue
+                    try:
+                        prod = self.parser.parse(pf)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    eq2 = self._react_once(subs[k], prod, cond)
+                    if (eq2 is None or isinstance(eq2, _NoReaction) or eq2.non_aqueous
+                            or not eq2.ionic_text or eq2.condition_label):
+                        continue
+                    try:
+                        overall = self._combine_steps([eq1, eq2], cond)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    used = set(overall.reactant_dict())
+                    if not all(s.formula in used for s in subs):
+                        continue
+                    return ReactionBranch(steps=[eq1, eq2], overall=overall)
+        return None
 
     def predict_decomposition(
         self,
@@ -405,10 +454,39 @@ class ReactionEngine:
                 nxt = self._next_chain_step(excess_sub, br.steps, cond)
                 if nxt is None:
                     break
+                # 总式里若同时剩下碱和酸（NaOH 与 HClO/H2SO4），说明链式推理顺序有误，止于上一步
+                try:
+                    trial = self._combine_steps(br.steps + [nxt], cond)
+                except Exception:  # noqa: BLE001
+                    break
+                if self._acid_base_coexist(trial.product_dict()):
+                    break
                 br.steps.append(nxt)
         if len(br.steps) > 1:
             br.overall = self._combine_steps(br.steps, cond)
         return br
+
+    def _acid_base_coexist(self, products) -> bool:
+        kb = self.kb
+        acids = kb.strong_acids | {k for k, v in kb.molecular_substances.items()
+                                   if v == "weak_acid"}
+        has_base = any(p in kb.strong_bases for p in products)
+        if not has_base:
+            return False
+        if any(p in acids for p in products):
+            return True
+        # 强碱与"氢氧化物难溶"的金属盐共存（KOH 与 MnI2）同样自相矛盾
+        for p in products:
+            try:
+                sp = self.parser.parse(p)
+            except Exception:  # noqa: BLE001
+                continue
+            cat = sp.cation
+            if (cat is not None and sp.anion is not None and sp.anion.formula != "OH-"
+                    and cat.formula not in ("H+", "NH4+")
+                    and kb.solubility(cat.formula, "OH-") == "insoluble"):
+                return True
+        return False
 
     def _combine_with_source(
         self, steps: list[Equation], base_f: str, cond: Condition
@@ -490,8 +568,14 @@ class ReactionEngine:
                 except Exception:
                     continue
                 nxt = self._react_once(excess_sub, prod_sub, cond)
-                if nxt is not None and not isinstance(nxt, _NoReaction):
-                    return nxt
+                if nxt is None or isinstance(nxt, _NoReaction):
+                    continue
+                # 水溶液中的链式后续步骤不能是气相/干态反应
+                # （溶液中生成的 SO2 不会再与 NO2 气相化合成 SO3；Na 与水生成的 H2 不会再生成 NaH）
+                if (cond.medium == MEDIUM_AQUEOUS and nxt.non_aqueous
+                        and not all(st.non_aqueous for st in steps)):
+                    continue
+                return nxt
         return None
 
     # ==================================================================
@@ -550,10 +634,16 @@ class ReactionEngine:
         hit = self._tier2_weak_acid_base(a, b, cond)
         if hit is not None:
             return hit
+        hit = self._tier2_sulfur_comproportionation(a, b, cond)
+        if hit is not None:
+            return hit
         hit = self._tier2_weak_acid_salt(a, b, cond)
         if hit is not None:
             return hit
         hit = self._tier2_metathesis(a, b, cond)
+        if hit is not None:
+            return hit
+        hit = self._tier2_h2s_metal_salt(a, b, cond)
         if hit is not None:
             return hit
         hit = self._tier2_strong_acid_salt(a, b, cond)
@@ -819,6 +909,9 @@ class ReactionEngine:
                 # 只对特定还原剂显效的电对（O2 氧化 S(-2) 为 S，不把 S 继续氧化为 +6）
                 if ox_c.red_in and red_c.red not in ox_c.red_in:
                     continue
+                # 动力学惰性的还原剂（单质 S、H2）只被强氧化剂氧化
+                if red_c.ox_in and ox_c.ox not in red_c.ox_in:
+                    continue
                 gate = (ox_c.conc or {}).get("when_red")
                 if gate and red_c.red in gate                         and not self._couple_allowed(ox_c, *subs, cond):
                     continue
@@ -848,6 +941,8 @@ class ReactionEngine:
 
     def _precipitation_beats_redox(self, ox: str, red: str) -> bool:
         """氧化型阳离子与还原型阴离子若生成难溶盐，应走复分解而非氧化还原。"""
+        if red in ("H2S", "HS-"):
+            red = "S2-"            # Ag+、Cu2+、Pb2+ 遇 H2S 生成硫化物沉淀
         ox_i = self.kb.ions.get(ox)
         red_i = self.kb.ions.get(red)
         if ox_i is None or red_i is None:
@@ -873,6 +968,8 @@ class ReactionEngine:
             if nxt.ox in seen:
                 break
             if not self._couple_allowed(nxt, *subs, cond):
+                break
+            if nxt.ox_in and ox_c.ox not in nxt.ox_in:
                 break
             red_product = nxt.ox
             seen.add(red_product)
@@ -943,8 +1040,39 @@ class ReactionEngine:
                 continue
             if not self._spectators_conserved(eq, fixed):
                 continue
+            if eq.ionic_text and self._products_precipitate_each_other(cand):
+                continue
             return eq
         return None
+
+    def _products_precipitate_each_other(self, products: list[str]) -> bool:
+        """产物两两之间若还能生成更难溶的沉淀（AgOH 与 NaCl -> AgCl），该装配方案自相矛盾。"""
+        kb = self.kb
+        subs = []
+        for p in products:
+            try:
+                sp = self.parser.parse(p)
+            except Exception:  # noqa: BLE001
+                continue
+            if sp.cation is not None and sp.anion is not None:
+                subs.append(sp)
+        for x in subs:
+            for y in subs:
+                if x is y or x.cation.formula == "H+":
+                    continue
+                if y.anion.formula == x.anion.formula or y.cation.formula == x.cation.formula:
+                    continue
+                if y.anion.formula == "OH-":
+                    continue        # 新生成的 OH- 化合物本身就是氢氧化物沉淀/强碱，不再判"互相沉淀"
+                if kb.solubility(x.cation.formula, y.anion.formula) != "insoluble":
+                    continue
+                if kb.solubility(x.cation.formula, x.anion.formula) == "insoluble":
+                    new_k = kb.ksp_key(x.cation.formula, y.anion.formula)
+                    old_k = kb.ksp_key(x.cation.formula, x.anion.formula)
+                    if new_k is None or old_k is None or new_k >= old_k:
+                        continue
+                return True
+        return False
 
     def _core_tracking_row(
         self, subs: list[Substance], red: str, red_product: str, products: list[str],
@@ -1248,6 +1376,10 @@ class ReactionEngine:
                 cat = other.cation
                 if cat is None:
                     continue
+                # 难溶碱（Al(OH)3、Fe(OH)3、Cu(OH)2 等）不吸收 CO2/SO2：
+                # 对应的弱酸盐不存在或会完全双水解
+                if self.kb.solubility(cat.formula, "OH-") == "insoluble":
+                    continue
                 salt = self._compose_salt(self.kb.ion(cat.formula),
                                           self.kb.ion(rule["normal_anion"]))
                 try:
@@ -1381,7 +1513,9 @@ class ReactionEngine:
                 continue
             # 正盐优先与"沉淀组合"的阳离子结合（Ca(HCO3)2+NaOH -> CaCO3↓）
             cats = [salt_cat, base_cat]
-            cats.sort(key=lambda c: 0 if kb.solubility(c.formula, normal_an.formula) == "insoluble" else 1)
+            cats.sort(key=lambda c: 0 if kb.solubility(c.formula, normal_an.formula)
+                      in ("insoluble", "slightly") else 1)
+            base_ppt = kb.solubility(base_cat.formula, normal_an.formula) in ("insoluble", "slightly")
             driven: list[str] = [self._compose_salt(kb.ion(cats[0].formula), normal_an), "H2O"]
             used = {an.formula, "OH-", cats[0].formula}
             spectators = [i.formula for sub in (a, b) for i, _ in sub.ions
@@ -1393,7 +1527,9 @@ class ReactionEngine:
             # 剩余阳离子与未反应完的酸式酸根配对
             # （Ca(HCO3)2 + 少量NaOH -> CaCO3 + NaHCO3 + H2O）
             second = self._assemble_products([an.formula], spectators, extra=driven)
-            if second and second not in candidates:
+            # 碱的阳离子自身也与正酸根沉淀时（Ca(OH)2 + NaHSO4、Ba(OH)2 + Ca(HCO3)2），
+            # 不能把它留成酸式盐，优先"两种阳离子都成正盐"
+            if second and second not in candidates and not base_ppt:
                 candidates.append(second)
             # 两种阳离子都与正酸根成盐（NaHSO4+Ba(OH)2 -> BaSO4+Na2SO4+H2O）
             multi = []
@@ -1487,6 +1623,30 @@ class ReactionEngine:
                                 notes=["高沸点酸制低沸点（挥发性）酸"])
                         except BalanceError:
                             continue
+            # 不溶于非氧化性酸的硫化物（Ag2S、PbS、CuS、HgS 除外）被硝酸氧化溶解：
+            # 稀 HNO3 -> 硝酸盐 + S + NO；浓 HNO3 -> 硫酸(盐) + NO2
+            if (acid.formula == "HNO3" and metal.is_ionic and metal.anion is not None
+                    and metal.anion.formula == "S2-" and metal.formula in kb.acid_insoluble_salts
+                    and metal.formula != "HgS" and cond.medium == MEDIUM_AQUEOUS):
+                m_cat = metal.cation
+                nitrate = self._compose_salt(kb.ion(m_cat.formula), kb.ion("NO3-"))
+                if conc == "浓":
+                    sulf_sol = kb.solubility(m_cat.formula, "SO4^2-")
+                    if sulf_sol == "insoluble":
+                        prods = [self._compose_salt(kb.ion(m_cat.formula), kb.ion("SO4^2-")),
+                                 "NO2", "H2O"]
+                    else:
+                        prods = [nitrate, "H2SO4", "NO2", "H2O"]
+                    note = "浓硝酸把难溶硫化物中的 S(-2) 氧化为 SO4^2-，自身还原为 NO2"
+                else:
+                    prods = [nitrate, "S", "NO", "H2O"]
+                    note = "稀硝酸把难溶硫化物中的 S(-2) 氧化为单质硫，自身还原为 NO"
+                try:
+                    return self._make_equation(
+                        [a.formula, b.formula], prods, cond, tier="oxidizing_acid",
+                        notes=[note])
+                except BalanceError:
+                    pass
             if acid.formula == "HNO3" and conc == "极稀":
                 if (metal.category == "element" and metal.formula in kb.ammonium_reducing_metals):
                     ion = kb.metal_common_ion.get(metal.formula)
@@ -1872,6 +2032,66 @@ class ReactionEngine:
                 continue
         return None
 
+    def _tier2_sulfur_comproportionation(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """S(-2) 与 S(+4) 归中析出单质硫：SO2/H2SO3 + 可溶硫化物（或硫氢化物）。
+
+        2Na2S + 3SO2 -> 2Na2SO3 + 3S↓；SO2 过量时 SO3^2- 进一步变成 HSO3-（由链式推理完成）。
+        这一步必须排在"弱酸制更弱酸"之前，否则会被误判为 SO2 置换出 H2S。
+        """
+        if cond.medium != MEDIUM_AQUEOUS:
+            return None
+        kb = self.kb
+        for ox, sulfide in ((a, b), (b, a)):
+            if ox.formula not in ("SO2", "H2SO3"):
+                continue
+            an, cat = sulfide.anion, sulfide.cation
+            if an is None or cat is None or an.formula not in ("S2-", "HS-"):
+                continue
+            if cat.formula == "H+" or not self._ions_available(sulfide, cond):
+                continue
+            sulfite = self._compose_salt(kb.ion(cat.formula), kb.ion("SO3^2-"))
+            try:
+                return self._make_equation(
+                    [a.formula, b.formula], [sulfite, "S", "H2O"], cond,
+                    tier="comproportionation",
+                    notes=["S(-2) 与 S(+4) 发生归中反应，析出淡黄色单质硫"])
+            except BalanceError:
+                continue
+        return None
+
+    def _tier2_h2s_metal_salt(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """H2S + 重金属盐 -> 不溶于酸的硫化物 + 强酸（弱酸制强酸的特例）。
+
+        CuSO4 + H2S -> CuS↓ + H2SO4；Ag2SO4 + H2S -> Ag2S↓ + H2SO4；
+        FeS、ZnS 可溶于稀强酸，故 FeSO4/ZnSO4 + H2S 不反应。
+        """
+        if cond.medium != MEDIUM_AQUEOUS:
+            return None
+        kb = self.kb
+        for h2s, salt in ((a, b), (b, a)):
+            if h2s.formula != "H2S" or not self._ions_available(salt, cond):
+                continue
+            cat, an = salt.cation, salt.anion
+            if cat is None or an is None or cat.formula == "H+":
+                continue
+            sulfide = self._compose_salt(cat, kb.ion("S2-"))
+            if sulfide not in kb.acid_insoluble_salts:
+                continue
+            acid = kb.anion_to_acid.get(an.formula)
+            if acid is None:
+                continue
+            try:
+                return self._make_equation(
+                    [a.formula, b.formula], [sulfide, acid], cond, tier="h2s_metal_salt",
+                    notes=[f"{sulfide} 极难溶且不溶于稀强酸，H2S 可从其盐溶液中沉淀出 {sulfide}"])
+            except BalanceError:
+                continue
+        return None
+
     def _tier2_strong_acid_salt(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
@@ -2111,12 +2331,15 @@ class ReactionEngine:
             if info is None or not self._ions_available(other, cond):
                 continue
             cat, an = other.cation, other.anion
-            # 溶于强碱 -> 铝酸盐
+            # 溶于强碱 -> 铝酸盐 / 锌酸盐 / 铍酸盐
             if an is not None and an.formula == "OH-" and other.formula in kb.strong_bases:
-                salt = self._compose_salt(kb.ion(cat.formula), kb.aluminate_ion())
+                amp_an = (kb.ion(info["anion"]) if info.get("anion")
+                          else kb.aluminate_ion())
+                salt = self._compose_salt(kb.ion(cat.formula), amp_an)
+                products = [salt] if amp_an.formula == "[Al(OH)4]-" else [salt, "H2O"]
                 try:
                     return self._make_equation(
-                        [a.formula, b.formula], [salt], cond, tier="amphoteric",
+                        [a.formula, b.formula], products, cond, tier="amphoteric",
                         notes=[f"{amp.formula} 为两性氢氧化物，溶于强碱"],
                     )
                 except BalanceError:
@@ -2160,6 +2383,8 @@ class ReactionEngine:
         return self.kb.solubility(cat.formula, an.formula) in ("soluble", "slightly")
 
     def _compose_salt(self, cat: Ion, an: Ion) -> str:
+        if cat.formula == "NH4+" and an.formula == "OH-":
+            return "NH3·H2O"            # 一水合氨不写作 NH4OH
         g = gcd(cat.charge, -an.charge)
         n_cat = -an.charge // g
         n_an = cat.charge // g
@@ -2268,6 +2493,7 @@ class ReactionEngine:
         eq = Equation(
             reactants=bal_r, products=bal_p, condition_label=condition_label,
             text=text, ionic_text=ionic, notes=notes, tier=tier,
+            non_aqueous=non_aqueous,
         )
         return eq
 
@@ -2364,7 +2590,8 @@ class ReactionEngine:
             ionic = self._ionic_equation(bal_r, bal_p, markers, cond)
         return Equation(reactants=bal_r, products=bal_p,
                         condition_label=condition_label, text=text,
-                        ionic_text=ionic, notes=list(notes or []), tier="special")
+                        ionic_text=ionic, notes=list(notes or []), tier="special",
+                        non_aqueous=non_aqueous)
 
     def _markers(
         self, bal_r: list[tuple[int, str]], bal_p: list[tuple[int, str]], cond: Condition

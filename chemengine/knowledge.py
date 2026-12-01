@@ -49,6 +49,7 @@ class RedoxCouple:
     red_active: bool = True           # 还原型是否真实充当还原剂（H2O 等标 False）
     deep_oxidation: dict[str, str] = field(default_factory=dict)  # 低价态 -> 一步到位的高价态
     red_in: list[str] = field(default_factory=list)  # 仅对这些还原剂显效（O2 对 H2S）
+    ox_in: list[str] = field(default_factory=list)   # 还原型仅能被这些氧化剂氧化（S 只被 HNO3/Cl2 等强氧化剂氧化）
 
 
 @dataclass
@@ -120,6 +121,7 @@ class KnowledgeBase:
                 conc=c.get("conc"),
                 red_active=c.get("red_active", True),
                 red_in=list(c.get("red_in") or []),
+                ox_in=list(c.get("ox_in") or []),
                 deep_oxidation=c.get("deep_oxidation", {}),
             )
             for c in data["redox_couples"]
@@ -185,6 +187,18 @@ class KnowledgeBase:
             )
             for e in data["special_reactions"]
         ]
+        # 单质 + 单质的化合（Na + H2、Fe + S、P + O2 …）都是干态/气相反应：
+        # 统一标记 non_aqueous，避免在水溶液链式推理中被当作后续步骤（Na 与水生成的 H2 再生成 NaH）
+        for s in self.special_reactions:
+            if s.non_aqueous or s.no_reaction or "H2O" in s.reactants:
+                continue
+            if s.id in ("cl2-i2",):        # 需要水参与（5Cl2 + I2 + 6H2O）
+                continue
+            if all(len(parse_formula(r)) == 1 for r in s.reactants):
+                s.non_aqueous = True
+            # 只在点燃/高温下发生的反应（燃烧、高温还原）同样是非水体系
+            elif s.temperature and set(s.temperature) <= {"点燃", "高温"}:
+                s.non_aqueous = True
 
     def nitrate_band(self, metal: str) -> str | None:
         """硝酸盐分解档位：nitrite / oxide / metal。"""

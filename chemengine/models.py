@@ -96,6 +96,7 @@ class Equation:
     ionic_text: str | None = None         # "2Fe3+ + 2I- = 2Fe2+ + I2"；非水介质为 None
     notes: list[str] = field(default_factory=list)   # 现象/颜色等备注
     tier: str = ""                        # 命中的推理层，便于调试与测试断言
+    non_aqueous: bool = False             # 气固相/高温反应（不能作为水溶液链式反应的后续步骤）
 
     def reactant_dict(self) -> dict[str, int]:
         return {f: c for c, f in self.reactants}
