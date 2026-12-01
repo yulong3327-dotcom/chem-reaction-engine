@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>化学反应预测 · 教学演示</title>
+<style>
+  :root{
+    --paper:#f6f4ef; --card:#ffffff; --ink:#1f2a30; --muted:#6b7a80;
+    --line:#e2ded5; --accent:#0f766e; --accent-soft:#e6f2f0;
+    --warn:#b45309; --warn-soft:#fdf3e3; --err:#b91c1c; --err-soft:#fdeaea;
+    --ok:#15803d; --ok-soft:#eaf5ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.65;
+  }
+  header{
+    padding:26px 28px 20px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#ffffff 0%,#fbfaf7 100%);
+  }
+  .brand{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  h1{margin:0; font-size:21px; letter-spacing:.5px; font-weight:600}
+  .sub{color:var(--muted); font-size:13px}
+  main{max-width:960px; margin:0 auto; padding:24px 20px 80px}
+  .tabs{display:flex; gap:6px; margin-bottom:18px}
+  .tab{
+    border:1px solid var(--line); background:#fff; color:var(--muted);
+    padding:8px 18px; border-radius:999px; cursor:pointer; font-size:14px;
+    font-family:inherit; transition:.15s;
+  }
+  .tab:hover{border-color:#c9c3b6}
+  .tab.active{background:var(--accent); border-color:var(--accent); color:#fff}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px; margin-bottom:16px;
+  }
+  .field label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
+  .inputs{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:end}
+  .plus{font-size:20px; color:var(--muted); padding-bottom:12px}
+  input[type=text], select{
+    width:100%; padding:12px 14px; font-size:17px; font-family:inherit;
+    border:1px solid var(--line); border-radius:10px; background:#fcfbf8; color:var(--ink);
+    outline:none; transition:.15s;
+  }
+  input[type=text]:focus, select:focus{border-color:var(--accent); background:#fff;
+    box-shadow:0 0 0 3px var(--accent-soft)}
+  .hint{font-size:12px; color:var(--muted); margin-top:6px}
+  .row{display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-top:16px}
+  .row .field{min-width:150px}
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line); background:#fcfbf8; border-radius:999px;
+    padding:7px 15px; font-size:14px; cursor:pointer; color:var(--ink);
+    font-family:inherit; transition:.15s;
+  }
+  .chip:hover{border-color:#c9c3b6}
+  .chip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);
+    font-weight:600}
+  details.advanced{margin-top:16px; border-top:1px dashed var(--line); padding-top:12px}
+  details.advanced summary{
+    cursor:pointer; font-size:13px; color:var(--muted); list-style:none; user-select:none;
+  }
+  details.advanced summary::-webkit-details-marker{display:none}
+  details.advanced summary::before{content:"▸ "; color:var(--muted)}
+  details.advanced[open] summary::before{content:"▾ "}
+  .go{
+    margin-top:18px; width:100%; padding:13px; font-size:16px; font-weight:600;
+    background:var(--accent); color:#fff; border:none; border-radius:11px;
+    cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .go:hover{background:#0b5f59}
+  .go:disabled{background:#a8bab8; cursor:wait}
+  .examples{margin-top:4px}
+  .examples h2{font-size:13px; color:var(--muted); font-weight:600; margin:0 0 10px}
+  .ex-list{display:flex; gap:8px; flex-wrap:wrap}
+  .ex{
+    border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 13px;
+    font-size:13px; cursor:pointer; font-family:inherit; color:var(--ink); transition:.15s;
+  }
+  .ex:hover{border-color:var(--accent); color:var(--accent)}
+  .ex .tag{color:var(--muted); font-size:11px; margin-left:6px}
+  /* 结果 */
+  #result:empty{display:none}
+  .banner{border-radius:12px; padding:14px 18px; font-size:14px; margin-bottom:14px}
+  .banner.warn{background:var(--warn-soft); border:1px solid #f0d9b5; color:var(--warn)}
+  .banner.err{background:var(--err-soft); border:1px solid #f3c9c9; color:var(--err)}
+  .banner.neutral{background:#f1f3f4; border:1px solid var(--line); color:#3f4d54}
+  .banner.ok{background:var(--ok-soft); border:1px solid #cfe8d8; color:var(--ok)}
+  .branch-head{
+    display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;
+  }
+  .branch-no{font-size:13px; font-weight:700; color:var(--accent)}
+  .assume{
+    font-size:12px; background:var(--accent-soft); color:var(--accent);
+    border-radius:6px; padding:2px 9px;
+  }
+  .step{margin:14px 0}
+  .step-no{font-size:12px; color:var(--muted); margin-bottom:4px}
+  .eq{
+    font-family:"Times New Roman","Cambria",Times,serif; font-size:22px; letter-spacing:.3px;
+    padding:10px 0; word-break:break-word;
+  }
+  .eq sub{font-size:.68em; vertical-align:-.25em}
+  .eq sup{font-size:.68em; vertical-align:.45em}
+  .eq .cond{color:var(--accent); font-size:.78em; padding:0 2px}
+  .ionic{
+    font-family:"Times New Roman","Cambria",Times,serif; font-size:16px; color:#33444b;
+    background:#faf9f6; border-left:3px solid var(--accent); padding:8px 12px;
+    border-radius:0 8px 8px 0; margin-top:6px; word-break:break-word;
+  }
+  .ionic .lead{font-size:12px; color:var(--muted); font-family:inherit; margin-right:8px}
+  .notes{margin-top:8px; font-size:13px; color:#4b5a60}
+  .notes span{display:block; padding-left:14px; position:relative}
+  .notes span::before{content:"·"; position:absolute; left:2px; color:var(--accent)}
+  .overall{margin-top:16px; border-top:1px dashed var(--line); padding-top:12px}
+  .overall .eq{font-size:20px; color:#0b5f59}
+  .meta{font-size:12px; color:var(--muted); margin-top:10px}
+  .copy{
+    border:none; background:transparent; color:var(--muted); cursor:pointer;
+    font-size:12px; font-family:inherit; padding:2px 6px; border-radius:6px;
+  }
+  .copy:hover{background:#eee; color:var(--ink)}
+  .history{margin-top:26px}
+  .history h2{font-size:13px; color:var(--muted); margin:0 0 8px}
+  .hist-item{
+    font-size:13px; color:#4b5a60; padding:6px 2px; border-bottom:1px dotted var(--line);
+    cursor:pointer;
+  }
+  .hist-item:hover{color:var(--accent)}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:10px 0 30px}
+  /* 试剂库 */
+  .reagent-lib{padding:16px 20px 18px}
+  .lib-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px}
+  .lib-head h2{margin:0; font-size:15px; font-weight:600}
+  .lib-tip{font-size:12px; color:var(--muted)}
+  .lib-tip b{color:var(--accent)}
+  #rg-search{margin-left:auto; width:190px; padding:7px 12px; font-size:13px;
+    border:1px solid var(--line); border-radius:8px; background:#fcfbf8;
+    font-family:inherit; outline:none}
+  #rg-search:focus{border-color:var(--accent); background:#fff}
+  .cat-tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+  .cat{border:1px solid var(--line); background:#fcfbf8; color:var(--muted); font-size:12px;
+    padding:4px 12px; border-radius:999px; cursor:pointer; font-family:inherit; transition:.12s}
+  .cat:hover{border-color:#c9c3b6}
+  .cat.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  .rg-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:7px;
+    max-height:188px; overflow-y:auto; padding-right:4px}
+  .rg{border:1px solid var(--line); background:#fff; border-radius:9px; padding:6px 9px;
+    cursor:pointer; font-family:inherit; text-align:left; transition:.12s; line-height:1.3}
+  .rg:hover{border-color:var(--accent); background:var(--accent-soft)}
+  .rg .f{font-family:"Times New Roman","Cambria",serif; font-size:15px; color:var(--ink)}
+  .rg .n{font-size:11px; color:var(--muted)}
+  .rg .f sub{font-size:.7em; vertical-align:-.25em}
+  input.active{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); background:#fff}
+  @media (max-width:640px){
+    .inputs{grid-template-columns:1fr; }
+    .plus{display:none}
+    .eq{font-size:19px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>化学反应预测</h1>
+    <span class="sub">高中 / 初中无机反应 · 规则引擎演示</span>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" data-mode="react">两种物质反应</button>
+    <button class="tab" data-mode="decompose">单一物质分解</button>
+  </div>
+
+  <!-- 双反应物 -->
+  <section class="card reagent-lib">
+    <div class="lib-head">
+      <h2>试剂库</h2>
+      <span class="lib-tip">点击试剂填入 <b id="slot-label">反应物 A</b>，再点一次切换到另一个</span>
+      <input id="rg-search" type="text" placeholder="搜索名称或化学式…" autocomplete="off">
+    </div>
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div class="rg-grid" id="rg-grid"></div>
+  </section>
+
+  <section id="panel-react" class="card">
+    <div class="inputs">
+      <div class="field">
+        <label for="a">反应物 A</label>
+        <input id="a" class="active" type="text" placeholder="如 Al2(SO4)3" autocomplete="off">
+      </div>
+      <div class="plus">＋</div>
+      <div class="field">
+        <label for="b">反应物 B</label>
+        <input id="b" type="text" placeholder="如 NaOH" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">直接输入化学式，例如 Al2(SO4)3、Ca(OH)2、Fe(NO3)3、CuSO4·5H2O。也可以写「浓HNO3」「过量NaOH」。</p>
+
+    <div class="row">
+      <div class="field">
+        <label>温度</label>
+        <div class="chips" id="temp-chips">
+          <button class="chip on" data-v="">未指定</button>
+          <button class="chip" data-v="常温">常温</button>
+          <button class="chip" data-v="加热">加热</button>
+          <button class="chip" data-v="高温">高温</button>
+          <button class="chip" data-v="点燃">点燃</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>介质</label>
+        <div class="chips" id="medium-chips">
+          <button class="chip on" data-v="水溶液">水溶液</button>
+          <button class="chip" data-v="熔融">熔融</button>
+          <button class="chip" data-v="干燥">干燥/固相</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>更多条件（浓度 / 用量 / 计量比）</summary>
+      <div class="row">
+        <div class="field">
+          <label id="lab-conc-a">反应物 A 浓度</label>
+          <select id="conc-a">
+            <option value="">未指定</option><option value="浓">浓</option><option value="稀">稀</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="lab-conc-b">反应物 B 浓度</label>
+          <select id="conc-b">
+            <option value="">未指定</option><option value="浓">浓</option><option value="稀">稀</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label id="lab-amt-a">反应物 A 用量</label>
+          <select id="amt-a">
+            <option value="">未指定</option><option value="过量">过量</option><option value="少量">少量</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="lab-amt-b">反应物 B 用量</label>
+          <select id="amt-b">
+            <option value="">未指定</option><option value="过量">过量</option><option value="少量">少量</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>计量比（可选）</label>
+          <input id="ratio" type="text" placeholder="如 2:1" autocomplete="off" style="font-size:15px;padding:11px 12px">
+        </div>
+      </div>
+      <p class="hint">未指定用量或浓度时，若存在多种可能产物，结果会给出多个分支。</p>
+    </details>
+
+    <button id="go" class="go">预 测 反 应</button>
+  </section>
+
+  <!-- 单物质分解 -->
+  <section id="panel-decompose" class="card" hidden>
+    <div class="field">
+      <label for="dformula">物质</label>
+      <input id="dformula" type="text" placeholder="如 KMnO4、CaCO3、CuSO4·5H2O" autocomplete="off">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>条件</label>
+        <div class="chips" id="dtemp-chips">
+          <button class="chip on" data-v="">未指定</button>
+          <button class="chip" data-v="常温">常温/见光</button>
+          <button class="chip" data-v="加热">加热/催化</button>
+          <button class="chip" data-v="高温">高温</button>
+        </div>
+      </div>
+    </div>
+    <button id="dgo" class="go">预 测 分 解</button>
+  </section>
+
+  <section class="examples">
+    <h2 id="ex-title">快速示例</h2>
+    <div class="ex-list" id="ex-list"></div>
+  </section>
+
+  <section id="result"></section>
+
+  <section class="history" id="history-box" hidden>
+    <h2>最近查询</h2>
+    <div id="history"></div>
+  </section>
+
+  <footer>结果由规则引擎推导，供教学参考；条件不足时请以多分支结果为准。</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let MODE = "react";
+let TEMP = "", MEDIUM = "水溶液", DTEMP = "";
+
+/* ---------- 化学式排版：下标 / 电荷上标 ---------- */
+function pretty(text){
+  if (!text) return "";
+  let s = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  // 条件标注 =Δ= 高亮
+  s = s.replace(/=([^=]{1,14})=/g, '<span class="cond">=$1=</span>');
+  // 电荷 ^2- / ^+ 之类
+  s = s.replace(/\^(\d*[+\-])/g, "<sup>$1</sup>");
+  // 元素个数下标
+  s = s.replace(/([A-Za-z)\]）])(\d+)/g, "$1<sub>$2</sub>");
+  return s;
+}
+
+/* ---------- 标签页 ---------- */
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    MODE = t.dataset.mode;
+    $("panel-react").hidden = MODE !== "react";
+    $("panel-decompose").hidden = MODE !== "decompose";
+    loadExamples();
+  };
+});
+
+/* ---------- chips ---------- */
+function bindChips(containerId, cb){
+  $(containerId).querySelectorAll(".chip").forEach(c => {
+    c.onclick = () => {
+      $(containerId).querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+      c.classList.add("on");
+      cb(c.dataset.v);
+    };
+  });
+}
+bindChips("temp-chips", v => TEMP = v);
+bindChips("medium-chips", v => MEDIUM = v);
+bindChips("dtemp-chips", v => DTEMP = v);
+
+/* ---------- 输入变化时同步高级标签 ---------- */
+function syncLabels(){
+  const a = $("a").value.trim() || "A";
+  const b = $("b").value.trim() || "B";
+  $("lab-conc-a").textContent = `反应物 A（${a}）浓度`;
+  $("lab-conc-b").textContent = `反应物 B（${b}）浓度`;
+  $("lab-amt-a").textContent = `反应物 A（${a}）用量`;
+  $("lab-amt-b").textContent = `反应物 B（${b}）用量`;
+}
+$("a").addEventListener("input", syncLabels);
+$("b").addEventListener("input", syncLabels);
+
+/* ---------- 示例 ---------- */
+let EXAMPLES = {reactions: [], decompose: []};
+async function loadExamples(){
+  if (!EXAMPLES.reactions.length){
+    const r = await fetch("/api/examples");
+    EXAMPLES = await r.json();
+  }
+  const list = MODE === "react" ? EXAMPLES.reactions : EXAMPLES.decompose;
+  $("ex-title").textContent = MODE === "react" ? "快速示例" : "分解反应示例";
+  $("ex-list").innerHTML = "";
+  list.forEach(ex => {
+    const btn = document.createElement("button");
+    btn.className = "ex";
+    btn.innerHTML = ex.label + (ex.tag ? `<span class="tag">${ex.tag}</span>` : "");
+    btn.onclick = () => {
+      if (MODE === "react"){
+        $("a").value = ex.a; $("b").value = ex.b;
+        TEMP = ex.temperature || "";
+        document.querySelectorAll("#temp-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === TEMP));
+        $("conc-a").value = (ex.concentration || {})[ex.a] || "";
+        $("conc-b").value = (ex.concentration || {})[ex.b] || "";
+        $("amt-a").value = (ex.amounts || {})[ex.a] || "";
+        $("amt-b").value = (ex.amounts || {})[ex.b] || "";
+        syncLabels();
+        runPredict();
+      } else {
+        $("dformula").value = ex.formula;
+        DTEMP = ex.temperature || "";
+        document.querySelectorAll("#dtemp-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === DTEMP));
+        runDecompose();
+      }
+    };
+    $("ex-list").appendChild(btn);
+  });
+}
+
+/* ---------- 结果渲染 ---------- */
+const TIER = {
+  special:"特例反应", redox:"氧化还原", metathesis:"复分解", double_hydrolysis:"完全双水解",
+  acidic_oxide:"酸性氧化物", basic_oxide:"金属氧化物", amphoteric:"两性",
+  oxide_reduction:"氧化物还原", stepwise:"分步中和", acid_salt_base:"酸式盐+碱",
+  insoluble_salt_acid:"难溶物+酸", decomposition:"分解反应", overall:"总反应",
+  weak_base:"弱碱沉淀", amphoteric_metal:"两性金属", redox_chain:"氧化还原"
+};
+
+function eqBlock(eq, idx, total){
+  const label = total > 1 ? `<div class="step-no">步骤 ${idx}</div>` : "";
+  const notes = (eq.notes || []).map(n => `<span>${pretty(n)}</span>`).join("");
+  const ionic = eq.ionic
+    ? `<div class="ionic"><span class="lead">离子方程式</span>${pretty(eq.ionic)}</div>` : "";
+  const tier = TIER[eq.tier] ? `<div class="meta">反应类型：${TIER[eq.tier]}</div>` : "";
+  return `<div class="step">
+    ${label}
+    <div class="eq">${pretty(eq.text)}
+      <button class="copy" data-copy="${eq.text.replace(/"/g,"&quot;")}">复制</button>
+    </div>
+    ${ionic}
+    ${notes ? `<div class="notes">${notes}</div>` : ""}
+    ${tier}
+  </div>`;
+}
+
+function renderResult(data){
+  const box = $("result");
+  if (data.error){
+    box.innerHTML = `<div class="banner err">${data.error}</div>`;
+    return;
+  }
+  if (!data.can_react){
+    box.innerHTML = `<div class="card"><div class="banner neutral">
+      <strong>不发生反应</strong><br>${data.reason || "未满足反应条件"}</div></div>`;
+    return;
+  }
+  let html = "";
+  if (data.ambiguous && data.branches.length > 1){
+    html += `<div class="banner warn">
+      <strong>条件不足以确定唯一产物</strong><br>
+      下面给出 ${data.branches.length} 种可能结果，请补充浓度或用量后再判断。</div>`;
+  }
+  data.branches.forEach((br, i) => {
+    const assumed = Object.entries(br.assumed || {})
+      .map(([k, v]) => `<span class="assume">${k} ${v}</span>`).join(" ");
+    const head = `<div class="branch-head">
+        ${data.branches.length > 1 ? `<span class="branch-no">分支 ${i + 1}</span>` : ""}
+        ${assumed}
+        ${br.description ? `<span class="meta">${br.description}</span>` : ""}
+      </div>`;
+    let body = "";
+    if (!br.reacts){
+      body = `<div class="banner neutral">${br.description || "该条件下不反应"}</div>`;
+    } else {
+      const steps = br.steps.map((e, j) => eqBlock(e, j + 1, br.steps.length)).join("");
+      const overall = br.overall
+        ? `<div class="overall"><div class="step-no">总反应</div>
+             <div class="eq">${pretty(br.overall.text)}</div>
+             ${br.overall.ionic
+               ? `<div class="ionic"><span class="lead">总离子方程式</span>${pretty(br.overall.ionic)}</div>`
+               : ""}</div>` : "";
+      body = steps + overall;
+    }
+    html += `<div class="card">${head}${body}</div>`;
+  });
+  box.innerHTML = html;
+  box.querySelectorAll(".copy").forEach(b => {
+    b.onclick = async (ev) => {
+      ev.stopPropagation();
+      try { await navigator.clipboard.writeText(b.dataset.copy);
+            b.textContent = "已复制"; setTimeout(() => b.textContent = "复制", 1200); }
+      catch { b.textContent = "复制失败"; }
+    };
+  });
+}
+
+/* ---------- 请求 ---------- */
+async function post(url, payload){
+  const r = await fetch(url, {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  return r.json();
+}
+
+function collect(){
+  const a = $("a").value.trim(), b = $("b").value.trim();
+  const concentration = {}, amounts = {};
+  if ($("conc-a").value && a) concentration[a] = $("conc-a").value;
+  if ($("conc-b").value && b) concentration[b] = $("conc-b").value;
+  if ($("amt-a").value && a) amounts[a] = $("amt-a").value;
+  if ($("amt-b").value && b) amounts[b] = $("amt-b").value;
+  return {
+    a, b, temperature: TEMP, medium: MEDIUM,
+    concentration, amounts, ratio: $("ratio").value.trim()
+  };
+}
+
+async function runPredict(){
+  const payload = collect();
+  if (!payload.a || !payload.b){
+    renderResult({error: "请填写两种反应物的化学式"});
+    return;
+  }
+  $("go").disabled = true; $("go").textContent = "推理中…";
+  try {
+    const data = await post("/api/predict", payload);
+    renderResult(data);
+    if (data.can_react) remember(`${payload.a} + ${payload.b}`, payload);
+  } finally {
+    $("go").disabled = false; $("go").textContent = "预 测 反 应";
+  }
+}
+
+async function runDecompose(){
+  const formula = $("dformula").value.trim();
+  if (!formula){ renderResult({error: "请填写物质化学式"}); return; }
+  $("dgo").disabled = true; $("dgo").textContent = "推理中…";
+  try {
+    const data = await post("/api/decompose", {formula, temperature: DTEMP});
+    renderResult(data);
+    if (data.can_react) remember(`${formula} 分解`, {mode:"decompose", formula, temperature: DTEMP});
+  } finally {
+    $("dgo").disabled = false; $("dgo").textContent = "预 测 分 解";
+  }
+}
+
+$("go").onclick = runPredict;
+$("dgo").onclick = runDecompose;
+["a","b","ratio"].forEach(id => $(id).addEventListener("keydown", e => {
+  if (e.key === "Enter") runPredict();
+}));
+$("dformula").addEventListener("keydown", e => { if (e.key === "Enter") runDecompose(); });
+
+/* ---------- 历史 ---------- */
+function remember(label, payload){
+  let h = JSON.parse(localStorage.getItem("chem-hist") || "[]");
+  h = h.filter(x => x.label !== label);
+  h.unshift({label, payload});
+  h = h.slice(0, 8);
+  localStorage.setItem("chem-hist", JSON.stringify(h));
+  renderHistory();
+}
+function renderHistory(){
+  const h = JSON.parse(localStorage.getItem("chem-hist") || "[]");
+  $("history-box").hidden = !h.length;
+  $("history").innerHTML = "";
+  h.forEach(item => {
+    const d = document.createElement("div");
+    d.className = "hist-item";
+    d.textContent = item.label;
+    d.onclick = () => {
+      const p = item.payload;
+      if (p.mode === "decompose"){
+        document.querySelector('.tab[data-mode="decompose"]').click();
+        $("dformula").value = p.formula; DTEMP = p.temperature || ""; runDecompose();
+      } else {
+        document.querySelector('.tab[data-mode="react"]').click();
+        $("a").value = p.a; $("b").value = p.b;
+        TEMP = p.temperature || ""; MEDIUM = p.medium || "水溶液";
+        document.querySelectorAll("#temp-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === TEMP));
+        document.querySelectorAll("#medium-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === MEDIUM));
+        $("conc-a").value = (p.concentration || {})[p.a] || "";
+        $("conc-b").value = (p.concentration || {})[p.b] || "";
+        $("amt-a").value = (p.amounts || {})[p.a] || "";
+        $("amt-b").value = (p.amounts || {})[p.b] || "";
+        $("ratio").value = p.ratio || "";
+        syncLabels(); runPredict();
+      }
+    };
+    $("history").appendChild(d);
+  });
+}
+
+syncLabels();
+loadExamples();
+renderHistory();
+
+/* ---------- 试剂库 ---------- */
+const REAGENTS = {
+  "金属": [["Na","钠"],["K","钾"],["Li","锂"],["Mg","镁"],["Ca","钙"],["Al","铝"],
+           ["Zn","锌"],["Fe","铁"],["Cu","铜"],["Ag","银"],["Hg","汞"],["Pb","铅"]],
+  "非金属": [["H2","氢气"],["O2","氧气"],["Cl2","氯气"],["Br2","溴"],["I2","碘"],
+             ["N2","氮气"],["S","硫"],["C","碳"],["P","磷"],["Si","硅"],["F2","氟气"]],
+  "氧化物": [["H2O","水"],["Na2O","氧化钠"],["Na2O2","过氧化钠"],["CaO","生石灰"],
+             ["MgO","氧化镁"],["CuO","氧化铜"],["FeO","氧化亚铁"],["Fe2O3","氧化铁"],
+             ["Fe3O4","四氧化三铁"],["Al2O3","氧化铝"],["ZnO","氧化锌"],["MnO2","二氧化锰"],
+             ["HgO","氧化汞"],["SiO2","二氧化硅"],["P2O5","五氧化二磷"],
+             ["SO2","二氧化硫"],["SO3","三氧化硫"],["CO2","二氧化碳"],["CO","一氧化碳"],
+             ["NO","一氧化氮"],["NO2","二氧化氮"]],
+  "酸": [["HCl","盐酸"],["H2SO4","硫酸"],["HNO3","硝酸"],["H3PO4","磷酸"],
+         ["H2SO3","亚硫酸"],["H2CO3","碳酸"],["HClO","次氯酸"],["HBr","氢溴酸"],
+         ["HI","氢碘酸"],["HF","氢氟酸"],["CH3COOH","醋酸"]],
+  "碱": [["NaOH","氢氧化钠"],["KOH","氢氧化钾"],["Ca(OH)2","氢氧化钙"],
+         ["Ba(OH)2","氢氧化钡"],["Mg(OH)2","氢氧化镁"],["Cu(OH)2","氢氧化铜"],
+         ["Fe(OH)2","氢氧化亚铁"],["Fe(OH)3","氢氧化铁"],["Al(OH)3","氢氧化铝"],
+         ["Zn(OH)2","氢氧化锌"],["NH3·H2O","氨水"]],
+  "盐": [["NaCl","氯化钠"],["Na2CO3","碳酸钠"],["NaHCO3","碳酸氢钠"],
+         ["Na2SO4","硫酸钠"],["Na2SO3","亚硫酸钠"],["Na2S","硫化钠"],
+         ["Na2S2O3","硫代硫酸钠"],["NaNO3","硝酸钠"],["NaNO2","亚硝酸钠"],
+         ["NaClO","次氯酸钠"],["NaAlO2","偏铝酸钠"],["KClO3","氯酸钾"],
+         ["KMnO4","高锰酸钾"],["KI","碘化钾"],["KBr","溴化钾"],["KSCN","硫氰化钾"],
+         ["KAl(SO4)2","明矾"],["AgNO3","硝酸银"],["BaCl2","氯化钡"],
+         ["Ba(NO3)2","硝酸钡"],["CaCl2","氯化钙"],["CaCO3","碳酸钙"],
+         ["Ca(HCO3)2","碳酸氢钙"],["MgCl2","氯化镁"],["MgSO4","硫酸镁"],
+         ["MgCO3","碳酸镁"],["AlCl3","氯化铝"],["Al2(SO4)3","硫酸铝"],
+         ["FeCl2","氯化亚铁"],["FeCl3","氯化铁"],["FeSO4","硫酸亚铁"],
+         ["Fe(NO3)3","硝酸铁"],["Fe2(SO4)3","硫酸铁"],["CuSO4","硫酸铜"],
+         ["CuSO4·5H2O","胆矾"],["CuCl2","氯化铜"],["ZnSO4","硫酸锌"],
+         ["Pb(NO3)2","硝酸铅"],["NH4Cl","氯化铵"],["(NH4)2SO4","硫酸铵"],
+         ["NaHSO4","硫酸氢钠"],["FeS","硫化亚铁"],["FeS2","二硫化亚铁"]],
+  "气体": [["NH3","氨气"],["H2S","硫化氢"],["HCl","氯化氢"],["SO2","二氧化硫"],
+           ["CO2","二氧化碳"],["NO2","二氧化氮"],["CH4","甲烷"]],
+};
+let ACTIVE_SLOT = "a";
+let CURRENT_CAT = "金属";
+
+function setSlot(slot){
+  ACTIVE_SLOT = slot;
+  $("a").classList.toggle("active", slot === "a");
+  $("b").classList.toggle("active", slot === "b");
+  $("slot-label").textContent = slot === "a" ? "反应物 A" : "反应物 B";
+}
+
+function renderCats(){
+  const box = $("cat-tabs");
+  box.innerHTML = "";
+  Object.keys(REAGENTS).forEach(cat => {
+    const b = document.createElement("button");
+    b.className = "cat" + (cat === CURRENT_CAT ? " on" : "");
+    b.textContent = cat;
+    b.onclick = () => { CURRENT_CAT = cat; renderCats(); renderGrid(); };
+    box.appendChild(b);
+  });
+}
+
+function renderGrid(){
+  const q = ($("rg-search").value || "").trim().toLowerCase();
+  const grid = $("rg-grid");
+  grid.innerHTML = "";
+  const items = q
+    ? Object.values(REAGENTS).flat()
+    : REAGENTS[CURRENT_CAT];
+  items
+    .filter(([f, n]) => !q || f.toLowerCase().includes(q) || n.includes(q))
+    .forEach(([f, n]) => {
+      const btn = document.createElement("button");
+      btn.className = "rg";
+      btn.innerHTML = `<div class="f">${pretty(f)}</div><div class="n">${n}</div>`;
+      btn.title = `填入${ACTIVE_SLOT === "a" ? "反应物 A" : "反应物 B"}`;
+      btn.onclick = () => {
+        $(ACTIVE_SLOT).value = f;
+        syncLabels();
+        setSlot(ACTIVE_SLOT === "a" ? "b" : "a");
+        $("a").focus();
+      };
+      grid.appendChild(btn);
+    });
+}
+
+$("rg-search").addEventListener("input", renderGrid);
+$("a").addEventListener("focus", () => setSlot("a"));
+$("b").addEventListener("focus", () => setSlot("b"));
+renderCats();
+renderGrid();
+setSlot("a");
+
+</script>
+</body>
+</html>

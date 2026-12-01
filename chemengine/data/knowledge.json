@@ -1,0 +1,4731 @@
+{
+  "config": {
+    "aluminate_mode": "Al(OH)4"
+  },
+  "ions": [
+    {
+      "formula": "H+",
+      "charge": 1,
+      "group": "H"
+    },
+    {
+      "formula": "Na+",
+      "charge": 1,
+      "group": "Na"
+    },
+    {
+      "formula": "K+",
+      "charge": 1,
+      "group": "K"
+    },
+    {
+      "formula": "NH4+",
+      "charge": 1,
+      "group": "NH4",
+      "polyatomic": true
+    },
+    {
+      "formula": "Ag+",
+      "charge": 1,
+      "group": "Ag"
+    },
+    {
+      "formula": "Ca2+",
+      "charge": 2,
+      "group": "Ca"
+    },
+    {
+      "formula": "Ba2+",
+      "charge": 2,
+      "group": "Ba"
+    },
+    {
+      "formula": "Mg2+",
+      "charge": 2,
+      "group": "Mg"
+    },
+    {
+      "formula": "Zn2+",
+      "charge": 2,
+      "group": "Zn"
+    },
+    {
+      "formula": "Cu2+",
+      "charge": 2,
+      "group": "Cu",
+      "color": "蓝色"
+    },
+    {
+      "formula": "Fe2+",
+      "charge": 2,
+      "group": "Fe",
+      "color": "浅绿色"
+    },
+    {
+      "formula": "Mn2+",
+      "charge": 2,
+      "group": "Mn",
+      "color": "近无色（浅粉色）"
+    },
+    {
+      "formula": "Fe3+",
+      "charge": 3,
+      "group": "Fe",
+      "color": "黄色"
+    },
+    {
+      "formula": "Al3+",
+      "charge": 3,
+      "group": "Al"
+    },
+    {
+      "formula": "OH-",
+      "charge": -1,
+      "group": "OH",
+      "polyatomic": true
+    },
+    {
+      "formula": "F-",
+      "charge": -1,
+      "group": "F"
+    },
+    {
+      "formula": "Cl-",
+      "charge": -1,
+      "group": "Cl"
+    },
+    {
+      "formula": "Br-",
+      "charge": -1,
+      "group": "Br"
+    },
+    {
+      "formula": "I-",
+      "charge": -1,
+      "group": "I"
+    },
+    {
+      "formula": "S2-",
+      "charge": -2,
+      "group": "S"
+    },
+    {
+      "formula": "HS-",
+      "charge": -1,
+      "group": "HS",
+      "polyatomic": true
+    },
+    {
+      "formula": "NO3-",
+      "charge": -1,
+      "group": "NO3",
+      "polyatomic": true
+    },
+    {
+      "formula": "SO4^2-",
+      "charge": -2,
+      "group": "SO4",
+      "polyatomic": true
+    },
+    {
+      "formula": "SO3^2-",
+      "charge": -2,
+      "group": "SO3",
+      "polyatomic": true
+    },
+    {
+      "formula": "HSO3-",
+      "charge": -1,
+      "group": "HSO3",
+      "polyatomic": true
+    },
+    {
+      "formula": "CO3^2-",
+      "charge": -2,
+      "group": "CO3",
+      "polyatomic": true
+    },
+    {
+      "formula": "HCO3-",
+      "charge": -1,
+      "group": "HCO3",
+      "polyatomic": true
+    },
+    {
+      "formula": "MnO4-",
+      "charge": -1,
+      "group": "MnO4",
+      "polyatomic": true,
+      "color": "紫红色"
+    },
+    {
+      "formula": "ClO-",
+      "charge": -1,
+      "group": "ClO",
+      "polyatomic": true
+    },
+    {
+      "formula": "ClO3-",
+      "charge": -1,
+      "group": "ClO3",
+      "polyatomic": true
+    },
+    {
+      "formula": "SiO3^2-",
+      "charge": -2,
+      "group": "SiO3",
+      "polyatomic": true
+    },
+    {
+      "formula": "[Al(OH)4]-",
+      "charge": -1,
+      "group": "[Al(OH)4]"
+    },
+    {
+      "formula": "AlO2-",
+      "charge": -1,
+      "group": "AlO2",
+      "polyatomic": true
+    },
+    {
+      "formula": "Li+",
+      "charge": 1,
+      "group": "Li"
+    },
+    {
+      "formula": "Pb2+",
+      "charge": 2,
+      "group": "Pb"
+    },
+    {
+      "formula": "Cr3+",
+      "charge": 3,
+      "group": "Cr"
+    },
+    {
+      "formula": "Cr2O7^2-",
+      "charge": -2,
+      "group": "Cr2O7",
+      "polyatomic": true,
+      "color": "橙色"
+    },
+    {
+      "formula": "SCN-",
+      "charge": -1,
+      "group": "SCN",
+      "polyatomic": true
+    },
+    {
+      "formula": "PO4^3-",
+      "charge": -3,
+      "group": "PO4",
+      "polyatomic": true
+    },
+    {
+      "formula": "HPO4^2-",
+      "charge": -2,
+      "group": "HPO4",
+      "polyatomic": true
+    },
+    {
+      "formula": "H2PO4-",
+      "charge": -1,
+      "group": "H2PO4",
+      "polyatomic": true
+    },
+    {
+      "formula": "ZnO2^2-",
+      "charge": -2,
+      "group": "ZnO2",
+      "polyatomic": true
+    },
+    {
+      "formula": "BeO2^2-",
+      "charge": -2,
+      "group": "BeO2",
+      "polyatomic": true
+    },
+    {
+      "formula": "Be2+",
+      "charge": 2,
+      "group": "Be"
+    },
+    {
+      "formula": "S2O3^2-",
+      "charge": -2,
+      "group": "S2O3",
+      "polyatomic": true
+    },
+    {
+      "formula": "BrO-",
+      "charge": -1,
+      "group": "BrO",
+      "polyatomic": true
+    },
+    {
+      "formula": "IO-",
+      "charge": -1,
+      "group": "IO",
+      "polyatomic": true
+    },
+    {
+      "formula": "Sn4+",
+      "charge": 4,
+      "group": "Sn"
+    },
+    {
+      "formula": "Sn2+",
+      "charge": 2,
+      "group": "Sn"
+    },
+    {
+      "formula": "Hg2+",
+      "charge": 2,
+      "group": "Hg"
+    },
+    {
+      "formula": "HSO4-",
+      "charge": -1,
+      "group": "HSO4",
+      "polyatomic": true
+    }
+  ],
+  "molecular_substances": {
+    "CO2": "oxide",
+    "SO2": "oxide",
+    "SO3": "oxide",
+    "NO": "gas",
+    "NO2": "gas",
+    "NH3": "gas",
+    "CO": "gas",
+    "CH4": "gas",
+    "H2S": "weak_acid",
+    "H2CO3": "weak_acid",
+    "H2SO3": "weak_acid",
+    "HClO": "weak_acid",
+    "HF": "weak_acid",
+    "CH3COOH": "weak_acid",
+    "NH3·H2O": "weak_base",
+    "H2O2": "molecular",
+    "H3PO4": "weak_acid",
+    "H2SiO3": "weak_acid",
+    "HBrO": "weak_acid",
+    "HIO": "weak_acid",
+    "O3": "gas",
+    "PH3": "gas",
+    "N2O": "gas"
+  },
+  "strong_acids": [
+    "HCl",
+    "HBr",
+    "HI",
+    "HNO3",
+    "H2SO4",
+    "HClO4"
+  ],
+  "strong_bases": [
+    "NaOH",
+    "KOH",
+    "Ca(OH)2",
+    "Ba(OH)2"
+  ],
+  "nonoxidizing_acids": [
+    "HCl",
+    "HBr",
+    "HI",
+    "H2SO4",
+    "H3PO4",
+    "CH3COOH"
+  ],
+  "gases": [
+    "H2",
+    "O2",
+    "N2",
+    "Cl2",
+    "CO2",
+    "CO",
+    "SO2",
+    "NO",
+    "NO2",
+    "NH3",
+    "H2S",
+    "CH4"
+  ],
+  "weak_electrolytes": [
+    "H2O",
+    "NH3·H2O",
+    "H2CO3",
+    "H2SO3",
+    "H2S",
+    "HF",
+    "HClO",
+    "CH3COOH",
+    "Al(OH)3",
+    "Fe(OH)3",
+    "Fe(OH)2",
+    "Cu(OH)2",
+    "Mg(OH)2",
+    "H3PO4",
+    "H2SiO3",
+    "HBrO",
+    "HIO",
+    "H2S2O3"
+  ],
+  "strong_acid_anions": [
+    "Cl-",
+    "Br-",
+    "I-",
+    "NO3-",
+    "SO4^2-",
+    "ClO4-"
+  ],
+  "anion_to_acid": {
+    "OH-": "H2O",
+    "CO3^2-": "H2CO3",
+    "HCO3-": "H2CO3",
+    "SO3^2-": "H2SO3",
+    "HSO3-": "H2SO3",
+    "S2-": "H2S",
+    "HS-": "H2S",
+    "F-": "HF",
+    "ClO-": "HClO",
+    "Cl-": "HCl",
+    "Br-": "HBr",
+    "I-": "HI",
+    "SO4^2-": "H2SO4",
+    "NO3-": "HNO3",
+    "PO4^3-": "H3PO4",
+    "HPO4^2-": "H3PO4",
+    "H2PO4-": "H3PO4",
+    "SiO3^2-": "H2SiO3",
+    "SCN-": "HSCN",
+    "S2O3^2-": "H2S2O3",
+    "BrO-": "HBrO",
+    "IO-": "HIO"
+  },
+  "cation_to_base": {
+    "NH4+": "NH3·H2O"
+  },
+  "unstable_products": {
+    "H2CO3": {
+      "products": [
+        "H2O",
+        "CO2"
+      ],
+      "note": "碳酸不稳定，分解为水和二氧化碳"
+    },
+    "H2SO3": {
+      "products": [
+        "H2O",
+        "SO2"
+      ],
+      "note": "亚硫酸不稳定，按高中惯例写作SO2和H2O"
+    },
+    "NH3·H2O": {
+      "products": [
+        "NH3",
+        "H2O"
+      ],
+      "when": {
+        "temperature": [
+          "加热",
+          "高温"
+        ]
+      },
+      "note": "加热促使一水合氨分解放出氨气"
+    }
+  },
+  "solubility_rules": {
+    "OH-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble",
+        "Ba2+": "soluble",
+        "Ca2+": "slightly",
+        "NH4+": "soluble",
+        "Li+": "soluble",
+        "Pb2+": "insoluble"
+      }
+    },
+    "Cl-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "insoluble",
+        "Pb2+": "slightly"
+      }
+    },
+    "Br-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "insoluble"
+      }
+    },
+    "I-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "insoluble",
+        "Pb2+": "insoluble"
+      }
+    },
+    "F-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ca2+": "insoluble",
+        "Mg2+": "insoluble",
+        "Li+": "insoluble"
+      }
+    },
+    "NO3-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "SO4^2-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ba2+": "insoluble",
+        "Ca2+": "slightly",
+        "Ag+": "slightly",
+        "Pb2+": "insoluble"
+      }
+    },
+    "SO3^2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble",
+        "NH4+": "soluble"
+      }
+    },
+    "CO3^2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble",
+        "NH4+": "soluble",
+        "Li+": "slightly"
+      }
+    },
+    "HCO3-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "HSO3-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "S2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble",
+        "NH4+": "soluble",
+        "Ba2+": "soluble",
+        "Ca2+": "soluble",
+        "Pb2+": "insoluble"
+      }
+    },
+    "HS-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "MnO4-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "ClO-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "ClO3-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "[Al(OH)4]-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "AlO2-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "PO4^3-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble",
+        "Li+": "soluble",
+        "NH4+": "soluble"
+      }
+    },
+    "HPO4^2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble",
+        "Li+": "soluble",
+        "NH4+": "soluble"
+      }
+    },
+    "H2PO4-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "SCN-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "insoluble"
+      }
+    },
+    "ZnO2^2-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "BeO2^2-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "S2O3^2-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "BrO-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "IO-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "Cr2O7^2-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "SiO3^2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble"
+      }
+    },
+    "Sn4+": {},
+    "HSO4-": {
+      "default": "soluble",
+      "exceptions": {}
+    }
+  },
+  "precipitate_colors": {
+    "BaSO4": "白色",
+    "AgCl": "白色",
+    "AgBr": "浅黄色",
+    "AgI": "黄色",
+    "CaCO3": "白色",
+    "BaCO3": "白色",
+    "MgCO3": "白色",
+    "BaSO3": "白色",
+    "CaSO4": "白色",
+    "CaF2": "白色",
+    "Fe(OH)3": "红褐色",
+    "Fe(OH)2": "白色",
+    "Cu(OH)2": "蓝色",
+    "Al(OH)3": "白色",
+    "Mg(OH)2": "白色",
+    "CuS": "黑色",
+    "FeS": "黑色",
+    "ZnS": "白色",
+    "H2SiO3": "白色",
+    "Ag2CO3": "白色",
+    "Ag2S": "黑色",
+    "PbS": "黑色",
+    "HgS": "黑色",
+    "Ag3PO4": "黄色",
+    "Ba3(PO4)2": "白色",
+    "Ca3(PO4)2": "白色",
+    "CaSO3": "白色",
+    "Zn(OH)2": "白色",
+    "Be(OH)2": "白色",
+    "AgSCN": "白色",
+    "Ag2SO4": "白色(微溶)"
+  },
+  "metal_activity": [
+    "K",
+    "Ca",
+    "Na",
+    "Mg",
+    "Al",
+    "Zn",
+    "Fe",
+    "Sn",
+    "Pb",
+    "H",
+    "Cu",
+    "Hg",
+    "Ag",
+    "Pt",
+    "Au"
+  ],
+  "active_metals_water_first": [
+    "K",
+    "Ca",
+    "Na",
+    "Ba"
+  ],
+  "redox_couples": [
+    {
+      "ox": "F2",
+      "red": "F-",
+      "rank": 0.5
+    },
+    {
+      "ox": "MnO4-",
+      "red": "Mn2+",
+      "rank": 1,
+      "requires": "H+",
+      "deep_oxidation": {
+        "S": "SO4^2-",
+        "H2S": "SO4^2-",
+        "SO2": "SO4^2-",
+        "Fe2+": "Fe3+",
+        "H2SO3": "SO4^2-"
+      }
+    },
+    {
+      "ox": "Cr2O7^2-",
+      "red": "Cr3+",
+      "rank": 1.2,
+      "requires": "H+"
+    },
+    {
+      "ox": "ClO3-",
+      "red": "Cl-",
+      "rank": 1.4,
+      "requires": "H+"
+    },
+    {
+      "ox": "ClO-",
+      "red": "Cl-",
+      "rank": 1.5
+    },
+    {
+      "ox": "H2O2",
+      "red": "H2O",
+      "rank": 1.6
+    },
+    {
+      "ox": "O3",
+      "red": "O2",
+      "rank": 1.7
+    },
+    {
+      "ox": "PbO2",
+      "red": "Pb2+",
+      "rank": 1.8,
+      "requires": "H+"
+    },
+    {
+      "ox": "Cl2",
+      "red": "Cl-",
+      "rank": 2
+    },
+    {
+      "ox": "NO2",
+      "red": "NO",
+      "rank": 3.0
+    },
+    {
+      "ox": "NO3-",
+      "red": "NO",
+      "rank": 3.5,
+      "requires": "H+",
+      "conc": {
+        "value": "稀",
+        "default": true
+      }
+    },
+    {
+      "ox": "NO3-",
+      "red": "NO2",
+      "rank": 3.9,
+      "requires": "H+",
+      "conc": {
+        "value": "浓"
+      },
+      "deep_oxidation": {
+        "S": "SO4^2-",
+        "S2-": "SO4^2-",
+        "H2S": "SO4^2-",
+        "SO2": "SO4^2-",
+        "H2SO3": "SO4^2-",
+        "C": "CO2",
+        "P": "H3PO4",
+        "Fe2+": "Fe3+"
+      }
+    },
+    {
+      "ox": "Br2",
+      "red": "Br-",
+      "rank": 3.95
+    },
+    {
+      "ox": "Fe3+",
+      "red": "Fe2+",
+      "rank": 4
+    },
+    {
+      "ox": "Ag+",
+      "red": "Ag",
+      "rank": 4.6
+    },
+    {
+      "ox": "I2",
+      "red": "I-",
+      "rank": 5
+    },
+    {
+      "ox": "SO4^2-",
+      "red": "SO2",
+      "rank": 6.5,
+      "ox_active": false
+    },
+    {
+      "ox": "SO4^2-",
+      "red": "SO3^2-",
+      "rank": 6.1,
+      "ox_active": false
+    },
+    {
+      "ox": "SO4^2-",
+      "red": "H2SO3",
+      "rank": 6.2,
+      "ox_active": false
+    },
+    {
+      "ox": "SO2",
+      "red": "S",
+      "rank": 6.8,
+      "ox_active": false
+    },
+    {
+      "ox": "S",
+      "red": "S2-",
+      "rank": 7,
+      "ox_active": false
+    },
+    {
+      "ox": "S",
+      "red": "H2S",
+      "rank": 7.1,
+      "ox_active": false,
+      "deep_oxidation": {
+        "H2S": "SO4^2-"
+      }
+    },
+    {
+      "ox": "Cu2+",
+      "red": "Cu",
+      "rank": 9
+    },
+    {
+      "ox": "O2",
+      "red": "H2O",
+      "rank": 9.3,
+      "ox_active": true,
+      "red_active": false
+    },
+    {
+      "ox": "H+",
+      "red": "H2",
+      "rank": 10,
+      "acid_only": true
+    },
+    {
+      "ox": "Fe2+",
+      "red": "Fe",
+      "rank": 11
+    },
+    {
+      "ox": "Zn2+",
+      "red": "Zn",
+      "rank": 12
+    },
+    {
+      "ox": "Al3+",
+      "red": "Al",
+      "rank": 13,
+      "ox_active": false
+    },
+    {
+      "ox": "Mg2+",
+      "red": "Mg",
+      "rank": 14,
+      "ox_active": false
+    },
+    {
+      "ox": "Ca2+",
+      "red": "Ca",
+      "rank": 15,
+      "ox_active": false
+    },
+    {
+      "ox": "Na+",
+      "red": "Na",
+      "rank": 16,
+      "ox_active": false
+    },
+    {
+      "ox": "K+",
+      "red": "K",
+      "rank": 17,
+      "ox_active": false
+    },
+    {
+      "ox": "Sn4+",
+      "red": "Sn2+",
+      "rank": 4.2
+    },
+    {
+      "ox": "Sn2+",
+      "red": "Sn",
+      "rank": 11.5
+    },
+    {
+      "ox": "Pb2+",
+      "red": "Pb",
+      "rank": 11.6
+    },
+    {
+      "ox": "Be2+",
+      "red": "Be",
+      "rank": 13.5,
+      "ox_active": false
+    },
+    {
+      "ox": "Hg2+",
+      "red": "Hg",
+      "rank": 7.0
+    }
+  ],
+  "double_hydrolysis": [
+    {
+      "cation": "Al3+",
+      "anion": "CO3^2-",
+      "products": [
+        "Al(OH)3",
+        "CO2"
+      ]
+    },
+    {
+      "cation": "Al3+",
+      "anion": "HCO3-",
+      "products": [
+        "Al(OH)3",
+        "CO2"
+      ]
+    },
+    {
+      "cation": "Al3+",
+      "anion": "S2-",
+      "products": [
+        "Al(OH)3",
+        "H2S"
+      ]
+    },
+    {
+      "cation": "Al3+",
+      "anion": "HS-",
+      "products": [
+        "Al(OH)3",
+        "H2S"
+      ]
+    },
+    {
+      "cation": "Al3+",
+      "anion": "[Al(OH)4]-",
+      "products": [
+        "Al(OH)3"
+      ]
+    },
+    {
+      "cation": "Al3+",
+      "anion": "AlO2-",
+      "products": [
+        "Al(OH)3"
+      ]
+    },
+    {
+      "cation": "Fe3+",
+      "anion": "CO3^2-",
+      "products": [
+        "Fe(OH)3",
+        "CO2"
+      ]
+    },
+    {
+      "cation": "Fe3+",
+      "anion": "HCO3-",
+      "products": [
+        "Fe(OH)3",
+        "CO2"
+      ]
+    },
+    {
+      "cation": "Fe3+",
+      "anion": "[Al(OH)4]-",
+      "products": [
+        "Fe(OH)3",
+        "Al(OH)3"
+      ]
+    }
+  ],
+  "acidic_oxides": {
+    "CO2": {
+      "normal_anion": "CO3^2-",
+      "acid_anion": "HCO3-"
+    },
+    "SO2": {
+      "normal_anion": "SO3^2-",
+      "acid_anion": "HSO3-"
+    },
+    "SO3": {
+      "normal_anion": "SO4^2-",
+      "acid_anion": null
+    },
+    "SiO2": {
+      "normal_anion": "SiO3^2-",
+      "acid_anion": null
+    }
+  },
+  "basic_oxides": {
+    "Na2O": {
+      "cation": "Na+"
+    },
+    "K2O": {
+      "cation": "K+"
+    },
+    "CaO": {
+      "cation": "Ca2+"
+    },
+    "BaO": {
+      "cation": "Ba2+"
+    },
+    "MgO": {
+      "cation": "Mg2+"
+    },
+    "CuO": {
+      "cation": "Cu2+"
+    },
+    "FeO": {
+      "cation": "Fe2+"
+    },
+    "Fe2O3": {
+      "cation": "Fe3+"
+    },
+    "ZnO": {
+      "cation": "Zn2+"
+    },
+    "Li2O": {
+      "cation": "Li+"
+    },
+    "PbO": {
+      "cation": "Pb2+"
+    }
+  },
+  "amphoteric_oxides": {
+    "Al2O3": {
+      "cation": "Al3+"
+    },
+    "ZnO": {
+      "cation": "Zn2+",
+      "anion": "ZnO2^2-"
+    },
+    "BeO": {
+      "cation": "Be2+",
+      "anion": "BeO2^2-"
+    }
+  },
+  "acid_anion_to_normal": {
+    "HCO3-": "CO3^2-",
+    "HSO3-": "SO3^2-",
+    "HS-": "S2-",
+    "H2PO4-": "HPO4^2-",
+    "HPO4^2-": "PO4^3-",
+    "HSO4-": "SO4^2-"
+  },
+  "acid_insoluble_salts": [
+    "CuS",
+    "PbS",
+    "HgS",
+    "Ag2S",
+    "AgCl",
+    "AgBr",
+    "AgI",
+    "BaSO4",
+    "Ag2CO3",
+    "Ag3PO4",
+    "AgSCN"
+  ],
+  "amphoteric_hydroxides": {
+    "Al(OH)3": {
+      "cation": "Al3+"
+    },
+    "Zn(OH)2": {
+      "cation": "Zn2+",
+      "anion": "ZnO2^2-"
+    },
+    "Be(OH)2": {
+      "cation": "Be2+",
+      "anion": "BeO2^2-"
+    }
+  },
+  "special_reactions": [
+    {
+      "id": "cl2-naoh-cold",
+      "reactants": [
+        "Cl2",
+        "NaOH"
+      ],
+      "temperature": [
+        "常温"
+      ],
+      "products": [
+        "NaCl",
+        "NaClO",
+        "H2O"
+      ],
+      "notes": [
+        "氯气与冷的稀碱液发生歧化，生成氯化物与次氯酸盐"
+      ]
+    },
+    {
+      "id": "cl2-naoh-hot",
+      "reactants": [
+        "Cl2",
+        "NaOH"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "products": [
+        "NaCl",
+        "NaClO3",
+        "H2O"
+      ],
+      "notes": [
+        "加热时歧化程度加深，生成氯酸盐"
+      ]
+    },
+    {
+      "id": "cu-hno3-concentrated",
+      "reactants": [
+        "Cu",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "products": [
+        "Cu(NO3)2",
+        "NO2",
+        "H2O"
+      ],
+      "notes": [
+        "产生红棕色气体NO2，溶液变蓝"
+      ]
+    },
+    {
+      "id": "cu-hno3-dilute",
+      "reactants": [
+        "Cu",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "稀"
+      },
+      "products": [
+        "Cu(NO3)2",
+        "NO",
+        "H2O"
+      ],
+      "notes": [
+        "产生无色气体NO（遇空气变为红棕色），溶液变蓝"
+      ]
+    },
+    {
+      "id": "fe-hno3-conc-cold",
+      "reactants": [
+        "Fe",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "temperature": [
+        "常温"
+      ],
+      "no_reaction": true,
+      "reason": "常温下铁在浓硝酸中发生钝化，表面生成致密氧化膜，反应随即停止"
+    },
+    {
+      "id": "fe-hno3-conc-hot",
+      "reactants": [
+        "Fe",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ",
+      "products": [
+        "Fe(NO3)3",
+        "NO2",
+        "H2O"
+      ]
+    },
+    {
+      "id": "fe-hno3-dilute",
+      "reactants": [
+        "Fe",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "稀"
+      },
+      "products": [
+        "Fe(NO3)3",
+        "NO",
+        "H2O"
+      ],
+      "notes": [
+        "若铁过量，生成的Fe(NO3)3会进一步与Fe反应生成Fe(NO3)2"
+      ]
+    },
+    {
+      "id": "al-hno3-conc-cold",
+      "reactants": [
+        "Al",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "temperature": [
+        "常温"
+      ],
+      "no_reaction": true,
+      "reason": "常温下铝在浓硝酸中发生钝化"
+    },
+    {
+      "id": "fe-h2so4-conc-cold",
+      "reactants": [
+        "Fe",
+        "H2SO4"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "常温"
+      ],
+      "no_reaction": true,
+      "reason": "常温下铁在浓硫酸中发生钝化"
+    },
+    {
+      "id": "cu-h2so4-conc-hot",
+      "reactants": [
+        "Cu",
+        "H2SO4"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ",
+      "products": [
+        "CuSO4",
+        "SO2",
+        "H2O"
+      ],
+      "no_ionic": true,
+      "notes": [
+        "浓硫酸表现强氧化性，放出有刺激性气味的SO2"
+      ]
+    },
+    {
+      "id": "c-hno3-conc-hot",
+      "reactants": [
+        "C",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ",
+      "products": [
+        "CO2",
+        "NO2",
+        "H2O"
+      ],
+      "no_ionic": true
+    },
+    {
+      "id": "na-h2o",
+      "reactants": [
+        "Na",
+        "H2O"
+      ],
+      "products": [
+        "NaOH",
+        "H2"
+      ],
+      "notes": [
+        "钠浮于水面，熔成小球，四处游动并发出嘶嘶声"
+      ]
+    },
+    {
+      "id": "k-h2o",
+      "reactants": [
+        "K",
+        "H2O"
+      ],
+      "products": [
+        "KOH",
+        "H2"
+      ],
+      "notes": [
+        "反应比钠更剧烈，常伴有轻微爆鸣"
+      ]
+    },
+    {
+      "id": "al-naoh",
+      "reactants": [
+        "Al",
+        "NaOH"
+      ],
+      "products": {
+        "Al(OH)4": [
+          "Na[Al(OH)4]",
+          "H2"
+        ],
+        "AlO2": [
+          "NaAlO2",
+          "H2"
+        ]
+      },
+      "notes": [
+        "铝溶解并放出氢气（铝的两性体现）"
+      ]
+    },
+    {
+      "id": "fe-o2",
+      "reactants": [
+        "Fe",
+        "O2"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "condition_label": "点燃",
+      "products": [
+        "Fe3O4"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "铁在氧气中燃烧，火星四射，生成黑色四氧化三铁"
+      ]
+    },
+    {
+      "id": "s-o2",
+      "reactants": [
+        "S",
+        "O2"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "condition_label": "点燃",
+      "products": [
+        "SO2"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "硫在氧气中燃烧，发出明亮的蓝紫色火焰"
+      ]
+    },
+    {
+      "id": "mg-o2",
+      "reactants": [
+        "Mg",
+        "O2"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "condition_label": "点燃",
+      "products": [
+        "MgO"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "镁条燃烧发出耀眼白光"
+      ]
+    },
+    {
+      "id": "al-o2",
+      "reactants": [
+        "Al",
+        "O2"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "condition_label": "点燃",
+      "products": [
+        "Al2O3"
+      ],
+      "non_aqueous": true
+    },
+    {
+      "id": "cu-o2",
+      "reactants": [
+        "Cu",
+        "O2"
+      ],
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ",
+      "products": [
+        "CuO"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "铜在空气中受热，表面变黑"
+      ]
+    },
+    {
+      "id": "h2-o2",
+      "reactants": [
+        "H2",
+        "O2"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "condition_label": "点燃",
+      "products": [
+        "H2O"
+      ],
+      "non_aqueous": true
+    },
+    {
+      "id": "co-o2",
+      "reactants": [
+        "CO",
+        "O2"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "condition_label": "点燃",
+      "products": [
+        "CO2"
+      ],
+      "non_aqueous": true
+    },
+    {
+      "id": "na-o2-room",
+      "reactants": [
+        "Na",
+        "O2"
+      ],
+      "temperature": [
+        "常温"
+      ],
+      "products": [
+        "Na2O"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "钠在常温下缓慢氧化，表面变暗生成氧化钠"
+      ]
+    },
+    {
+      "id": "na-o2-heat",
+      "reactants": [
+        "Na",
+        "O2"
+      ],
+      "temperature": [
+        "加热",
+        "点燃",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "products": [
+        "Na2O2"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "钠受热燃烧，生成淡黄色过氧化钠"
+      ]
+    },
+    {
+      "id": "n2-h2",
+      "reactants": [
+        "N2",
+        "H2"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温高压、催化剂",
+      "products": [
+        "NH3"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "工业合成氨：氮气与氢气在高温高压和催化剂作用下化合"
+      ]
+    },
+    {
+      "id": "co-fe2o3",
+      "reactants": [
+        "CO",
+        "Fe2O3"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温",
+      "products": [
+        "Fe",
+        "CO2"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "高炉炼铁的主要反应"
+      ]
+    },
+    {
+      "id": "c-co2",
+      "reactants": [
+        "C",
+        "CO2"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温",
+      "products": [
+        "CO"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "高温下碳把二氧化碳还原为一氧化碳"
+      ]
+    },
+    {
+      "id": "h2s-so2",
+      "reactants": [
+        "H2S",
+        "SO2"
+      ],
+      "products": [
+        "S",
+        "H2O"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "硫化氢与二氧化硫发生归中反应析出单质硫"
+      ]
+    },
+    {
+      "id": "nh3-hcl",
+      "reactants": [
+        "NH3",
+        "HCl"
+      ],
+      "products": [
+        "NH4Cl"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "氨气与氯化氢相遇产生大量白烟"
+      ]
+    },
+    {
+      "id": "na2o2-h2o",
+      "reactants": [
+        "Na2O2",
+        "H2O"
+      ],
+      "products": [
+        "NaOH",
+        "O2"
+      ],
+      "notes": [
+        "过氧化钠与水反应放出氧气（歧化）"
+      ]
+    },
+    {
+      "id": "na2o2-co2",
+      "reactants": [
+        "Na2O2",
+        "CO2"
+      ],
+      "products": [
+        "Na2CO3",
+        "O2"
+      ],
+      "notes": [
+        "过氧化钠与二氧化碳反应放出氧气，可用于供氧"
+      ]
+    },
+    {
+      "id": "mno2-hcl",
+      "reactants": [
+        "MnO2",
+        "HCl"
+      ],
+      "concentration": {
+        "HCl": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ",
+      "products": [
+        "MnCl2",
+        "Cl2",
+        "H2O"
+      ],
+      "notes": [
+        "实验室制氯气：二氧化锰氧化浓盐酸"
+      ]
+    },
+    {
+      "id": "fe3o4-hcl",
+      "reactants": [
+        "Fe3O4",
+        "HCl"
+      ],
+      "products": [
+        "FeCl2",
+        "FeCl3",
+        "H2O"
+      ],
+      "notes": [
+        "四氧化三铁为混合价态氧化物（FeO·Fe2O3），溶于盐酸同时生成+2与+3价铁盐"
+      ]
+    },
+    {
+      "id": "cl2-h2o",
+      "reactants": [
+        "Cl2",
+        "H2O"
+      ],
+      "products": [
+        "HCl",
+        "HClO"
+      ],
+      "notes": [
+        "氯气溶于水发生歧化，生成盐酸与次氯酸"
+      ]
+    },
+    {
+      "id": "na2s2o3-h2so4",
+      "reactants": [
+        "Na2S2O3",
+        "H2SO4"
+      ],
+      "products": [
+        "Na2SO4",
+        "S",
+        "SO2",
+        "H2O"
+      ],
+      "notes": [
+        "硫代硫酸钠在酸性条件下发生歧化，析出硫并放出二氧化硫"
+      ],
+      "coeffs": {
+        "reactants": [
+          1,
+          1
+        ],
+        "products": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "na2s2o3-hcl",
+      "reactants": [
+        "Na2S2O3",
+        "HCl"
+      ],
+      "products": [
+        "NaCl",
+        "S",
+        "SO2",
+        "H2O"
+      ],
+      "notes": [
+        "硫代硫酸钠遇酸歧化，是\"海波\"的典型性质"
+      ],
+      "coeffs": {
+        "reactants": [
+          1,
+          2
+        ],
+        "products": [
+          2,
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "feo-hno3-conc",
+      "reactants": [
+        "FeO",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "products": [
+        "Fe(NO3)3",
+        "NO2",
+        "H2O"
+      ],
+      "notes": [
+        "FeO溶于硝酸后Fe2+继续被浓硝酸氧化为Fe3+"
+      ]
+    },
+    {
+      "id": "feo-hno3-dilute",
+      "reactants": [
+        "FeO",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "稀"
+      },
+      "products": [
+        "Fe(NO3)3",
+        "NO",
+        "H2O"
+      ],
+      "notes": [
+        "稀硝酸把Fe2+氧化为Fe3+，自身还原为NO"
+      ]
+    },
+    {
+      "id": "feo-hno3-default",
+      "reactants": [
+        "FeO",
+        "HNO3"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "products": [
+        "Fe(NO3)3",
+        "NO2",
+        "H2O"
+      ],
+      "notes": []
+    },
+    {
+      "id": "na-s",
+      "reactants": [
+        "Na",
+        "S"
+      ],
+      "products": [
+        "Na2S"
+      ],
+      "temperature": [
+        "加热",
+        "高温",
+        "常温"
+      ]
+    },
+    {
+      "id": "na-h2",
+      "reactants": [
+        "Na",
+        "H2"
+      ],
+      "products": [
+        "NaH"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "na2o-o2",
+      "reactants": [
+        "Na2O",
+        "O2"
+      ],
+      "products": [
+        "Na2O2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "k-o2",
+      "reactants": [
+        "K",
+        "O2"
+      ],
+      "products": [
+        "KO2"
+      ],
+      "temperature": [
+        "点燃",
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "li-o2",
+      "reactants": [
+        "Li",
+        "O2"
+      ],
+      "products": [
+        "Li2O"
+      ],
+      "temperature": [
+        "点燃",
+        "加热",
+        "高温",
+        "常温"
+      ]
+    },
+    {
+      "id": "mg-s",
+      "reactants": [
+        "Mg",
+        "S"
+      ],
+      "products": [
+        "MgS"
+      ],
+      "temperature": [
+        "加热",
+        "高温",
+        "点燃"
+      ]
+    },
+    {
+      "id": "mg-n2",
+      "reactants": [
+        "Mg",
+        "N2"
+      ],
+      "products": [
+        "Mg3N2"
+      ],
+      "temperature": [
+        "点燃",
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "al-s",
+      "reactants": [
+        "Al",
+        "S"
+      ],
+      "products": [
+        "Al2S3"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "zn-s",
+      "reactants": [
+        "Zn",
+        "S"
+      ],
+      "products": [
+        "ZnS"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "na-n2",
+      "reactants": [
+        "Na",
+        "N2"
+      ],
+      "products": [
+        "Na3N"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "cl2-p-little",
+      "reactants": [
+        "Cl2",
+        "P"
+      ],
+      "products": [
+        "PCl3"
+      ]
+    },
+    {
+      "id": "cl2-pcl3",
+      "reactants": [
+        "Cl2",
+        "PCl3"
+      ],
+      "products": [
+        "PCl5"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "n2-o2",
+      "reactants": [
+        "N2",
+        "O2"
+      ],
+      "products": [
+        "NO"
+      ],
+      "temperature": [
+        "高温",
+        "点燃"
+      ],
+      "condition_label": "放电"
+    },
+    {
+      "id": "no-o2",
+      "reactants": [
+        "NO",
+        "O2"
+      ],
+      "products": [
+        "NO2"
+      ]
+    },
+    {
+      "id": "p4-h2",
+      "reactants": [
+        "P4",
+        "H2"
+      ],
+      "products": [
+        "PH3"
+      ],
+      "temperature": [
+        "高温",
+        "加热"
+      ]
+    },
+    {
+      "id": "p-o2",
+      "reactants": [
+        "P",
+        "O2"
+      ],
+      "products": [
+        "P2O5"
+      ],
+      "temperature": [
+        "点燃"
+      ]
+    },
+    {
+      "id": "c-f2",
+      "reactants": [
+        "C",
+        "F2"
+      ],
+      "products": [
+        "CF4"
+      ],
+      "temperature": [
+        "常温",
+        "加热"
+      ]
+    },
+    {
+      "id": "c-cl2",
+      "reactants": [
+        "C",
+        "Cl2"
+      ],
+      "products": [
+        "CCl4"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "c-si",
+      "reactants": [
+        "C",
+        "Si"
+      ],
+      "products": [
+        "SiC"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "c-s",
+      "reactants": [
+        "C",
+        "S"
+      ],
+      "products": [
+        "CS2"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "si-cl2",
+      "reactants": [
+        "Si",
+        "Cl2"
+      ],
+      "products": [
+        "SiCl4"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "si-o2",
+      "reactants": [
+        "Si",
+        "O2"
+      ],
+      "products": [
+        "SiO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温",
+        "点燃"
+      ]
+    },
+    {
+      "id": "s-h2",
+      "reactants": [
+        "S",
+        "H2"
+      ],
+      "products": [
+        "H2S"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "so2-o2",
+      "reactants": [
+        "SO2",
+        "O2"
+      ],
+      "products": [
+        "SO3"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "催化剂"
+    },
+    {
+      "id": "c-o2-complete",
+      "reactants": [
+        "C",
+        "O2"
+      ],
+      "products": [
+        "CO2"
+      ],
+      "temperature": [
+        "点燃"
+      ]
+    },
+    {
+      "id": "c-o2-partial",
+      "reactants": [
+        "C",
+        "O2"
+      ],
+      "products": [
+        "CO"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "amounts": {
+        "O2": "少量"
+      }
+    },
+    {
+      "id": "na2o-so3",
+      "reactants": [
+        "Na2O",
+        "SO3"
+      ],
+      "products": [
+        "Na2SO4"
+      ]
+    },
+    {
+      "id": "na2o-co2",
+      "reactants": [
+        "Na2O",
+        "CO2"
+      ],
+      "products": [
+        "Na2CO3"
+      ]
+    },
+    {
+      "id": "k2o-co2",
+      "reactants": [
+        "K2O",
+        "CO2"
+      ],
+      "products": [
+        "K2CO3"
+      ]
+    },
+    {
+      "id": "li2o-co2",
+      "reactants": [
+        "Li2O",
+        "CO2"
+      ],
+      "products": [
+        "Li2CO3"
+      ]
+    },
+    {
+      "id": "so3-mgo",
+      "reactants": [
+        "SO3",
+        "MgO"
+      ],
+      "products": [
+        "MgSO4"
+      ]
+    },
+    {
+      "id": "cao-sio2",
+      "reactants": [
+        "CaO",
+        "SiO2"
+      ],
+      "products": [
+        "CaSiO3"
+      ]
+    },
+    {
+      "id": "li2o-h2o",
+      "reactants": [
+        "Li2O",
+        "H2O"
+      ],
+      "products": [
+        "LiOH"
+      ]
+    },
+    {
+      "id": "mgo-h2o",
+      "reactants": [
+        "MgO",
+        "H2O"
+      ],
+      "products": [
+        "Mg(OH)2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "n2o5-h2o",
+      "reactants": [
+        "N2O5",
+        "H2O"
+      ],
+      "products": [
+        "HNO3"
+      ]
+    },
+    {
+      "id": "so3-h2o",
+      "reactants": [
+        "SO3",
+        "H2O"
+      ],
+      "products": [
+        "H2SO4"
+      ]
+    },
+    {
+      "id": "p2o5-h2o-cold",
+      "reactants": [
+        "P2O5",
+        "H2O"
+      ],
+      "products": [
+        "HPO3"
+      ],
+      "temperature": [
+        "常温"
+      ]
+    },
+    {
+      "id": "p2o5-h2o-hot",
+      "reactants": [
+        "P2O5",
+        "H2O"
+      ],
+      "products": [
+        "H3PO4"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "nacl-h2so4-warm",
+      "reactants": [
+        "NaCl",
+        "H2SO4"
+      ],
+      "products": [
+        "NaHSO4",
+        "HCl"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "微热"
+    },
+    {
+      "id": "nacl-h2so4-hot",
+      "reactants": [
+        "NaCl",
+        "H2SO4"
+      ],
+      "products": [
+        "Na2SO4",
+        "HCl"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "强热"
+    },
+    {
+      "id": "nabr-h3po4",
+      "reactants": [
+        "NaBr",
+        "H3PO4"
+      ],
+      "products": [
+        "NaH2PO4",
+        "HBr"
+      ],
+      "concentration": {
+        "H3PO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ]
+    },
+    {
+      "id": "nai-h3po4",
+      "reactants": [
+        "NaI",
+        "H3PO4"
+      ],
+      "products": [
+        "NaH2PO4",
+        "HI"
+      ],
+      "concentration": {
+        "H3PO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ]
+    },
+    {
+      "id": "nano3-h2so4",
+      "reactants": [
+        "NaNO3",
+        "H2SO4"
+      ],
+      "products": [
+        "NaHSO4",
+        "HNO3"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "微热"
+    },
+    {
+      "id": "caf2-h2so4",
+      "reactants": [
+        "CaF2",
+        "H2SO4"
+      ],
+      "products": [
+        "CaSO4",
+        "HF"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ"
+    },
+    {
+      "id": "cucl2-h2s",
+      "reactants": [
+        "CuCl2",
+        "H2S"
+      ],
+      "products": [
+        "CuS",
+        "HCl"
+      ]
+    },
+    {
+      "id": "cuso4-h2s",
+      "reactants": [
+        "CuSO4",
+        "H2S"
+      ],
+      "products": [
+        "CuS",
+        "H2SO4"
+      ]
+    },
+    {
+      "id": "pbno32-h2s",
+      "reactants": [
+        "Pb(NO3)2",
+        "H2S"
+      ],
+      "products": [
+        "PbS",
+        "HNO3"
+      ]
+    },
+    {
+      "id": "agno3-h2s",
+      "reactants": [
+        "AgNO3",
+        "H2S"
+      ],
+      "products": [
+        "Ag2S",
+        "HNO3"
+      ]
+    },
+    {
+      "id": "hgcl2-h2s",
+      "reactants": [
+        "HgCl2",
+        "H2S"
+      ],
+      "products": [
+        "HgS",
+        "HCl"
+      ]
+    },
+    {
+      "id": "br2-naoh",
+      "reactants": [
+        "Br2",
+        "NaOH"
+      ],
+      "products": [
+        "NaBr",
+        "NaBrO",
+        "H2O"
+      ]
+    },
+    {
+      "id": "i2-naoh",
+      "reactants": [
+        "I2",
+        "NaOH"
+      ],
+      "products": [
+        "NaI",
+        "NaIO",
+        "H2O"
+      ]
+    },
+    {
+      "id": "no2-h2o",
+      "reactants": [
+        "NO2",
+        "H2O"
+      ],
+      "products": [
+        "HNO3",
+        "NO"
+      ]
+    },
+    {
+      "id": "s-naoh-hot",
+      "reactants": [
+        "S",
+        "NaOH"
+      ],
+      "products": [
+        "Na2S",
+        "Na2SO3",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "kaoh-cl2",
+      "reactants": [
+        "Cl2",
+        "KOH"
+      ],
+      "products": [
+        "KCl",
+        "KClO3",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "nah-h2o",
+      "reactants": [
+        "NaH",
+        "H2O"
+      ],
+      "products": [
+        "NaOH",
+        "H2"
+      ]
+    },
+    {
+      "id": "kh-h2o",
+      "reactants": [
+        "KH",
+        "H2O"
+      ],
+      "products": [
+        "KOH",
+        "H2"
+      ]
+    },
+    {
+      "id": "cah2-h2o",
+      "reactants": [
+        "CaH2",
+        "H2O"
+      ],
+      "products": [
+        "Ca(OH)2",
+        "H2"
+      ]
+    },
+    {
+      "id": "mg3n2-h2o",
+      "reactants": [
+        "Mg3N2",
+        "H2O"
+      ],
+      "products": [
+        "Mg(OH)2",
+        "NH3·H2O"
+      ]
+    },
+    {
+      "id": "al4c3-h2o",
+      "reactants": [
+        "Al4C3",
+        "H2O"
+      ],
+      "products": [
+        "Al(OH)3",
+        "CH4"
+      ]
+    },
+    {
+      "id": "si-naoh",
+      "reactants": [
+        "Si",
+        "NaOH"
+      ],
+      "products": [
+        "Na2SiO3",
+        "H2"
+      ]
+    },
+    {
+      "id": "fe3o4-h2",
+      "reactants": [
+        "Fe3O4",
+        "H2"
+      ],
+      "products": [
+        "Fe",
+        "H2O"
+      ],
+      "temperature": [
+        "高温",
+        "加热"
+      ]
+    },
+    {
+      "id": "fe2o3-h2",
+      "reactants": [
+        "Fe2O3",
+        "H2"
+      ],
+      "products": [
+        "Fe",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "sio2-h2",
+      "reactants": [
+        "SiO2",
+        "H2"
+      ],
+      "products": [
+        "Si",
+        "H2O"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "sio2-mg",
+      "reactants": [
+        "SiO2",
+        "Mg"
+      ],
+      "products": [
+        "MgO",
+        "Si"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "fe-h2o",
+      "reactants": [
+        "Fe",
+        "H2O"
+      ],
+      "products": [
+        "Fe3O4",
+        "H2"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温水蒸气"
+    },
+    {
+      "id": "fe-h2s",
+      "reactants": [
+        "Fe",
+        "H2S"
+      ],
+      "products": [
+        "FeS",
+        "H2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "mg-co2",
+      "reactants": [
+        "Mg",
+        "CO2"
+      ],
+      "products": [
+        "MgO",
+        "C"
+      ],
+      "temperature": [
+        "点燃",
+        "高温"
+      ]
+    },
+    {
+      "id": "fes2-o2",
+      "reactants": [
+        "FeS2",
+        "O2"
+      ],
+      "products": [
+        "Fe2O3",
+        "SO2"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温煅烧"
+    },
+    {
+      "id": "feo-o2",
+      "reactants": [
+        "FeO",
+        "O2"
+      ],
+      "products": [
+        "Fe3O4"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "cuo-nh3",
+      "reactants": [
+        "CuO",
+        "NH3"
+      ],
+      "products": [
+        "Cu",
+        "N2",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "na2co3-sio2",
+      "reactants": [
+        "Na2CO3",
+        "SiO2"
+      ],
+      "products": [
+        "Na2SiO3",
+        "CO2"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "caco3-sio2",
+      "reactants": [
+        "CaCO3",
+        "SiO2"
+      ],
+      "products": [
+        "CaSiO3",
+        "CO2"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "c-h2o",
+      "reactants": [
+        "C",
+        "H2O"
+      ],
+      "products": [
+        "CO",
+        "H2"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "c-sio2-2",
+      "reactants": [
+        "C",
+        "SiO2"
+      ],
+      "products": [
+        "Si",
+        "CO"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "c-cao",
+      "reactants": [
+        "C",
+        "CaO"
+      ],
+      "products": [
+        "CaC2",
+        "CO"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "h2s-h2so4-conc",
+      "reactants": [
+        "H2S",
+        "H2SO4"
+      ],
+      "products": [
+        "S",
+        "SO2",
+        "H2O"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "coeffs": {
+        "reactants": [
+          1,
+          1
+        ],
+        "products": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "s-h2so4-conc",
+      "reactants": [
+        "S",
+        "H2SO4"
+      ],
+      "products": [
+        "SO2",
+        "H2O"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "coeffs": {
+        "reactants": [
+          1,
+          2
+        ],
+        "products": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "hbr-h2so4-conc",
+      "reactants": [
+        "HBr",
+        "H2SO4"
+      ],
+      "products": [
+        "SO2",
+        "Br2",
+        "H2O"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      }
+    },
+    {
+      "id": "hi-h2so4-conc",
+      "reactants": [
+        "HI",
+        "H2SO4"
+      ],
+      "products": [
+        "SO2",
+        "I2",
+        "H2O"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      }
+    },
+    {
+      "id": "f2-h2o",
+      "reactants": [
+        "F2",
+        "H2O"
+      ],
+      "products": [
+        "HF",
+        "O2"
+      ]
+    },
+    {
+      "id": "hf-sio2",
+      "reactants": [
+        "HF",
+        "SiO2"
+      ],
+      "products": [
+        "SiF4",
+        "H2O"
+      ]
+    },
+    {
+      "id": "cl2-h2",
+      "reactants": [
+        "Cl2",
+        "H2"
+      ],
+      "products": [
+        "HCl"
+      ],
+      "temperature": [
+        "点燃",
+        "常温"
+      ]
+    },
+    {
+      "id": "br2-h2",
+      "reactants": [
+        "Br2",
+        "H2"
+      ],
+      "products": [
+        "HBr"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "i2-h2",
+      "reactants": [
+        "I2",
+        "H2"
+      ],
+      "products": [
+        "HI"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "o3-hi",
+      "reactants": [
+        "O3",
+        "HI"
+      ],
+      "products": [
+        "I2",
+        "O2",
+        "H2O"
+      ],
+      "coeffs": {
+        "reactants": [
+          1,
+          2
+        ],
+        "products": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "h2o2-h2so3",
+      "reactants": [
+        "H2O2",
+        "H2SO3"
+      ],
+      "products": [
+        "H2SO4",
+        "H2O"
+      ]
+    },
+    {
+      "id": "so2-h2o",
+      "reactants": [
+        "SO2",
+        "H2O"
+      ],
+      "products": [
+        "H2SO3"
+      ]
+    },
+    {
+      "id": "co2-h2o",
+      "reactants": [
+        "CO2",
+        "H2O"
+      ],
+      "products": [
+        "H2CO3"
+      ]
+    },
+    {
+      "id": "nh3-h2o",
+      "reactants": [
+        "NH3",
+        "H2O"
+      ],
+      "products": [
+        "NH3·H2O"
+      ]
+    },
+    {
+      "id": "hcl-o2",
+      "reactants": [
+        "HCl",
+        "O2"
+      ],
+      "products": [
+        "Cl2",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "催化剂"
+    },
+    {
+      "id": "nh3-cl2-little",
+      "reactants": [
+        "NH3",
+        "Cl2"
+      ],
+      "products": [
+        "N2",
+        "HCl"
+      ]
+    },
+    {
+      "id": "nh3-o2-pure",
+      "reactants": [
+        "NH3",
+        "O2"
+      ],
+      "products": [
+        "N2",
+        "H2O"
+      ],
+      "temperature": [
+        "点燃"
+      ],
+      "condition_label": "纯氧点燃"
+    },
+    {
+      "id": "nh3-o2-cat",
+      "reactants": [
+        "NH3",
+        "O2"
+      ],
+      "products": [
+        "NO",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "催化剂"
+    },
+    {
+      "id": "h2s-o2-complete",
+      "reactants": [
+        "H2S",
+        "O2"
+      ],
+      "products": [
+        "SO2",
+        "H2O"
+      ],
+      "temperature": [
+        "点燃"
+      ]
+    },
+    {
+      "id": "h2s-o2-partial",
+      "reactants": [
+        "H2S",
+        "O2"
+      ],
+      "products": [
+        "S",
+        "H2O"
+      ],
+      "temperature": [
+        "点燃"
+      ]
+    },
+    {
+      "id": "al-fe2o3",
+      "reactants": [
+        "Al",
+        "Fe2O3"
+      ],
+      "products": [
+        "Al2O3",
+        "Fe"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温(铝热)"
+    },
+    {
+      "id": "al-feo",
+      "reactants": [
+        "Al",
+        "FeO"
+      ],
+      "products": [
+        "Al2O3",
+        "Fe"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温(铝热)"
+    },
+    {
+      "id": "al-mno2",
+      "reactants": [
+        "Al",
+        "MnO2"
+      ],
+      "products": [
+        "Al2O3",
+        "Mn"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温(铝热)"
+    },
+    {
+      "id": "al-cr2o3",
+      "reactants": [
+        "Al",
+        "Cr2O3"
+      ],
+      "products": [
+        "Al2O3",
+        "Cr"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温(铝热)"
+    },
+    {
+      "id": "na-nh3",
+      "reactants": [
+        "Na",
+        "NH3"
+      ],
+      "products": [
+        "NaNH2",
+        "H2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "na-ticl4",
+      "reactants": [
+        "Na",
+        "TiCl4"
+      ],
+      "products": [
+        "NaCl",
+        "Ti"
+      ],
+      "medium": "熔融"
+    },
+    {
+      "id": "mg-ticl4",
+      "reactants": [
+        "Mg",
+        "TiCl4"
+      ],
+      "products": [
+        "Ti",
+        "MgCl2"
+      ],
+      "medium": "熔融"
+    },
+    {
+      "id": "mg-rbcl",
+      "reactants": [
+        "Mg",
+        "RbCl"
+      ],
+      "products": [
+        "MgCl2",
+        "Rb"
+      ],
+      "medium": "熔融"
+    },
+    {
+      "id": "na2o2-na",
+      "reactants": [
+        "Na2O2",
+        "Na"
+      ],
+      "products": [
+        "Na2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "fe-s",
+      "reactants": [
+        "Fe",
+        "S"
+      ],
+      "products": [
+        "FeS"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "cu-s",
+      "reactants": [
+        "Cu",
+        "S"
+      ],
+      "products": [
+        "Cu2S"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "na2o2-h2so4",
+      "reactants": [
+        "Na2O2",
+        "H2SO4"
+      ],
+      "products": [
+        "Na2SO4",
+        "H2O2"
+      ],
+      "concentration": {
+        "H2SO4": "稀"
+      }
+    },
+    {
+      "id": "bao2-h2so4",
+      "reactants": [
+        "BaO2",
+        "H2SO4"
+      ],
+      "products": [
+        "BaSO4",
+        "H2O2"
+      ]
+    },
+    {
+      "id": "k2o2-co2",
+      "reactants": [
+        "K2O2",
+        "CO2"
+      ],
+      "products": [
+        "K2CO3",
+        "O2"
+      ]
+    },
+    {
+      "id": "k2o2-h2o",
+      "reactants": [
+        "K2O2",
+        "H2O"
+      ],
+      "products": [
+        "KOH",
+        "O2"
+      ]
+    },
+    {
+      "id": "li-h2o",
+      "reactants": [
+        "Li",
+        "H2O"
+      ],
+      "products": [
+        "LiOH",
+        "H2"
+      ]
+    },
+    {
+      "id": "mg-h2o",
+      "reactants": [
+        "Mg",
+        "H2O"
+      ],
+      "products": [
+        "Mg(OH)2",
+        "H2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "al-h2so4-conc-hot",
+      "reactants": [
+        "Al",
+        "H2SO4"
+      ],
+      "products": [
+        "Al2(SO4)3",
+        "SO2",
+        "H2O"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ"
+    },
+    {
+      "id": "fe-h2so4-conc-hot",
+      "reactants": [
+        "Fe",
+        "H2SO4"
+      ],
+      "products": [
+        "Fe2(SO4)3",
+        "SO2",
+        "H2O"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ"
+    },
+    {
+      "id": "al-hno3-dilute",
+      "reactants": [
+        "Al",
+        "HNO3"
+      ],
+      "products": [
+        "Al(NO3)3",
+        "NO",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "稀"
+      }
+    },
+    {
+      "id": "hg-hno3-dilute",
+      "reactants": [
+        "Hg",
+        "HNO3"
+      ],
+      "products": [
+        "Hg(NO3)2",
+        "NO",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "稀"
+      }
+    },
+    {
+      "id": "hg-hno3-conc",
+      "reactants": [
+        "Hg",
+        "HNO3"
+      ],
+      "products": [
+        "Hg(NO3)2",
+        "NO2",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      }
+    },
+    {
+      "id": "c-h2so4-conc",
+      "reactants": [
+        "C",
+        "H2SO4"
+      ],
+      "products": [
+        "CO2",
+        "SO2",
+        "H2O"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      },
+      "temperature": [
+        "加热"
+      ],
+      "condition_label": "Δ"
+    },
+    {
+      "id": "na2s-cl2",
+      "reactants": [
+        "Na2S",
+        "Cl2"
+      ],
+      "products": [
+        "NaCl",
+        "S"
+      ]
+    },
+    {
+      "id": "na2so3-o2",
+      "reactants": [
+        "Na2SO3",
+        "O2"
+      ],
+      "products": [
+        "Na2SO4"
+      ]
+    },
+    {
+      "id": "o2-h2so3",
+      "reactants": [
+        "O2",
+        "H2SO3"
+      ],
+      "products": [
+        "H2SO4"
+      ]
+    },
+    {
+      "id": "o2-feoh2",
+      "reactants": [
+        "O2",
+        "Fe(OH)2"
+      ],
+      "products": [
+        "Fe(OH)3"
+      ]
+    },
+    {
+      "id": "h2so3-h2s",
+      "reactants": [
+        "H2SO3",
+        "H2S"
+      ],
+      "products": [
+        "S",
+        "H2O"
+      ]
+    },
+    {
+      "id": "cl2-i2",
+      "reactants": [
+        "Cl2",
+        "I2"
+      ],
+      "products": [
+        "HIO3",
+        "HCl"
+      ]
+    },
+    {
+      "id": "cl2-h2o2",
+      "reactants": [
+        "Cl2",
+        "H2O2"
+      ],
+      "products": [
+        "HCl",
+        "O2"
+      ]
+    },
+    {
+      "id": "br2-h2o",
+      "reactants": [
+        "Br2",
+        "H2O"
+      ],
+      "products": [
+        "HBr",
+        "HBrO"
+      ]
+    },
+    {
+      "id": "caoh2-cl2",
+      "reactants": [
+        "Ca(OH)2",
+        "Cl2"
+      ],
+      "products": [
+        "CaCl2",
+        "Ca(ClO)2",
+        "H2O"
+      ]
+    },
+    {
+      "id": "cl2-koh-hot",
+      "reactants": [
+        "Cl2",
+        "KOH"
+      ],
+      "products": [
+        "KCl",
+        "KClO3",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "na2co3-br2",
+      "reactants": [
+        "Na2CO3",
+        "Br2"
+      ],
+      "products": [
+        "NaHCO3",
+        "NaBrO",
+        "NaBr",
+        "CO2"
+      ]
+    },
+    {
+      "id": "nahco3-br2",
+      "reactants": [
+        "NaHCO3",
+        "Br2"
+      ],
+      "products": [
+        "NaBr",
+        "HBrO",
+        "CO2"
+      ]
+    },
+    {
+      "id": "nano2-nh4cl",
+      "reactants": [
+        "NaNO2",
+        "NH4Cl"
+      ],
+      "products": [
+        "NaCl",
+        "N2",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "no-nh3",
+      "reactants": [
+        "NO",
+        "NH3"
+      ],
+      "products": [
+        "N2",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "催化剂"
+    },
+    {
+      "id": "no2-ki",
+      "reactants": [
+        "NO2",
+        "KI"
+      ],
+      "products": [
+        "NO",
+        "I2",
+        "KOH"
+      ]
+    },
+    {
+      "id": "hno3-nh3",
+      "reactants": [
+        "HNO3",
+        "NH3"
+      ],
+      "products": [
+        "NH4NO3"
+      ]
+    },
+    {
+      "id": "nh3-h2so4",
+      "reactants": [
+        "NH3",
+        "H2SO4"
+      ],
+      "products": [
+        "(NH4)2SO4"
+      ]
+    },
+    {
+      "id": "nh4cl-caoh2",
+      "reactants": [
+        "NH4Cl",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "CaCl2",
+        "NH3",
+        "H2O"
+      ],
+      "medium": "干燥",
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "hno3-p-conc",
+      "reactants": [
+        "HNO3",
+        "P"
+      ],
+      "products": [
+        "H3PO4",
+        "NO2",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      }
+    },
+    {
+      "id": "ph3-o2",
+      "reactants": [
+        "PH3",
+        "O2"
+      ],
+      "products": [
+        "H3PO4"
+      ],
+      "temperature": [
+        "点燃"
+      ]
+    },
+    {
+      "id": "p2o5-h2so4",
+      "reactants": [
+        "P2O5",
+        "H2SO4"
+      ],
+      "products": [
+        "H3PO4",
+        "SO3"
+      ],
+      "concentration": {
+        "H2SO4": "浓"
+      }
+    },
+    {
+      "id": "co-cuo",
+      "reactants": [
+        "CO",
+        "CuO"
+      ],
+      "products": [
+        "Cu",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "co-h2o",
+      "reactants": [
+        "CO",
+        "H2O"
+      ],
+      "products": [
+        "CO2",
+        "H2"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "催化剂"
+    },
+    {
+      "id": "sicl4-h2",
+      "reactants": [
+        "SiCl4",
+        "H2"
+      ],
+      "products": [
+        "Si",
+        "HCl"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "mgco3-h2o",
+      "reactants": [
+        "MgCO3",
+        "H2O"
+      ],
+      "products": [
+        "Mg(OH)2",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ]
+    },
+    {
+      "id": "naalo2-co2",
+      "reactants": [
+        "NaAlO2",
+        "CO2"
+      ],
+      "products": [
+        "Al(OH)3",
+        "Na2CO3"
+      ]
+    },
+    {
+      "id": "kscn-fecl3",
+      "reactants": [
+        "KSCN",
+        "FeCl3"
+      ],
+      "products": [
+        "Fe(SCN)3",
+        "KCl"
+      ]
+    },
+    {
+      "id": "hno3-ag3po4",
+      "reactants": [
+        "HNO3",
+        "Ag3PO4"
+      ],
+      "products": [
+        "H3PO4",
+        "AgNO3"
+      ]
+    },
+    {
+      "id": "znoh2-nh3",
+      "reactants": [
+        "Zn(OH)2",
+        "NH3·H2O"
+      ],
+      "products": [
+        "Zn(NH3)4(OH)2",
+        "H2O"
+      ]
+    },
+    {
+      "id": "na2feo4-h2o",
+      "reactants": [
+        "Na2FeO4",
+        "H2O"
+      ],
+      "products": [
+        "Fe(OH)3",
+        "O2",
+        "NaOH"
+      ]
+    },
+    {
+      "id": "fe2o3-na2o2",
+      "reactants": [
+        "Fe2O3",
+        "Na2O2"
+      ],
+      "products": [
+        "Na2FeO4",
+        "Na2O"
+      ],
+      "temperature": [
+        "高温"
+      ]
+    },
+    {
+      "id": "fe3c-hno3",
+      "reactants": [
+        "Fe3C",
+        "HNO3"
+      ],
+      "products": [
+        "Fe(NO3)3",
+        "CO2",
+        "NO2",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "coeffs": {
+        "reactants": [
+          1,
+          22
+        ],
+        "products": [
+          3,
+          1,
+          13,
+          11
+        ]
+      }
+    },
+    {
+      "id": "as2s3-hno3-dilute",
+      "reactants": [
+        "As2S3",
+        "HNO3"
+      ],
+      "products": [
+        "H3AsO4",
+        "H2SO4",
+        "NO"
+      ],
+      "concentration": {
+        "HNO3": "稀"
+      },
+      "coeffs": {
+        "reactants": [
+          3,
+          28
+        ],
+        "products": [
+          6,
+          9,
+          28
+        ]
+      }
+    },
+    {
+      "id": "as2s3-hno3-conc",
+      "reactants": [
+        "As2S3",
+        "HNO3"
+      ],
+      "products": [
+        "H3AsO4",
+        "H2SO4",
+        "NO2",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "浓"
+      },
+      "coeffs": {
+        "reactants": [
+          1,
+          28
+        ],
+        "products": [
+          2,
+          3,
+          28,
+          8
+        ]
+      }
+    },
+    {
+      "id": "cu2s-hno3",
+      "reactants": [
+        "Cu2S",
+        "HNO3"
+      ],
+      "products": [
+        "Cu(NO3)2",
+        "NO",
+        "H2SO4",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "稀"
+      },
+      "coeffs": {
+        "reactants": [
+          3,
+          22
+        ],
+        "products": [
+          6,
+          10,
+          3,
+          8
+        ]
+      }
+    },
+    {
+      "id": "p-cuso4",
+      "reactants": [
+        "P",
+        "CuSO4"
+      ],
+      "products": [
+        "Cu3P",
+        "H3PO4",
+        "H2SO4"
+      ],
+      "coeffs": {
+        "reactants": [
+          11,
+          15
+        ],
+        "products": [
+          5,
+          6,
+          15
+        ]
+      }
+    },
+    {
+      "id": "p4s3-hno3",
+      "reactants": [
+        "P4S3",
+        "HNO3"
+      ],
+      "products": [
+        "H2SO4",
+        "H3PO4",
+        "NO"
+      ],
+      "coeffs": {
+        "reactants": [
+          3,
+          38
+        ],
+        "products": [
+          9,
+          12,
+          38
+        ]
+      }
+    },
+    {
+      "id": "h2so3-kmno4",
+      "reactants": [
+        "H2SO3",
+        "KMnO4"
+      ],
+      "products": [
+        "MnSO4",
+        "K2SO4",
+        "H2SO4",
+        "H2O"
+      ],
+      "coeffs": {
+        "reactants": [
+          5,
+          2
+        ],
+        "products": [
+          2,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "naoh-h2s-excess",
+      "reactants": [
+        "NaOH",
+        "H2S"
+      ],
+      "products": [
+        "NaHS",
+        "H2O"
+      ],
+      "amounts": {
+        "H2S": "过量"
+      }
+    },
+    {
+      "id": "naoh-h2s-little",
+      "reactants": [
+        "NaOH",
+        "H2S"
+      ],
+      "products": [
+        "Na2S",
+        "H2O"
+      ],
+      "amounts": {
+        "H2S": "少量"
+      }
+    },
+    {
+      "id": "naoh-p2o5-2",
+      "reactants": [
+        "NaOH",
+        "P2O5"
+      ],
+      "products": [
+        "NaPO3",
+        "H2O"
+      ],
+      "ratio": "2:1"
+    },
+    {
+      "id": "naoh-p2o5-6",
+      "reactants": [
+        "NaOH",
+        "P2O5"
+      ],
+      "products": [
+        "Na3PO4",
+        "H2O"
+      ],
+      "ratio": "6:1"
+    },
+    {
+      "id": "ca3po42-h3po4",
+      "reactants": [
+        "Ca3(PO4)2",
+        "H3PO4"
+      ],
+      "products": [
+        "Ca(H2PO4)2"
+      ],
+      "ratio": "1:4"
+    },
+    {
+      "id": "baoh2-h3po4",
+      "reactants": [
+        "Ba(OH)2",
+        "H3PO4"
+      ],
+      "products": [
+        "Ba3(PO4)2",
+        "H2O"
+      ],
+      "ratio": "3:2"
+    },
+    {
+      "id": "kal-so4-naoh",
+      "reactants": [
+        "KAl(SO4)2",
+        "NaOH"
+      ],
+      "products": [
+        "K2SO4",
+        "Na2SO4",
+        "Al(OH)3"
+      ],
+      "ratio": "3:1"
+    },
+    {
+      "id": "kal-so4-baoh2-23",
+      "reactants": [
+        "KAl(SO4)2",
+        "Ba(OH)2"
+      ],
+      "products": [
+        "K2SO4",
+        "BaSO4",
+        "Al(OH)3"
+      ],
+      "ratio": "2:3"
+    },
+    {
+      "id": "kal-so4-baoh2-12",
+      "reactants": [
+        "KAl(SO4)2",
+        "Ba(OH)2"
+      ],
+      "products": [
+        "KAlO2",
+        "BaSO4",
+        "H2O"
+      ],
+      "ratio": "1:2"
+    },
+    {
+      "id": "ca3po42-h2so4-21",
+      "reactants": [
+        "Ca3(PO4)2",
+        "H2SO4"
+      ],
+      "products": [
+        "CaSO4",
+        "Ca(H2PO4)2"
+      ],
+      "ratio": "2:1"
+    },
+    {
+      "id": "fe-hno3-verydilute",
+      "reactants": [
+        "Fe",
+        "HNO3"
+      ],
+      "products": [
+        "Fe(NO3)3",
+        "N2O",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "较稀"
+      }
+    },
+    {
+      "id": "fe-hno3-extremely",
+      "reactants": [
+        "Fe",
+        "HNO3"
+      ],
+      "products": [
+        "Fe(NO3)3",
+        "N2",
+        "H2O"
+      ],
+      "concentration": {
+        "HNO3": "极稀"
+      }
+    },
+    {
+      "id": "no2-so2-gas",
+      "reactants": [
+        "NO2",
+        "SO2"
+      ],
+      "products": [
+        "SO3",
+        "NO"
+      ],
+      "non_aqueous": true,
+      "notes": [
+        "气相中NO2把SO2氧化为SO3，自身还原为NO"
+      ]
+    },
+    {
+      "id": "no2-h2s-gas",
+      "reactants": [
+        "NO2",
+        "H2S"
+      ],
+      "products": [
+        "NO",
+        "SO3",
+        "H2O"
+      ],
+      "non_aqueous": true
+    },
+    {
+      "id": "cuso4-hydration",
+      "reactants": [
+        "CuSO4",
+        "H2O"
+      ],
+      "products": [
+        "CuSO4·5H2O"
+      ],
+      "notes": [
+        "白色无水硫酸铜遇水变蓝，生成胆矾"
+      ]
+    },
+    {
+      "id": "naoh-h3po4-3",
+      "reactants": [
+        "NaOH",
+        "H3PO4"
+      ],
+      "products": [
+        "Na3PO4",
+        "H2O"
+      ],
+      "ratio": "3:1"
+    },
+    {
+      "id": "nh3-h3po4",
+      "reactants": [
+        "NH3",
+        "H3PO4"
+      ],
+      "products": [
+        "(NH4)3PO4"
+      ]
+    },
+    {
+      "id": "agno3-na2so4",
+      "reactants": [
+        "AgNO3",
+        "Na2SO4"
+      ],
+      "products": [
+        "Ag2SO4",
+        "NaNO3"
+      ],
+      "notes": [
+        "硫酸银微溶，可视为白色沉淀"
+      ]
+    },
+    {
+      "id": "hg-o2",
+      "reactants": [
+        "Hg",
+        "O2"
+      ],
+      "products": [
+        "HgO"
+      ],
+      "temperature": [
+        "加热",
+        "高温",
+        "点燃"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true,
+      "notes": [
+        "汞受热与氧气化合，生成红色氧化汞"
+      ]
+    }
+  ],
+  "oxidizing_acids": [
+    "HNO3",
+    "H2SO4"
+  ],
+  "proton_steps": {
+    "PO4^3-": "HPO4^2-",
+    "HPO4^2-": "H2PO4-",
+    "H2PO4-": "H3PO4",
+    "CO3^2-": "HCO3-",
+    "SO3^2-": "HSO3-",
+    "S2-": "HS-",
+    "SiO3^2-": "H2SiO3"
+  },
+  "amphoteric_metals": {
+    "Zn": "ZnO2^2-",
+    "Be": "BeO2^2-",
+    "Al": "[Al(OH)4]-",
+    "AlO2": "AlO2-"
+  },
+  "decomposition_reactions": [
+    {
+      "id": "h2o2-mno2",
+      "reactant": "H2O2",
+      "products": [
+        "H2O",
+        "O2"
+      ],
+      "condition_label": "MnO2",
+      "notes": [
+        "二氧化锰催化过氧化氢分解"
+      ]
+    },
+    {
+      "id": "h2o-electrolysis",
+      "reactant": "H2O",
+      "products": [
+        "H2",
+        "O2"
+      ],
+      "condition_label": "通电",
+      "notes": [
+        "电解水：正极氧气、负极氢气（体积比1:2）"
+      ]
+    },
+    {
+      "id": "cu2oh2co3-heat",
+      "reactant": "Cu2(OH)2CO3",
+      "products": [
+        "CuO",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true,
+      "notes": [
+        "碱式碳酸铜受热分解，绿色粉末变黑"
+      ]
+    },
+    {
+      "id": "kclo3-heat",
+      "reactant": "KClO3",
+      "products": [
+        "KCl",
+        "O2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "MnO2, Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "kmno4-heat",
+      "reactant": "KMnO4",
+      "products": [
+        "K2MnO4",
+        "MnO2",
+        "O2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "h2co3-decompose",
+      "reactant": "H2CO3",
+      "products": [
+        "H2O",
+        "CO2"
+      ],
+      "notes": [
+        "碳酸不稳定，常温即分解"
+      ]
+    },
+    {
+      "id": "caco3-high",
+      "reactant": "CaCO3",
+      "products": [
+        "CaO",
+        "CO2"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温",
+      "non_aqueous": true,
+      "notes": [
+        "工业煅烧石灰石"
+      ]
+    },
+    {
+      "id": "cuso4-5h2o-heat",
+      "reactant": "CuSO4·5H2O",
+      "products": [
+        "CuSO4",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true,
+      "notes": [
+        "蓝色胆矾受热失水变白"
+      ]
+    },
+    {
+      "id": "nh4hco3-heat",
+      "reactant": "NH4HCO3",
+      "products": [
+        "NH3",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "hgo-heat",
+      "reactant": "HgO",
+      "products": [
+        "Hg",
+        "O2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true,
+      "notes": [
+        "红色氧化汞受热分解，产生银白色汞滴"
+      ]
+    },
+    {
+      "id": "cahco32-heat",
+      "reactant": "Ca(HCO3)2",
+      "products": [
+        "CaCO3",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "notes": [
+        "碳酸氢钙受热分解（水垢形成原理）"
+      ]
+    },
+    {
+      "id": "nahco3-heat",
+      "reactant": "NaHCO3",
+      "products": [
+        "Na2CO3",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "nh4cl-heat",
+      "reactant": "NH4Cl",
+      "products": [
+        "NH3",
+        "HCl"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true,
+      "notes": [
+        "氯化铵受热分解，遇冷重新化合"
+      ]
+    },
+    {
+      "id": "nahco3-heat-c",
+      "reactant": "NaHCO3",
+      "products": [
+        "Na2CO3",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "nano3-heat",
+      "reactant": "NaNO3",
+      "products": [
+        "NaNO2",
+        "O2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "nahso3-heat",
+      "reactant": "NaHSO3",
+      "products": [
+        "Na2SO3",
+        "SO2",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "khco3-heat",
+      "reactant": "KHCO3",
+      "products": [
+        "K2CO3",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "lihco3-heat",
+      "reactant": "LiHCO3",
+      "products": [
+        "Li2CO3",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "mgco3-heat",
+      "reactant": "MgCO3",
+      "products": [
+        "MgO",
+        "CO2"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温",
+      "non_aqueous": true
+    },
+    {
+      "id": "mghco32-boil",
+      "reactant": "Mg(HCO3)2",
+      "products": [
+        "Mg(OH)2",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "notes": [
+        "煮沸时发生水解，生成氢氧化镁沉淀"
+      ]
+    },
+    {
+      "id": "aloh3-heat",
+      "reactant": "Al(OH)3",
+      "products": [
+        "Al2O3",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "feoh3-heat",
+      "reactant": "Fe(OH)3",
+      "products": [
+        "Fe2O3",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "h2feo4-decompose",
+      "reactant": "H2FeO4",
+      "products": [
+        "Fe(OH)3",
+        "O2"
+      ],
+      "condition_label": "常温分解",
+      "notes": [
+        "高铁酸在常温下自发分解"
+      ]
+    },
+    {
+      "id": "cuoh2-heat",
+      "reactant": "Cu(OH)2",
+      "products": [
+        "CuO",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "znoh2-heat",
+      "reactant": "Zn(OH)2",
+      "products": [
+        "ZnO",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "hclo-light",
+      "reactant": "HClO",
+      "products": [
+        "HCl",
+        "O2"
+      ],
+      "condition_label": "光照",
+      "notes": [
+        "次氯酸见光分解，故氯水应避光保存"
+      ]
+    },
+    {
+      "id": "hi-heat",
+      "reactant": "HI",
+      "products": [
+        "H2",
+        "I2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ"
+    },
+    {
+      "id": "hno3-light",
+      "reactant": "HNO3",
+      "products": [
+        "NO2",
+        "O2",
+        "H2O"
+      ],
+      "condition_label": "见光或受热",
+      "notes": [
+        "浓硝酸见光或受热分解，需棕色瓶避光保存"
+      ]
+    },
+    {
+      "id": "nh3h2o-heat",
+      "reactant": "NH3·H2O",
+      "products": [
+        "NH3",
+        "H2O"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ"
+    },
+    {
+      "id": "nh42co3-heat",
+      "reactant": "(NH4)2CO3",
+      "products": [
+        "NH3",
+        "H2O",
+        "CO2"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "condition_label": "Δ",
+      "non_aqueous": true
+    },
+    {
+      "id": "nh4no3-detonate",
+      "reactant": "NH4NO3",
+      "products": [
+        "HNO3",
+        "N2",
+        "H2O"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "撞击/高温",
+      "non_aqueous": true
+    },
+    {
+      "id": "o2-discharge",
+      "reactant": "O2",
+      "products": [
+        "O3"
+      ],
+      "condition_label": "放电"
+    },
+    {
+      "id": "o3-decompose",
+      "reactant": "O3",
+      "products": [
+        "O2"
+      ],
+      "notes": [
+        "臭氧不稳定，常温缓慢分解"
+      ]
+    },
+    {
+      "id": "h2s-heat",
+      "reactant": "H2S",
+      "products": [
+        "H2",
+        "S"
+      ],
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温"
+    },
+    {
+      "id": "h2so3-decompose",
+      "reactant": "H2SO3",
+      "products": [
+        "H2O",
+        "SO2"
+      ]
+    }
+  ],
+  "reducible_oxides": {
+    "CuO": "Cu",
+    "Fe2O3": "Fe",
+    "Fe3O4": "Fe",
+    "FeO": "Fe",
+    "WO3": "W",
+    "MoO3": "Mo",
+    "ZnO": "Zn",
+    "PbO": "Pb",
+    "SnO2": "Sn"
+  },
+  "reducing_agents": {
+    "H2": "H2O",
+    "CO": "CO2",
+    "C": "CO2"
+  }
+}

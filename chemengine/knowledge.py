@@ -1,0 +1,186 @@
+"""知识库加载器。
+
+所有化学规律均存放在 data/knowledge.json 中；本模块只负责加载与建索引，
+不包含任何具体化学事实 —— 新增规律只需改 JSON，无需动推理代码。
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .models import Ion
+
+_DATA_FILE = Path(__file__).parent / "data" / "knowledge.json"
+
+
+@dataclass
+class RedoxCouple:
+    """一个氧化还原电对：ox 为氧化型粒子，red 为还原型粒子。
+
+    rank 越小氧化型的氧化性越强（还原型的还原性越弱）。
+    粒子可为离子（Fe3+）或分子（SO2、H2S、O2）。
+    """
+
+    ox: str
+    red: str
+    rank: float
+    requires: str | None = None       # 该氧化剂起作用需要的共存粒子（如 MnO4- 需 H+）
+    ox_active: bool = True            # 氧化型是否真实充当氧化剂（SO4^2- 等标 False）
+    acid_only: bool = False           # ox=H+ 时要求来自非氧化性稀酸
+    red_byproducts: list[str] = field(default_factory=list)  # 还原型被氧化时额外释放的粒子
+    conc: dict | None = None          # 浓度门控 {"substance","value","default"}
+    red_active: bool = True           # 还原型是否真实充当还原剂（H2O 等标 False）
+    deep_oxidation: dict[str, str] = field(default_factory=dict)  # 低价态 -> 一步到位的高价态
+
+
+@dataclass
+class SpecialReaction:
+    """特例/条件敏感反应条目。"""
+
+    id: str
+    reactants: list[str]
+    products: Any = None              # list[str] 或 {铝酸盐模式: list[str]}
+    temperature: list[str] | None = None
+    concentration: dict[str, str] = field(default_factory=dict)
+    ambient_water: bool = False       # reactants 中的 H2O 由水溶液环境提供
+    condition_label: str = ""
+    notes: list[str] = field(default_factory=list)
+    no_reaction: bool = False
+    no_ionic: bool = False            # 该反应按惯例不书写离子方程式（如浓硫酸）
+    non_aqueous: bool = False         # 气固相/高温反应：不写离子方程式、不标 ↑↓
+    coeffs: dict | None = None        # 显式化学计量（配平不唯一时使用）
+    amounts: dict[str, str] = field(default_factory=dict)  # 用量门控 {"O2": "少量"}
+    ratio: str | None = None          # 计量比门控，如 "2:1"
+    reason: str = ""
+
+
+class KnowledgeBase:
+    """只读知识库。"""
+
+    def __init__(self, data: dict[str, Any] | None = None) -> None:
+        if data is None:
+            data = json.loads(_DATA_FILE.read_text(encoding="utf-8"))
+        self._raw = data
+        self.config: dict[str, Any] = data.get("config", {})
+
+        # --- 离子表（composition 由 group 化学式在加载时解析，避免数据冗余）
+        from .parser import parse_formula  # 延迟导入避免环
+        self.ions: dict[str, Ion] = {}
+        for item in data["ions"]:
+            comp = parse_formula(item["group"])
+            self.ions[item["formula"]] = Ion(
+                formula=item["formula"],
+                charge=item["charge"],
+                composition=comp,
+                group=item["group"],
+                polyatomic=item.get("polyatomic", False),
+                color=item.get("color", ""),
+            )
+
+        self.molecular_substances: dict[str, str] = data["molecular_substances"]
+        self.strong_acids: set[str] = set(data["strong_acids"])
+        self.strong_bases: set[str] = set(data["strong_bases"])
+        self.nonoxidizing_acids: set[str] = set(data["nonoxidizing_acids"])
+        self.oxidizing_acids: set[str] = set(data.get("oxidizing_acids", []))
+        self.gases: set[str] = set(data["gases"])
+        self.weak_electrolytes: set[str] = set(data["weak_electrolytes"])
+        self.strong_acid_anions: set[str] = set(data["strong_acid_anions"])
+        self.anion_to_acid: dict[str, str] = data["anion_to_acid"]
+        self.unstable_products: dict[str, dict[str, Any]] = data["unstable_products"]
+        self.solubility_rules: dict[str, dict[str, Any]] = data["solubility_rules"]
+        self.precipitate_colors: dict[str, str] = data["precipitate_colors"]
+        self.metal_activity: list[str] = data["metal_activity"]
+        self.active_metals_water_first: set[str] = set(data["active_metals_water_first"])
+
+        self.redox_couples: list[RedoxCouple] = [
+            RedoxCouple(
+                ox=c["ox"], red=c["red"], rank=c["rank"],
+                requires=c.get("requires"), ox_active=c.get("ox_active", True),
+                acid_only=c.get("acid_only", False),
+                red_byproducts=c.get("red_byproducts", []),
+                conc=c.get("conc"),
+                red_active=c.get("red_active", True),
+                deep_oxidation=c.get("deep_oxidation", {}),
+            )
+            for c in data["redox_couples"]
+        ]
+        self._couple_by_ox: dict[str, list[RedoxCouple]] = {}
+        self._couple_by_red: dict[str, list[RedoxCouple]] = {}
+        for c in self.redox_couples:
+            self._couple_by_ox.setdefault(c.ox, []).append(c)
+            self._couple_by_red.setdefault(c.red, []).append(c)
+
+        self.double_hydrolysis: dict[tuple[str, str], list[str]] = {
+            (e["cation"], e["anion"]): e["products"] for e in data["double_hydrolysis"]
+        }
+        self.acidic_oxides: dict[str, dict[str, str]] = data["acidic_oxides"]
+        self.basic_oxides: dict[str, dict[str, str]] = data.get("basic_oxides", {})
+        self.amphoteric_oxides: dict[str, dict[str, str]] = data.get("amphoteric_oxides", {})
+        self.amphoteric_metals: dict[str, str] = data.get("amphoteric_metals", {})
+        self.reducible_oxides: dict[str, str] = data.get("reducible_oxides", {})
+        self.reducing_agents: dict[str, str] = data.get("reducing_agents", {})
+        self.acid_anion_to_normal: dict[str, str] = data.get("acid_anion_to_normal", {})
+        self.proton_steps: dict[str, str] = data.get("proton_steps", {})
+        self.acid_insoluble_salts: set[str] = set(data.get("acid_insoluble_salts", []))
+        self.amphoteric_hydroxides: dict[str, dict[str, Any]] = data["amphoteric_hydroxides"]
+
+        self.decomposition_reactions: list[dict[str, Any]] = data.get(
+            "decomposition_reactions", [])
+
+        self.special_reactions: list[SpecialReaction] = [
+            SpecialReaction(
+                id=e["id"],
+                reactants=e["reactants"],
+                products=e.get("products"),
+                temperature=e.get("temperature"),
+                concentration=e.get("concentration", {}),
+                ambient_water=e.get("ambient_water", False),
+                condition_label=e.get("condition_label", ""),
+                notes=e.get("notes", []),
+                no_reaction=e.get("no_reaction", False),
+                no_ionic=e.get("no_ionic", False),
+                non_aqueous=e.get("non_aqueous", False),
+                coeffs=e.get("coeffs"),
+                amounts=e.get("amounts", {}),
+                ratio=e.get("ratio"),
+                reason=e.get("reason", ""),
+            )
+            for e in data["special_reactions"]
+        ]
+
+    # ------------------------------------------------------------------
+    def couples_by_ox(self, particle: str) -> list[RedoxCouple]:
+        """以 particle 为氧化型的全部电对（同一氧化型可有多条浓度分支）。"""
+        return self._couple_by_ox.get(particle, [])
+
+    def couples_by_red(self, particle: str) -> list[RedoxCouple]:
+        return self._couple_by_red.get(particle, [])
+
+    def couple_by_ox(self, particle: str) -> RedoxCouple | None:
+        lst = self._couple_by_ox.get(particle)
+        return min(lst, key=lambda c: c.rank) if lst else None
+
+    def couple_by_red(self, particle: str) -> RedoxCouple | None:
+        lst = self._couple_by_red.get(particle)
+        return min(lst, key=lambda c: c.rank) if lst else None
+
+    def solubility(self, cation: str, anion: str) -> str:
+        """返回 soluble / slightly / insoluble。"""
+        rule = self.solubility_rules.get(anion)
+        if rule is None:
+            return "soluble"
+        return rule.get("exceptions", {}).get(cation, rule["default"])
+
+    def ion(self, formula: str) -> Ion:
+        return self.ions[formula]
+
+    @property
+    def aluminate_mode(self) -> str:
+        """"Al(OH)4"（新教材）或 "AlO2"（旧教材）。"""
+        return self.config.get("aluminate_mode", "Al(OH)4")
+
+    def aluminate_ion(self) -> Ion:
+        key = "[Al(OH)4]-" if self.aluminate_mode == "Al(OH)4" else "AlO2-"
+        return self.ions[key]
