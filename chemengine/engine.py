@@ -340,7 +340,99 @@ class ReactionEngine:
                 condition_label=s.condition_label, no_ionic=s.no_ionic,
                 non_aqueous=s.non_aqueous,
             )
+        if cond.ratio:
+            combined = self._ratio_combination(a, b, cond)
+            if combined is not None:
+                return combined
         return None
+
+    def _ratio_combination(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """把两条已知计量反应按比例线性组合（CO2:NaOH = 3:5 -> 2Na2CO3+NaHCO3）。
+
+        仅在特例表没有精确比例条目时启用；组合结果须为非负整数计量且守恒。
+        """
+        from fractions import Fraction
+
+        pair = {a.formula, b.formula}
+        entries = [
+            s for s in self.kb.special_reactions
+            if set(s.reactants) - {"H2O"} == pair and s.ratio
+            and (not s.temperature or cond.temperature in s.temperature)
+            and all(cond.concentration.get(k) == v
+                    for k, v in s.concentration.items())
+        ]
+        user = self._parse_ratio(cond.ratio)
+        if not user or len(entries) < 2:
+            return None
+
+        def vec(entry) -> tuple[int, int]:
+            p_, q_ = self._parse_ratio(entry.ratio)
+            return (p_, q_) if entry.reactants[0] == a.formula else (q_, p_)
+
+        for i in range(len(entries)):
+            for j in range(i + 1, len(entries)):
+                r1, r2 = vec(entries[i]), vec(entries[j])
+                det = r1[0] * r2[1] - r2[0] * r1[1]
+                if det == 0:
+                    continue
+                x = Fraction(user[0] * r2[1] - r2[0] * user[1], det)
+                y = Fraction(r1[0] * user[1] - user[0] * r1[1], det)
+                if x.denominator != 1 or y.denominator != 1 or x < 0 or y < 0:
+                    continue
+                if x == 0 and y == 0:
+                    continue
+                eq = self._compose_combination(
+                    entries[i], int(x), entries[j], int(y), cond)
+                if eq is not None:
+                    return eq
+        return None
+
+    def _compose_combination(
+        self, e1, k1: int, e2, k2: int, cond: Condition,
+    ) -> Equation | None:
+        """k1*反应1 + k2*反应2，消去共有物种后成形。"""
+        try:
+            r1, p1 = balance(list(e1.reactants), list(e1.products))
+            r2, p2 = balance(list(e2.reactants), list(e2.products))
+        except BalanceError:
+            return None
+        left: Counter = Counter()
+        right: Counter = Counter()
+        for k, terms in ((k1, r1), (k2, r2)):
+            for coef, f in terms:
+                left[f] += coef * k
+        for k, terms in ((k1, p1), (k2, p2)):
+            for coef, f in terms:
+                right[f] += coef * k
+        for key in set(left) & set(right):
+            m = min(left[key], right[key])
+            left[key] -= m
+            right[key] -= m
+        left = Counter({k: v for k, v in left.items() if v > 0})
+        right = Counter({k: v for k, v in right.items() if v > 0})
+        if not left or not right:
+            return None
+        g = 0
+        for v in list(left.values()) + list(right.values()):
+            g = gcd(g, v)
+        if g > 1:
+            left = Counter({k: v // g for k, v in left.items()})
+            right = Counter({k: v // g for k, v in right.items()})
+        bal_r = [(v, k) for k, v in left.items()]
+        bal_p = [(v, k) for k, v in right.items()]
+        try:
+            self._validate_conservation(bal_r, bal_p)
+        except BalanceError:
+            return None
+        markers = self._markers(bal_r, bal_p, cond)
+        text = format_equation(bal_r, bal_p, "", markers=markers)
+        ionic = self._ionic_equation(bal_r, bal_p, markers, cond)
+        return Equation(reactants=bal_r, products=bal_p, text=text,
+                        ionic_text=ionic,
+                        notes=["按给定摩尔比由两条计量反应组合得到"],
+                        tier="special")
 
     @staticmethod
     def _parse_ratio(text: str | None) -> tuple[int, int] | None:
