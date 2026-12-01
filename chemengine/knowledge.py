@@ -15,6 +15,21 @@ from .models import Ion
 _DATA_FILE = Path(__file__).parent / "data" / "knowledge.json"
 
 
+def _salt_formula(cat: Ion | None, an: Ion | None) -> str | None:
+    """与 ReactionEngine._compose_salt 相同的书写规则（Ksp 表按此键查找）。"""
+    from math import gcd
+    if cat is None or an is None:
+        return None
+    g = gcd(cat.charge, -an.charge)
+    n_cat, n_an = -an.charge // g, cat.charge // g
+
+    def part(ion: Ion, n: int) -> str:
+        if n == 1:
+            return ion.group
+        return f"({ion.group}){n}" if ion.polyatomic else f"{ion.group}{n}"
+    return part(cat, n_cat) + part(an, n_an)
+
+
 @dataclass
 class RedoxCouple:
     """一个氧化还原电对：ox 为氧化型粒子，red 为还原型粒子。
@@ -33,6 +48,7 @@ class RedoxCouple:
     conc: dict | None = None          # 浓度门控 {"substance","value","default"}
     red_active: bool = True           # 还原型是否真实充当还原剂（H2O 等标 False）
     deep_oxidation: dict[str, str] = field(default_factory=dict)  # 低价态 -> 一步到位的高价态
+    red_in: list[str] = field(default_factory=list)  # 仅对这些还原剂显效（O2 对 H2S）
 
 
 @dataclass
@@ -103,6 +119,7 @@ class KnowledgeBase:
                 red_byproducts=c.get("red_byproducts", []),
                 conc=c.get("conc"),
                 red_active=c.get("red_active", True),
+                red_in=list(c.get("red_in") or []),
                 deep_oxidation=c.get("deep_oxidation", {}),
             )
             for c in data["redox_couples"]
@@ -132,6 +149,17 @@ class KnowledgeBase:
         self.anion_first_salts: set[str] = set(data.get("anion_first_salts", []))
         self.redox_beats_precipitation: list[list[str]] = data.get(
             "redox_beats_precipitation", [])
+        # 迭代 2：沉淀转化（Ksp）、离子型二元化合物水解
+        self.ksp: dict[str, float] = data.get("ksp", {})
+        self.binary_hydrolysis: dict[str, dict[str, Any]] = data.get(
+            "binary_hydrolysis", {})
+        # 迭代 3：氧化性酸通用规律、单质化合、分解规律
+        self.metal_common_ion: dict[str, str] = data.get("metal_common_ion", {})
+        self.passivating_metals: set[str] = set(data.get("passivating_metals", []))
+        self.ammonium_reducing_metals: set[str] = set(data.get("ammonium_reducing_metals", []))
+        self.element_combination: dict[str, Any] = data.get("element_combination", {})
+        self.nitrate_decomposition: dict[str, list[str]] = data.get("nitrate_decomposition", {})
+        self.acid_only_reductants: set[str] = set(data.get("acid_only_reductants", []))
 
         self.decomposition_reactions: list[dict[str, Any]] = data.get(
             "decomposition_reactions", [])
@@ -157,6 +185,46 @@ class KnowledgeBase:
             )
             for e in data["special_reactions"]
         ]
+
+    def nitrate_band(self, metal: str) -> str | None:
+        """硝酸盐分解档位：nitrite / oxide / metal。"""
+        for band, metals in self.nitrate_decomposition.items():
+            if metal in metals:
+                return band
+        return None
+
+    def metal_oxide(self, cation: Ion) -> str | None:
+        """阳离子对应的氧化物化学式（Cu2+ -> CuO、Fe3+ -> Fe2O3、Ag+ -> Ag2O）。"""
+        if cation.charge <= 0 or cation.formula in ("H+", "NH4+"):
+            return None
+        g = cation.group
+        n = cation.charge
+        if n % 2 == 0:
+            k = n // 2
+            return f"{g}O{k if k > 1 else ''}"
+        return f"{g}2O{n if n > 1 else ''}"
+
+    def element_default_charge(self, element: str) -> int | None:
+        """金属单质化合时的常见价态（取 metal_common_ion 的电荷）。"""
+        ion = self.metal_common_ion.get(element)
+        if ion is None or ion not in self.ions:
+            return None
+        return self.ions[ion].charge
+
+    def ksp_key(self, cation: str, anion: str) -> float | None:
+        """返回难溶盐的摩尔溶解度 s（越小越难溶）；未收录返回 None。
+
+        不同组成类型（AgCl 与 Ag2CO3）不能直接比 Ksp，需换算为
+        s = (Ksp / (m^m · n^n))^(1/(m+n))。
+        """
+        from math import gcd
+        cat, an = self.ions.get(cation), self.ions.get(anion)
+        salt = _salt_formula(cat, an)
+        if salt is None or salt not in self.ksp:
+            return None
+        g = gcd(cat.charge, -an.charge)
+        m, n = -an.charge // g, cat.charge // g
+        return (self.ksp[salt] / (m ** m * n ** n)) ** (1.0 / (m + n))
 
     # ------------------------------------------------------------------
     def couples_by_ox(self, particle: str) -> list[RedoxCouple]:
