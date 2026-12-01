@@ -149,6 +149,17 @@ class ReactionEngine:
                     missing.setdefault(subst, [])
                     if value not in missing[subst]:
                         missing[subst].append(value)
+        for c in self.kb.redox_couples:
+            acid = (c.conc or {}).get("acid")
+            if acid is None or acid not in pair or acid in cond.concentration:
+                continue
+            other = b if a.formula == acid else a
+            if c.ox not in [i.formula for i, _ in other.ions]:
+                continue
+            missing.setdefault(acid, [])
+            for v in ("浓", "稀"):
+                if v not in missing[acid]:
+                    missing[acid].append(v)
         if not missing:
             return [({}, cond)]
         out: list[tuple[dict[str, str], Condition]] = []
@@ -472,7 +483,13 @@ class ReactionEngine:
         want = c.conc["value"]
         # 找到提供该氧化型的酸，取其浓度标注；未标注时走 default 分支
         src = None
-        for sub in (a, b):
+        acid = c.conc.get("acid")
+        if acid is not None:
+            # 门控由指定的酸决定（ClO- 氧化 Cl- 取决于盐酸浓/稀）
+            src = acid if acid in (a.formula, b.formula) else None
+            if src is None:
+                return True
+        for sub in (a, b) if src is None else ():
             if sub.formula in self.kb.oxidizing_acids and self.kb.ions.get(c.ox):
                 if c.ox in [i.formula for i, _ in sub.ions]:
                     src = sub.formula
@@ -500,7 +517,7 @@ class ReactionEngine:
                     continue
                 if c.acid_only and not self._has_nonoxidizing_acid(a, b, cond):
                     continue
-                if not self._couple_allowed(c, a, b, cond):
+                if not (c.conc or {}).get("when_red")                         and not self._couple_allowed(c, a, b, cond):
                     continue
                 oxidants.append((c, src))
         reductants = []
@@ -516,6 +533,9 @@ class ReactionEngine:
         for ox_c, ox_src in oxidants:
             for red_c, red_src in reductants:
                 if ox_src == red_src or ox_c.rank >= red_c.rank:
+                    continue
+                gate = (ox_c.conc or {}).get("when_red")
+                if gate and red_c.red in gate                         and not self._couple_allowed(ox_c, a, b, cond):
                     continue
                 # 沉淀优先于弱氧化还原：Ag+ + I- 生成极难溶 AgI 而非氧化还原
                 if self._precipitation_beats_redox(ox_c.ox, red_c.red):
@@ -608,12 +628,39 @@ class ReactionEngine:
                 continue
             seen.append(cand)
             try:
-                return self._make_equation(
+                eq = self._make_equation(
                     [a.formula, b.formula], cand, cond, tier="redox", notes=[note],
                 )
             except BalanceError:
                 continue
+            fixed = set(spectators) - {ox_c.ox, red_c.red, "H+", "OH-"} - set(new_particles)
+            if not self._spectators_conserved(eq, fixed):
+                continue
+            return eq
         return None
+
+    def _spectators_conserved(self, eq: Equation, fixed: set[str]) -> bool:
+        """旁观离子（未参与得失电子者）在方程两侧的数目必须相等。
+
+        防止配平器借"可变价"零空间解把旁观的 SO4^2- 等也拉进氧化还原
+        （如 H2S + Fe2(SO4)3 被配成 5S，等于稀溶液中的硫酸根被还原）。
+        """
+        if not fixed:
+            return True
+
+        def tally(terms: list[tuple[int, str]]) -> Counter:
+            out: Counter = Counter()
+            for coef, f in terms:
+                try:
+                    sub = self.parser.parse(f)
+                except Exception:  # noqa: BLE001
+                    continue
+                for ion, n in sub.ions:
+                    if ion.formula in fixed:
+                        out[ion.formula] += coef * n
+            return out
+
+        return tally(eq.reactants) == tally(eq.products)
 
     def _redox_product_strategies(
         self, new_particles: list[str], spectators: list[str]
@@ -1105,6 +1152,18 @@ class ReactionEngine:
             cat, an = salt.cation, salt.anion
             if cat is None or an is None:
                 continue
+            if cat.formula == "H+":
+                # 氨水与强酸中和：H+ 不是金属阳离子，不能套"弱碱沉淀"模板
+                if salt.formula not in kb.strong_acids:
+                    continue
+                ammonium = self._compose_salt(kb.ion("NH4+"), kb.ion(an.formula))
+                try:
+                    return self._make_equation(
+                        [a.formula, b.formula], [ammonium, "H2O"], cond,
+                        tier="weak_base", notes=["氨水与强酸发生中和反应，生成铵盐和水"],
+                    )
+                except BalanceError:
+                    continue
             if kb.solubility(cat.formula, "OH-") != "insoluble":
                 continue
             hydroxy = self._compose_salt(kb.ion(cat.formula), kb.ion("OH-"))

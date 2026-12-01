@@ -1,0 +1,140 @@
+ID | 反应物A | 反应物B | 条件/介质 | 期望产物 | 标准方程式 | 类型
+H001 | BaCl2 | K2SO4 | 水溶液 | BaSO4, KCl | BaCl2 + K2SO4 = BaSO4↓ + 2KCl | 复分解-沉淀
+H002 | Ba(NO3)2 | Na2SO4 | 水溶液 | BaSO4, NaNO3 | Ba(NO3)2 + Na2SO4 = BaSO4↓ + 2NaNO3 | 复分解-沉淀
+H003 | AgNO3 | NaBr | 水溶液 | AgBr, NaNO3 | AgNO3 + NaBr = AgBr↓ + NaNO3 | 复分解-沉淀
+H004 | AgNO3 | KCl | 水溶液 | AgCl, KNO3 | AgNO3 + KCl = AgCl↓ + KNO3 | 复分解-沉淀
+H005 | Pb(NO3)2 | KI | 水溶液 | PbI2, KNO3 | Pb(NO3)2 + 2KI = PbI2↓ + 2KNO3 | 复分解-沉淀
+H006 | Ca(NO3)2 | Na2CO3 | 水溶液 | CaCO3, NaNO3 | Ca(NO3)2 + Na2CO3 = CaCO3↓ + 2NaNO3 | 复分解-沉淀
+H007 | BaCl2 | K2CO3 | 水溶液 | BaCO3, KCl | BaCl2 + K2CO3 = BaCO3↓ + 2KCl | 复分解-沉淀
+H008 | MgCl2 | KOH | 水溶液 | Mg(OH)2, KCl | MgCl2 + 2KOH = Mg(OH)2↓ + 2KCl | 复分解-沉淀
+H009 | ZnSO4 | NaOH | NaOH少量 | Zn(OH)2, Na2SO4 | ZnSO4 + 2NaOH = Zn(OH)2↓ + Na2SO4 | 复分解-沉淀
+H010 | Fe2(SO4)3 | KOH | 水溶液 | Fe(OH)3, K2SO4 | Fe2(SO4)3 + 6KOH = 2Fe(OH)3↓ + 3K2SO4 | 复分解-沉淀
+H011 | CuCl2 | KOH | 水溶液 | Cu(OH)2, KCl | CuCl2 + 2KOH = Cu(OH)2↓ + 2KCl | 复分解-沉淀
+H012 | Cu(NO3)2 | NaOH | 水溶液 | Cu(OH)2, NaNO3 | Cu(NO3)2 + 2NaOH = Cu(OH)2↓ + 2NaNO3 | 复分解-沉淀
+H013 | FeSO4 | NaOH | 水溶液 | Fe(OH)2, Na2SO4 | FeSO4 + 2NaOH = Fe(OH)2↓ + Na2SO4 | 复分解-沉淀
+H014 | Al(NO3)3 | NH3·H2O | 水溶液 | Al(OH)3, NH4NO3 | Al(NO3)3 + 3NH3·H2O = Al(OH)3↓ + 3NH4NO3 | 弱碱沉淀
+H015 | Al2(SO4)3 | NH3·H2O | 水溶液 | Al(OH)3, (NH4)2SO4 | Al2(SO4)3 + 6NH3·H2O = 2Al(OH)3↓ + 3(NH4)2SO4 | 弱碱沉淀
+H016 | MgSO4 | BaCl2 | 水溶液 | BaSO4, MgCl2 | MgSO4 + BaCl2 = BaSO4↓ + MgCl2 | 复分解-沉淀
+H017 | CuSO4 | BaCl2 | 水溶液 | BaSO4, CuCl2 | CuSO4 + BaCl2 = BaSO4↓ + CuCl2 | 复分解-沉淀
+H018 | Na2S | CuSO4 | 水溶液 | CuS, Na2SO4 | Na2S + CuSO4 = CuS↓ + Na2SO4 | 复分解-沉淀
+H019 | Na3PO4 | CaCl2 | 水溶液 | Ca3(PO4)2, NaCl | 2Na3PO4 + 3CaCl2 = Ca3(PO4)2↓ + 6NaCl | 复分解-沉淀
+H020 | Na2SiO3 | H2SO4 | 稀 | H2SiO3, Na2SO4 | Na2SiO3 + H2SO4 = H2SiO3↓ + Na2SO4 | 强酸制弱酸
+H021 | (NH4)2SO4 | Ba(OH)2 | 加热 | BaSO4, NH3, H2O | (NH4)2SO4 + Ba(OH)2 = BaSO4↓ + 2NH3↑ + 2H2O | 复分解-沉淀+气体
+H022 | NH4NO3 | KOH | 加热 | KNO3, NH3, H2O | NH4NO3 + KOH = KNO3 + NH3↑ + H2O | 铵盐+碱
+H023 | KOH | HNO3 | 稀 | KNO3, H2O | KOH + HNO3 = KNO3 + H2O | 中和
+H024 | Ba(OH)2 | HCl | 水溶液 | BaCl2, H2O | Ba(OH)2 + 2HCl = BaCl2 + 2H2O | 中和
+H025 | Ba(OH)2 | HNO3 | 稀 | Ba(NO3)2, H2O | Ba(OH)2 + 2HNO3 = Ba(NO3)2 + 2H2O | 中和
+H026 | LiOH | HCl | 水溶液 | LiCl, H2O | LiOH + HCl = LiCl + H2O | 中和
+H027 | Zn(OH)2 | H2SO4 | 稀 | ZnSO4, H2O | Zn(OH)2 + H2SO4 = ZnSO4 + 2H2O | 难溶碱+酸
+H028 | Fe(OH)2 | H2SO4 | 稀 | FeSO4, H2O | Fe(OH)2 + H2SO4 = FeSO4 + 2H2O | 难溶碱+酸
+H029 | Al(OH)3 | KOH | 水溶液 | KAlO2, H2O | Al(OH)3 + KOH = KAlO2 + 2H2O | 两性氢氧化物
+H030 | KOH | HBr | 水溶液 | KBr, H2O | KOH + HBr = KBr + H2O | 中和
+H031 | K2CO3 | H2SO4 | 稀 | K2SO4, CO2, H2O | K2CO3 + H2SO4 = K2SO4 + CO2↑ + H2O | 强酸制弱酸
+H032 | KHCO3 | HNO3 | 稀 | KNO3, CO2, H2O | KHCO3 + HNO3 = KNO3 + CO2↑ + H2O | 强酸制弱酸
+H033 | MgCO3 | H2SO4 | 稀 | MgSO4, CO2, H2O | MgCO3 + H2SO4 = MgSO4 + CO2↑ + H2O | 强酸制弱酸
+H034 | ZnCO3 | HCl | 水溶液 | ZnCl2, CO2, H2O | ZnCO3 + 2HCl = ZnCl2 + CO2↑ + H2O | 强酸制弱酸
+H035 | Na2SO3 | H2SO4 | 稀 | Na2SO4, SO2, H2O | Na2SO3 + H2SO4 = Na2SO4 + SO2↑ + H2O | 强酸制弱酸
+H036 | Na2SO3 | HCl | 水溶液 | NaCl, SO2, H2O | Na2SO3 + 2HCl = 2NaCl + SO2↑ + H2O | 强酸制弱酸
+H037 | Na2S | H2SO4 | 稀 | Na2SO4, H2S | Na2S + H2SO4 = Na2SO4 + H2S↑ | 强酸制弱酸
+H038 | K2S | HCl | 水溶液 | KCl, H2S | K2S + 2HCl = 2KCl + H2S↑ | 强酸制弱酸
+H039 | NaHSO3 | HCl | 水溶液 | NaCl, SO2, H2O | NaHSO3 + HCl = NaCl + SO2↑ + H2O | 强酸制弱酸
+H040 | NaHSO4 | Na2CO3 | 水溶液 | Na2SO4, CO2, H2O | 2NaHSO4 + Na2CO3 = 2Na2SO4 + CO2↑ + H2O | 酸式盐(强酸)
+H041 | NaHSO4 | BaCl2 | 水溶液 | BaSO4 | NaHSO4 + BaCl2 = BaSO4↓ + NaCl + HCl | 酸式盐沉淀
+H042 | KHCO3 | KOH | 水溶液 | K2CO3, H2O | KHCO3 + KOH = K2CO3 + H2O | 酸式盐+碱
+H043 | Zn | H2SO4 | 稀 | ZnSO4, H2 | Zn + H2SO4 = ZnSO4 + H2↑ | 金属+酸
+H044 | Al | CuSO4 | 水溶液 | Al2(SO4)3, Cu | 2Al + 3CuSO4 = Al2(SO4)3 + 3Cu | 金属置换
+H045 | Zn | AgNO3 | 水溶液 | Zn(NO3)2, Ag | Zn + 2AgNO3 = Zn(NO3)2 + 2Ag | 金属置换
+H046 | Mg | CuSO4 | 水溶液 | MgSO4, Cu | Mg + CuSO4 = MgSO4 + Cu | 金属置换
+H047 | Fe | Hg(NO3)2 | 水溶液 | Fe(NO3)2, Hg | Fe + Hg(NO3)2 = Fe(NO3)2 + Hg | 金属置换
+H048 | Zn | CuCl2 | 水溶液 | ZnCl2, Cu | Zn + CuCl2 = ZnCl2 + Cu | 金属置换
+H049 | Sn | HCl | 稀 | SnCl2, H2 | Sn + 2HCl = SnCl2 + H2↑ | 金属+酸
+H050 | Pb | Cu(NO3)2 | 水溶液 | Pb(NO3)2, Cu | Pb + Cu(NO3)2 = Pb(NO3)2 + Cu | 金属置换
+H051 | Al | AgNO3 | 水溶液 | Al(NO3)3, Ag | Al + 3AgNO3 = Al(NO3)3 + 3Ag | 金属置换
+H052 | Mg | ZnSO4 | 水溶液 | MgSO4, Zn | Mg + ZnSO4 = MgSO4 + Zn | 金属置换
+H053 | Zn | FeSO4 | 水溶液 | ZnSO4, Fe | Zn + FeSO4 = ZnSO4 + Fe | 金属置换
+H054 | Al2O3 | HNO3 | 稀 | Al(NO3)3, H2O | Al2O3 + 6HNO3 = 2Al(NO3)3 + 3H2O | 氧化物+酸
+H055 | FeO | HCl | 水溶液 | FeCl2, H2O | FeO + 2HCl = FeCl2 + H2O | 氧化物+酸
+H056 | FeO | H2SO4 | 稀 | FeSO4, H2O | FeO + H2SO4 = FeSO4 + H2O | 氧化物+酸
+H057 | K2O | HCl | 水溶液 | KCl, H2O | K2O + 2HCl = 2KCl + H2O | 氧化物+酸
+H058 | BaO | H2O | 常温 | Ba(OH)2 | BaO + H2O = Ba(OH)2 | 氧化物+水
+H059 | Li2O | HCl | 水溶液 | LiCl, H2O | Li2O + 2HCl = 2LiCl + H2O | 氧化物+酸
+H060 | CaO | H2SO4 | 稀 | CaSO4, H2O | CaO + H2SO4 = CaSO4 + H2O | 氧化物+酸
+H061 | Al2O3 | KOH | 水溶液 | KAlO2, H2O | Al2O3 + 2KOH = 2KAlO2 + H2O | 两性氧化物
+H062 | SO2 | Ba(OH)2 | SO2少量 | BaSO3, H2O | SO2 + Ba(OH)2 = BaSO3↓ + H2O | 酸性氧化物+碱
+H063 | SO3 | KOH | 水溶液 | K2SO4, H2O | SO3 + 2KOH = K2SO4 + H2O | 酸性氧化物+碱
+H064 | SO3 | Ba(OH)2 | 水溶液 | BaSO4, H2O | SO3 + Ba(OH)2 = BaSO4↓ + H2O | 酸性氧化物+碱
+H065 | SiO2 | KOH | 水溶液 | K2SiO3, H2O | SiO2 + 2KOH = K2SiO3 + H2O | 酸性氧化物+碱
+H066 | CO2 | CaO | 常温 | CaCO3 | CaO + CO2 = CaCO3 | 氧化物化合
+H067 | SO2 | CaO | 加热 | CaSO3 | CaO + SO2 = CaSO3 | 氧化物化合
+H068 | SO2 | Na2O | 常温 | Na2SO3 | Na2O + SO2 = Na2SO3 | 氧化物化合
+H069 | SiO2 | Na2O | 高温 | Na2SiO3 | Na2O + SiO2 = Na2SiO3 | 氧化物化合
+H070 | Fe2(SO4)3 | Cu | 水溶液 | FeSO4, CuSO4 | Fe2(SO4)3 + Cu = 2FeSO4 + CuSO4 | 氧化还原
+H071 | Fe2(SO4)3 | KI | 水溶液 | FeSO4, I2, K2SO4 | Fe2(SO4)3 + 2KI = 2FeSO4 + I2 + K2SO4 | 氧化还原
+H072 | FeCl3 | NaI | 水溶液 | FeCl2, I2, NaCl | 2FeCl3 + 2NaI = 2FeCl2 + I2 + 2NaCl | 氧化还原
+H073 | Fe(NO3)3 | Fe | 水溶液 | Fe(NO3)2 | 2Fe(NO3)3 + Fe = 3Fe(NO3)2 | 归中
+H074 | Cl2 | KBr | 水溶液 | KCl, Br2 | Cl2 + 2KBr = 2KCl + Br2 | 卤素置换
+H075 | Br2 | KI | 水溶液 | KBr, I2 | Br2 + 2KI = 2KBr + I2 | 卤素置换
+H076 | Cl2 | FeSO4 | 水溶液 | Fe2(SO4)3, FeCl3 | 6FeSO4 + 3Cl2 = 2Fe2(SO4)3 + 2FeCl3 | 氧化还原
+H077 | H2O2 | KI | 水溶液 | I2, KOH | H2O2 + 2KI = I2 + 2KOH | 氧化还原
+H078 | SO2 | Fe2(SO4)3 | 水溶液 | FeSO4, H2SO4 | SO2 + Fe2(SO4)3 + 2H2O = 2FeSO4 + 2H2SO4 | 氧化还原
+H079 | H2S | Fe2(SO4)3 | 水溶液 | FeSO4, S, H2SO4 | H2S + Fe2(SO4)3 = 2FeSO4 + S↓ + H2SO4 | 氧化还原
+H080 | H2S | I2 | 水溶液 | HI, S | H2S + I2 = 2HI + S↓ | 氧化还原
+H081 | Na2S | Br2 | 水溶液 | NaBr, S | Na2S + Br2 = 2NaBr + S↓ | 氧化还原
+H082 | Cu | Fe(NO3)3 | 水溶液 | Fe(NO3)2, Cu(NO3)2 | Cu + 2Fe(NO3)3 = 2Fe(NO3)2 + Cu(NO3)2 | 氧化还原
+H083 | Fe | Fe2(SO4)3 | 水溶液 | FeSO4 | Fe + Fe2(SO4)3 = 3FeSO4 | 归中
+H084 | Zn | HNO3 | 稀 | Zn(NO3)2, NO, H2O | 3Zn + 8HNO3 = 3Zn(NO3)2 + 2NO↑ + 4H2O | 氧化性酸
+H085 | Mg | HNO3 | 浓 | Mg(NO3)2, NO2, H2O | Mg + 4HNO3 = Mg(NO3)2 + 2NO2↑ + 2H2O | 氧化性酸
+H086 | Zn | H2SO4 | 浓、加热 | ZnSO4, SO2, H2O | Zn + 2H2SO4 = ZnSO4 + SO2↑ + 2H2O | 氧化性酸
+H087 | Cl2 | Ba(OH)2 | 常温水溶液 | BaCl2, Ba(ClO)2, H2O | 2Cl2 + 2Ba(OH)2 = BaCl2 + Ba(ClO)2 + 2H2O | 歧化
+H088 | Cl2 | Na2SO3 | 水溶液 | Na2SO4 | Cl2 + Na2SO3 + H2O = Na2SO4 + 2HCl | 氧化还原
+H089 | Ca | O2 | 点燃 | CaO | 2Ca + O2 = 2CaO | 化合(非水)
+H090 | Zn | O2 | 加热 | ZnO | 2Zn + O2 = 2ZnO | 化合(非水)
+H091 | Zn | Cl2 | 点燃 | ZnCl2 | Zn + Cl2 = ZnCl2 | 化合(非水)
+H092 | K | Cl2 | 点燃 | KCl | 2K + Cl2 = 2KCl | 化合(非水)
+H093 | Na | Br2 | 常温 | NaBr | 2Na + Br2 = 2NaBr | 化合(非水)
+H094 | Ca | H2O | 常温 | Ca(OH)2, H2 | Ca + 2H2O = Ca(OH)2 + H2↑ | 活泼金属+水
+H095 | Ba | H2O | 常温 | Ba(OH)2, H2 | Ba + 2H2O = Ba(OH)2 + H2↑ | 活泼金属+水
+H096 | H2 | FeO | 高温 | Fe, H2O | H2 + FeO = Fe + H2O | 气固还原
+H097 | C | FeO | 高温 | Fe, CO2 | C + 2FeO = 2Fe + CO2↑ | 固固还原
+H098 | CO | ZnO | 高温 | Zn, CO2 | CO + ZnO = Zn + CO2 | 气固还原
+H099 | Fe2(SO4)3 | Na2CO3 | 水溶液 | Fe(OH)3, CO2 | Fe2(SO4)3 + 3Na2CO3 + 3H2O = 2Fe(OH)3↓ + 3CO2↑ + 3Na2SO4 | 双水解
+H100 | AlCl3 | Na2S | 水溶液 | Al(OH)3, H2S | 2AlCl3 + 3Na2S + 6H2O = 2Al(OH)3↓ + 3H2S↑ + 6NaCl | 双水解
+H101 | Al2(SO4)3 | Na2CO3 | 水溶液 | Al(OH)3, CO2 | Al2(SO4)3 + 3Na2CO3 + 3H2O = 2Al(OH)3↓ + 3CO2↑ + 3Na2SO4 | 双水解
+H102 | Fe(NO3)3 | NaHCO3 | 水溶液 | Fe(OH)3, CO2 | Fe(NO3)3 + 3NaHCO3 = Fe(OH)3↓ + 3CO2↑ + 3NaNO3 | 双水解
+H103 | NaAlO2 | NH4Cl | 水溶液 | Al(OH)3, NH3 | NaAlO2 + NH4Cl + H2O = Al(OH)3↓ + NH3↑ + NaCl | 双水解
+H104 | NaAlO2 | HCl | HCl少量 | Al(OH)3, NaCl | NaAlO2 + HCl + H2O = Al(OH)3↓ + NaCl | 强酸制弱酸
+H105 | NaAlO2 | NaHCO3 | 水溶液 | Al(OH)3, Na2CO3 | NaAlO2 + NaHCO3 + H2O = Al(OH)3↓ + Na2CO3 | 强酸制弱酸
+H106 | Na2SiO3 | CO2 | CO2少量 | H2SiO3, Na2CO3 | Na2SiO3 + CO2 + H2O = H2SiO3↓ + Na2CO3 | 强酸制弱酸
+H107 | Ca(ClO)2 | CO2 | CO2少量 | CaCO3, HClO | Ca(ClO)2 + CO2 + H2O = CaCO3↓ + 2HClO | 强酸制弱酸
+H108 | NaClO | HCl | 稀 | NaCl, HClO | NaClO + HCl = NaCl + HClO | 强酸制弱酸
+H109 | ZnCl2 | NaOH | NaOH过量 | Na2ZnO2 | ZnCl2 + 4NaOH = Na2ZnO2 + 2NaCl + 2H2O | 两性-过量
+H110 | Zn(OH)2 | KOH | 水溶液 | K2ZnO2, H2O | Zn(OH)2 + 2KOH = K2ZnO2 + 2H2O | 两性氢氧化物
+H111 | ZnO | KOH | 水溶液 | K2ZnO2, H2O | ZnO + 2KOH = K2ZnO2 + H2O | 两性氧化物
+H112 | NH3 | HBr | 常温 | NH4Br | NH3 + HBr = NH4Br | 氨+酸
+H113 | NH3·H2O | HCl | 水溶液 | NH4Cl, H2O | NH3·H2O + HCl = NH4Cl + H2O | 中和
+H114 | NH3·H2O | H2SO4 | 稀 | (NH4)2SO4, H2O | 2NH3·H2O + H2SO4 = (NH4)2SO4 + 2H2O | 中和
+H115 | MgCl2 | NH3·H2O | 水溶液 | Mg(OH)2, NH4Cl | MgCl2 + 2NH3·H2O = Mg(OH)2↓ + 2NH4Cl | 弱碱沉淀
+H116 | CuSO4 | NH3·H2O | NH3·H2O少量 | Cu(OH)2, (NH4)2SO4 | CuSO4 + 2NH3·H2O = Cu(OH)2↓ + (NH4)2SO4 | 弱碱沉淀
+N001 | K2SO4 | NaCl | 水溶液 | 不反应 | — | 反例-无沉淀气体水
+N002 | KNO3 | Na2SO4 | 水溶液 | 不反应 | — | 反例-无沉淀气体水
+N003 | NaOH | KCl | 水溶液 | 不反应 | — | 反例-无沉淀气体水
+N004 | HCl | Na2SO4 | 水溶液 | 不反应 | — | 反例-无沉淀气体水
+N005 | Na2CO3 | KOH | 水溶液 | 不反应 | — | 反例-无沉淀气体水
+N006 | CO2 | CaCl2 | 水溶液 | 不反应 | — | 反例-弱酸不制强酸
+N007 | SO2 | BaCl2 | 水溶液 | 不反应 | — | 反例-弱酸不制强酸
+N008 | BaSO4 | HCl | 水溶液 | 不反应 | — | 反例-不溶于酸
+N009 | AgCl | HNO3 | 稀 | 不反应 | — | 反例-不溶于酸
+N010 | CuS | HCl | 水溶液 | 不反应 | — | 反例-不溶于酸
+N011 | Cu | HCl | 水溶液 | 不反应 | — | 反例-活动性
+N012 | Ag | HCl | 水溶液 | 不反应 | — | 反例-活动性
+N013 | Cu | ZnSO4 | 水溶液 | 不反应 | — | 反例-活动性
+N014 | Fe | ZnCl2 | 水溶液 | 不反应 | — | 反例-活动性
+N015 | Cu | FeSO4 | 水溶液 | 不反应 | — | 反例-活动性
+N016 | Fe | NaOH | 水溶液 | 不反应 | — | 反例-非两性金属
+N017 | Mg | NaOH | 水溶液 | 不反应 | — | 反例-非两性金属
+N018 | I2 | KBr | 水溶液 | 不反应 | — | 反例-卤素活动性
+N019 | Br2 | NaCl | 水溶液 | 不反应 | — | 反例-卤素活动性
+N020 | SiO2 | H2O | 常温 | 不反应 | — | 反例-不溶氧化物
+N021 | CuO | H2O | 常温 | 不反应 | — | 反例-不溶氧化物
+N022 | Fe2O3 | H2O | 常温 | 不反应 | — | 反例-不溶氧化物
+N023 | Cu | H2SO4 | 稀 | 不反应 | — | 反例-活动性(稀酸)

@@ -1,0 +1,13 @@
+ID | 反应物 | 条件 | 期望产物 | 标准方程式
+D01 | KNO3 | 加热 | KNO2, O2 | 2KNO3 = 2KNO2 + O2↑
+D02 | AgNO3 | 加热 | Ag, NO2, O2 | 2AgNO3 = 2Ag + 2NO2↑ + O2↑
+D03 | Cu(NO3)2 | 加热 | CuO, NO2, O2 | 2Cu(NO3)2 = 2CuO + 4NO2↑ + O2↑
+D04 | Mg(OH)2 | 加热 | MgO, H2O | Mg(OH)2 = MgO + H2O
+D05 | BaCO3 | 高温 | BaO, CO2 | BaCO3 = BaO + CO2↑
+D06 | ZnCO3 | 高温 | ZnO, CO2 | ZnCO3 = ZnO + CO2↑
+D07 | H2SiO3 | 加热 | SiO2, H2O | H2SiO3 = SiO2 + H2O
+D08 | AgBr | 光照 | Ag, Br2 | 2AgBr = 2Ag + Br2
+D09 | AgCl | 光照 | Ag, Cl2 | 2AgCl = 2Ag + Cl2↑
+D10 | Ca(OH)2 | 高温 | CaO, H2O | Ca(OH)2 = CaO + H2O
+D11 | Ba(HCO3)2 | 加热 | BaCO3, CO2, H2O | Ba(HCO3)2 = BaCO3↓ + CO2↑ + H2O
+D12 | Fe(OH)2 | 加热 | FeO, H2O | Fe(OH)2 = FeO + H2O

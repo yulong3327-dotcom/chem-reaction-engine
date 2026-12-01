@@ -704,7 +704,12 @@
     {
       "ox": "ClO-",
       "red": "Cl-",
-      "rank": 1.5
+      "rank": 1.5,
+      "conc": {
+        "acid": "HCl",
+        "value": "浓",
+        "when_red": ["Cl-"]
+      }
     },
     {
       "ox": "H2O2",
