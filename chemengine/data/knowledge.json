@@ -294,6 +294,40 @@
       "charge": -1,
       "group": "HSO4",
       "polyatomic": true
+    },
+    {
+      "formula": "CH3COO-",
+      "charge": -1,
+      "group": "CH3COO",
+      "polyatomic": true
+    },
+    {
+      "formula": "HCOO-",
+      "charge": -1,
+      "group": "HCOO",
+      "polyatomic": true
+    },
+    {
+      "formula": "C6H5COO-",
+      "charge": -1,
+      "group": "C6H5COO",
+      "polyatomic": true
+    },
+    {
+      "formula": "C2O4^2-",
+      "charge": -2,
+      "group": "C2O4",
+      "polyatomic": true
+    },
+    {
+      "formula": "Cs+",
+      "charge": 1,
+      "group": "Cs"
+    },
+    {
+      "formula": "Rb+",
+      "charge": 1,
+      "group": "Rb"
     }
   ],
   "molecular_substances": {
@@ -319,7 +353,10 @@
     "HIO": "weak_acid",
     "O3": "gas",
     "PH3": "gas",
-    "N2O": "gas"
+    "N2O": "gas",
+    "HCOOH": "weak_acid",
+    "C6H5COOH": "weak_acid",
+    "H2C2O4": "weak_acid"
   },
   "strong_acids": [
     "HCl",
@@ -333,7 +370,10 @@
     "NaOH",
     "KOH",
     "Ca(OH)2",
-    "Ba(OH)2"
+    "Ba(OH)2",
+    "LiOH",
+    "CsOH",
+    "RbOH"
   ],
   "nonoxidizing_acids": [
     "HCl",
@@ -376,7 +416,10 @@
     "H2SiO3",
     "HBrO",
     "HIO",
-    "H2S2O3"
+    "H2S2O3",
+    "HCOOH",
+    "C6H5COOH",
+    "H2C2O4"
   ],
   "strong_acid_anions": [
     "Cl-",
@@ -408,7 +451,11 @@
     "SCN-": "HSCN",
     "S2O3^2-": "H2S2O3",
     "BrO-": "HBrO",
-    "IO-": "HIO"
+    "IO-": "HIO",
+    "CH3COO-": "CH3COOH",
+    "HCOO-": "HCOOH",
+    "C6H5COO-": "C6H5COOH",
+    "C2O4^2-": "H2C2O4"
   },
   "cation_to_base": {
     "NH4+": "NH3·H2O"
@@ -452,7 +499,9 @@
         "Ca2+": "slightly",
         "NH4+": "soluble",
         "Li+": "soluble",
-        "Pb2+": "insoluble"
+        "Pb2+": "insoluble",
+        "Cs+": "soluble",
+        "Rb+": "soluble"
       }
     },
     "Cl-": {
@@ -619,6 +668,27 @@
     "HSO4-": {
       "default": "soluble",
       "exceptions": {}
+    },
+    "CH3COO-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "HCOO-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "C6H5COO-": {
+      "default": "soluble",
+      "exceptions": {}
+    },
+    "C2O4^2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "Na+": "soluble",
+        "K+": "soluble",
+        "NH4+": "soluble",
+        "Li+": "soluble"
+      }
     }
   },
   "precipitate_colors": {
@@ -631,7 +701,7 @@
     "BaCO3": "白色",
     "MgCO3": "白色",
     "BaSO3": "白色",
-    "CaSO4": "白色",
+    "CaSO4": "白色(微溶)",
     "CaF2": "白色",
     "Fe(OH)3": "红褐色",
     "Fe(OH)2": "白色",
@@ -653,14 +723,22 @@
     "Zn(OH)2": "白色",
     "Be(OH)2": "白色",
     "AgSCN": "白色",
-    "Ag2SO4": "白色(微溶)"
+    "Ag2SO4": "白色(微溶)",
+    "CaC2O4": "白色",
+    "PbCl2": "白色(微溶)",
+    "Ca(OH)2": "白色(微溶)"
   },
   "metal_activity": [
+    "Cs",
+    "Rb",
     "K",
+    "Ba",
+    "Li",
     "Ca",
     "Na",
     "Mg",
     "Al",
+    "Mn",
     "Zn",
     "Fe",
     "Sn",
@@ -676,7 +754,10 @@
     "K",
     "Ca",
     "Na",
-    "Ba"
+    "Ba",
+    "Li",
+    "Cs",
+    "Rb"
   ],
   "redox_couples": [
     {
@@ -716,7 +797,9 @@
       "conc": {
         "acid": "HCl",
         "value": "浓",
-        "when_red": ["Cl-"]
+        "when_red": [
+          "Cl-"
+        ]
       }
     },
     {
@@ -930,6 +1013,36 @@
       "ox": "Hg2+",
       "red": "Hg",
       "rank": 7.0
+    },
+    {
+      "ox": "Mn2+",
+      "red": "Mn",
+      "rank": 13.2,
+      "ox_active": false
+    },
+    {
+      "ox": "Cs+",
+      "red": "Cs",
+      "rank": 17.5,
+      "ox_active": false
+    },
+    {
+      "ox": "Rb+",
+      "red": "Rb",
+      "rank": 17.4,
+      "ox_active": false
+    },
+    {
+      "ox": "Li+",
+      "red": "Li",
+      "rank": 17.6,
+      "ox_active": false
+    },
+    {
+      "ox": "Ba2+",
+      "red": "Ba",
+      "rank": 16.5,
+      "ox_active": false
     }
   ],
   "double_hydrolysis": [
@@ -1002,6 +1115,22 @@
         "Fe(OH)3",
         "Al(OH)3"
       ]
+    },
+    {
+      "cation": "NH4+",
+      "anion": "[Al(OH)4]-",
+      "products": [
+        "Al(OH)3",
+        "NH3"
+      ]
+    },
+    {
+      "cation": "NH4+",
+      "anion": "AlO2-",
+      "products": [
+        "Al(OH)3",
+        "NH3"
+      ]
     }
   ],
   "acidic_oxides": {
@@ -1019,21 +1148,28 @@
     },
     "SiO2": {
       "normal_anion": "SiO3^2-",
-      "acid_anion": null
+      "acid_anion": null,
+      "combine_temperature": [
+        "高温"
+      ]
     }
   },
   "basic_oxides": {
     "Na2O": {
-      "cation": "Na+"
+      "cation": "Na+",
+      "strong": true
     },
     "K2O": {
-      "cation": "K+"
+      "cation": "K+",
+      "strong": true
     },
     "CaO": {
-      "cation": "Ca2+"
+      "cation": "Ca2+",
+      "strong": true
     },
     "BaO": {
-      "cation": "Ba2+"
+      "cation": "Ba2+",
+      "strong": true
     },
     "MgO": {
       "cation": "Mg2+"
@@ -1051,7 +1187,8 @@
       "cation": "Zn2+"
     },
     "Li2O": {
-      "cation": "Li+"
+      "cation": "Li+",
+      "strong": true
     },
     "PbO": {
       "cation": "Pb2+"
@@ -2442,6 +2579,9 @@
         "NaBr",
         "NaBrO",
         "H2O"
+      ],
+      "temperature": [
+        "常温"
       ]
     },
     {
@@ -2454,6 +2594,9 @@
         "NaI",
         "NaIO",
         "H2O"
+      ],
+      "temperature": [
+        "常温"
       ]
     },
     {
@@ -4563,6 +4706,122 @@
       ],
       "condition_label": "高温",
       "non_aqueous": true
+    },
+    {
+      "id": "cl2-koh-cold",
+      "reactants": [
+        "Cl2",
+        "KOH"
+      ],
+      "temperature": [
+        "常温"
+      ],
+      "products": [
+        "KCl",
+        "KClO",
+        "H2O"
+      ],
+      "notes": [
+        "氯气与冷的稀碱液发生歧化，生成氯化物与次氯酸盐"
+      ]
+    },
+    {
+      "id": "cl2-baoh2-cold",
+      "reactants": [
+        "Cl2",
+        "Ba(OH)2"
+      ],
+      "temperature": [
+        "常温"
+      ],
+      "products": [
+        "BaCl2",
+        "Ba(ClO)2",
+        "H2O"
+      ],
+      "notes": [
+        "氯气与冷碱液歧化"
+      ]
+    },
+    {
+      "id": "br2-naoh-hot",
+      "reactants": [
+        "Br2",
+        "NaOH"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "products": [
+        "NaBr",
+        "NaBrO3",
+        "H2O"
+      ],
+      "notes": [
+        "热碱液中次溴酸盐进一步歧化为溴酸盐"
+      ]
+    },
+    {
+      "id": "i2-naoh-hot",
+      "reactants": [
+        "I2",
+        "NaOH"
+      ],
+      "temperature": [
+        "加热",
+        "高温"
+      ],
+      "products": [
+        "NaI",
+        "NaIO3",
+        "H2O"
+      ],
+      "notes": [
+        "次碘酸盐不稳定，受热歧化为碘酸盐"
+      ]
+    },
+    {
+      "id": "naaloh4-co2",
+      "reactants": [
+        "Na[Al(OH)4]",
+        "CO2"
+      ],
+      "products": [
+        "Al(OH)3",
+        "Na2CO3"
+      ],
+      "notes": [
+        "通入 CO2 析出白色 Al(OH)3 沉淀（CO2 过量时继续转化为 NaHCO3）"
+      ]
+    },
+    {
+      "id": "cs-h2o",
+      "reactants": [
+        "Cs",
+        "H2O"
+      ],
+      "products": [
+        "CsOH",
+        "H2"
+      ],
+      "notes": [
+        "Cs 是极活泼的碱金属，与水剧烈反应放出氢气"
+      ]
+    },
+    {
+      "id": "rb-h2o",
+      "reactants": [
+        "Rb",
+        "H2O"
+      ],
+      "products": [
+        "RbOH",
+        "H2"
+      ],
+      "notes": [
+        "Rb 是极活泼的碱金属，与水剧烈反应放出氢气"
+      ]
     }
   ],
   "oxidizing_acids": [
@@ -5106,5 +5365,91 @@
     "H2": "H2O",
     "CO": "CO2",
     "C": "CO2"
-  }
+  },
+  "anion_pka": {
+    "SO3^2-": 1.8,
+    "HSO3-": 1.8,
+    "F-": 3.2,
+    "HCOO-": 3.75,
+    "C6H5COO-": 4.2,
+    "CH3COO-": 4.76,
+    "CO3^2-": 6.4,
+    "HCO3-": 6.4,
+    "S2-": 7.0,
+    "HS-": 7.0,
+    "ClO-": 7.5,
+    "BrO-": 8.6,
+    "SiO3^2-": 9.8,
+    "IO-": 10.6
+  },
+  "weak_acid_donors": {
+    "CH3COOH": {
+      "pka": [
+        4.76
+      ],
+      "normal_anion": "CH3COO-"
+    },
+    "HCOOH": {
+      "pka": [
+        3.75
+      ],
+      "normal_anion": "HCOO-"
+    },
+    "C6H5COOH": {
+      "pka": [
+        4.2
+      ],
+      "normal_anion": "C6H5COO-"
+    },
+    "H2C2O4": {
+      "pka": [
+        1.25,
+        4.27
+      ],
+      "normal_anion": "C2O4^2-"
+    },
+    "CO2": {
+      "pka": [
+        6.4,
+        10.3
+      ],
+      "normal_anion": "CO3^2-",
+      "acid_anion": "HCO3-"
+    },
+    "H2CO3": {
+      "pka": [
+        6.4,
+        10.3
+      ],
+      "normal_anion": "CO3^2-",
+      "acid_anion": "HCO3-"
+    },
+    "SO2": {
+      "pka": [
+        1.8,
+        7.2
+      ],
+      "normal_anion": "SO3^2-",
+      "acid_anion": "HSO3-"
+    },
+    "H2SO3": {
+      "pka": [
+        1.8,
+        7.2
+      ],
+      "normal_anion": "SO3^2-",
+      "acid_anion": "HSO3-"
+    }
+  },
+  "anion_first_salts": [
+    "CH3COO-",
+    "HCOO-",
+    "C6H5COO-"
+  ],
+  "redox_beats_precipitation": [
+    [
+      "Fe3+",
+      "S2-"
+    ]
+  ]
 }

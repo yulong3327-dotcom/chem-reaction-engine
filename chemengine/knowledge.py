@@ -126,6 +126,12 @@ class KnowledgeBase:
         self.proton_steps: dict[str, str] = data.get("proton_steps", {})
         self.acid_insoluble_salts: set[str] = set(data.get("acid_insoluble_salts", []))
         self.amphoteric_hydroxides: dict[str, dict[str, Any]] = data["amphoteric_hydroxides"]
+        # 迭代 1：弱酸强弱比较、氧化还原优先于沉淀的离子对
+        self.anion_pka: dict[str, float] = data.get("anion_pka", {})
+        self.weak_acid_donors: dict[str, dict[str, Any]] = data.get("weak_acid_donors", {})
+        self.anion_first_salts: set[str] = set(data.get("anion_first_salts", []))
+        self.redox_beats_precipitation: list[list[str]] = data.get(
+            "redox_beats_precipitation", [])
 
         self.decomposition_reactions: list[dict[str, Any]] = data.get(
             "decomposition_reactions", [])

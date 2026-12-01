@@ -411,6 +411,10 @@ class ReactionEngine:
         hit = self._tier0_special(a, b, cond)
         if hit is not None:
             return hit
+        # 碱性氧化物 + 酸性氧化物化合（CaO + CO2）：干态常温同样可发生，需排在干态门控之前
+        hit = self._tier2_oxide_combination(a, b, cond)
+        if hit is not None:
+            return hit
         # Tier 0: 干燥态常温一般不反应
         if cond.medium == MEDIUM_DRY and cond.temperature == TEMP_ROOM:
             return _NoReaction("干燥状态下常温混合，无溶剂离子化环境，通常不发生反应")
@@ -440,6 +444,9 @@ class ReactionEngine:
         if hit is not None:
             return hit
         hit = self._tier2_weak_acid_base(a, b, cond)
+        if hit is not None:
+            return hit
+        hit = self._tier2_weak_acid_salt(a, b, cond)
         if hit is not None:
             return hit
         hit = self._tier2_metathesis(a, b, cond)
@@ -722,6 +729,8 @@ class ReactionEngine:
             return False
         if ox_i.charge <= 0 or red_i.charge >= 0:
             return False
+        if [ox, red] in self.kb.redox_beats_precipitation:
+            return False    # Fe3+ + S2-：氧化还原优先（2Fe3+ + S2- = 2Fe2+ + S↓）
         return self.kb.solubility(ox_i.formula, red_i.formula) == "insoluble"
 
     def _build_redox(
@@ -1226,6 +1235,85 @@ class ReactionEngine:
                     continue
         return None
 
+    def _tier2_oxide_combination(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """碱性氧化物 + 酸性氧化物 -> 含氧酸盐（CaO+CO2、Na2O+SO2、CaO+SiO2 高温）。"""
+        kb = self.kb
+        for basic, acidic in ((a, b), (b, a)):
+            b_info = kb.basic_oxides.get(basic.formula)
+            a_info = kb.acidic_oxides.get(acidic.formula)
+            if b_info is None or a_info is None:
+                continue
+            # 只有强碱性氧化物（碱金属、Ca/Ba）能与 CO2/SO2 直接化合；MgO、CuO、Fe2O3 不行
+            if not b_info.get("strong"):
+                continue
+            need = a_info.get("combine_temperature")
+            if need and cond.temperature not in need:
+                continue
+            salt = self._compose_salt(kb.ion(b_info["cation"]), kb.ion(a_info["normal_anion"]))
+            label = "高温" if cond.temperature == "高温" else (
+                "Δ" if cond.temperature == "加热" else "")
+            try:
+                return self._make_equation(
+                    [a.formula, b.formula], [salt], cond, tier="oxide_combination",
+                    non_aqueous=True, condition_label=label,
+                    notes=[f"碱性氧化物 {basic.formula} 与酸性氧化物 {acidic.formula} 化合生成 {salt}"],
+                )
+            except BalanceError:
+                continue
+        return None
+
+    def _tier2_weak_acid_salt(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """较强的弱酸（或其酸酐）+ 更弱酸的盐 -> 更弱的酸 + 新盐（强酸制弱酸的弱酸版）。
+
+        CH3COOH + Na2CO3 -> CH3COONa + CO2 + H2O；CO2 + Na2SiO3 -> H2SiO3 + Na2CO3；
+        CO2 + Ca(ClO)2 -> CaCO3 + HClO；CO2 + NaClO -> NaHCO3 + HClO。
+        donor 的 pKa1 必须比被置换弱酸小 1 以上才判反应（避免 CH3COOH 与 HF 这类相近者误判）。
+        """
+        if cond.medium != MEDIUM_AQUEOUS:
+            return None
+        kb = self.kb
+        for donor, salt in ((a, b), (b, a)):
+            info = kb.weak_acid_donors.get(donor.formula)
+            if info is None or not salt.is_ionic:
+                continue
+            s_cat, s_an = salt.cation, salt.anion
+            if s_cat is None or s_an is None or s_cat.formula == "H+":
+                continue
+            target = kb.anion_pka.get(s_an.formula)
+            if target is None:
+                continue
+            pkas = info["pka"]
+            if pkas[0] > target - 1.0:
+                continue
+            acid_an, normal_an = info.get("acid_anion"), info["normal_anion"]
+            use = normal_an
+            # 二元酸：被置换酸比 donor 的第二步更强时只能给出酸式盐（NaClO + CO2 -> NaHCO3），
+            # 但正盐难溶时析出正盐（Ca(ClO)2 + CO2 -> CaCO3↓）
+            if (acid_an and len(pkas) > 1 and target < pkas[1] - 1.0
+                    and kb.solubility(s_cat.formula, normal_an) != "insoluble"):
+                use = acid_an
+            new_salt = self._compose_salt(kb.ion(s_cat.formula), kb.ion(use))
+            weak = kb.anion_to_acid.get(s_an.formula)
+            if weak is None:
+                continue
+            # 难溶的原盐需生成可溶的新盐才有驱动力（CaCO3 + CH3COOH 可溶解）
+            if (not self._ions_available(salt, cond)
+                    and kb.solubility(s_cat.formula, use) == "insoluble"):
+                continue
+            try:
+                return self._make_equation(
+                    [a.formula, b.formula], [weak, new_salt], cond,
+                    tier="weak_acid_salt",
+                    notes=[f"{donor.formula} 的酸性强于 {weak}，可从其盐中制得 {weak}"],
+                )
+            except BalanceError:
+                continue
+        return None
+
     def _tier2_insoluble_salt_acid(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
@@ -1384,6 +1472,8 @@ class ReactionEngine:
         kb = self.kb
         if cat.formula == "H+" and an.formula == "OH-":
             return ["H2O"]
+        if cat.formula == "H+" and an.formula in ("AlO2-", "[Al(OH)4]-"):
+            return ["Al(OH)3"]          # 少量强酸：偏铝酸根结合 H+ 析出 Al(OH)3
         if cat.formula == "H+":
             acid = kb.anion_to_acid.get(an.formula)
             if acid is None:
@@ -1399,7 +1489,12 @@ class ReactionEngine:
                 return list(entry["products"])
             return ["NH3·H2O"]
         salt = self._compose_salt(cat, an)
-        if kb.solubility(cat.formula, an.formula) == "insoluble":
+        sol = kb.solubility(cat.formula, an.formula)
+        if sol == "insoluble":
+            return [salt]
+        # 微溶物作为生成物按沉淀处理（CaSO4、PbCl2、Ag2SO4），
+        # 但两种强电解质的“可溶”阳离子与 OH- 生成微溶 Ca(OH)2 属于中学常见例外，不作为驱动力
+        if sol == "slightly" and an.formula != "OH-":
             return [salt]
         return None
 
@@ -1537,6 +1632,8 @@ class ReactionEngine:
                 return f"({ion.group}){n}"
             return f"{ion.group}{n}"
 
+        if an.formula in self.kb.anion_first_salts:   # 有机酸盐惯例：CH3COONa、(CH3COO)2Ca
+            return part(an, n_an) + part(cat, n_cat)
         return part(cat, n_cat) + part(an, n_an)
 
     def _assemble_products(
@@ -1753,6 +1850,10 @@ class ReactionEngine:
             cat, an = sub.cation, sub.anion
             if cat and an and self.kb.solubility(cat.formula, an.formula) == "insoluble":
                 markers[f] = "↓"
+            elif (cat and an and an.formula != "OH-"
+                  and self.kb.solubility(cat.formula, an.formula) == "slightly"
+                  and f in self.kb.precipitate_colors):
+                markers[f] = "↓"           # 微溶物析出（CaSO4、PbCl2、Ag2SO4）
         return markers
 
     def _ionic_equation(
