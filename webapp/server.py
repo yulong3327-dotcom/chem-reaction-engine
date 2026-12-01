@@ -6,7 +6,7 @@
     python webapp/server.py
 
 接口：
-    POST /api/predict      {"a","b","temperature","medium","concentration","amounts","ratio"}
+    POST /api/predict      {"a","b","extra","temperature","medium","concentration","amounts","ratio"}
     POST /api/decompose    {"formula","temperature"}
     GET  /api/examples     常用示例
 """

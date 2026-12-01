@@ -82,30 +82,35 @@ def balance(
     products: list[str],
     charges: dict[str, int] | None = None,
     allow_water: bool = True,
+    constraints: list[dict[str, int]] | None = None,
 ) -> tuple[list[tuple[int, str]], list[tuple[int, str]]]:
     """配平。返回 ([(系数, 反应物)], [(系数, 产物)])。
 
     charges: 物种 -> 电荷（离子方程式用）；缺省为 0。
     allow_water: 若直接配平无解且两侧都不含 H2O，则引入 H2O 作自由项，
                  其系数符号决定它在哪一侧（处理"水溶液提供水"的反应）。
+    constraints: 额外守恒行 {物种: 每单位计数}（反应物、产物同号书写，
+                 内部自动对产物取负）。仅在纯元素守恒解不唯一时启用，
+                 用于多反应物氧化还原：旁观离子守恒、还原剂核心原子全部进入其氧化产物。
     """
     charges = charges or {}
     species = list(dict.fromkeys(reactants + products))
     if len(species) != len(reactants) + len(products):
         raise BalanceError("反应物与产物存在重复物种")
 
-    result = _try_balance(reactants, products, charges)
-    if result is not None:
-        return result
+    for extra in ([], constraints or []) if constraints else ([],):
+        result = _try_balance(reactants, products, charges, extra)
+        if result is not None:
+            return result
 
-    if allow_water and "H2O" not in reactants and "H2O" not in products:
-        # 先尝试加入产物侧，再尝试反应物侧
-        for side in ("products", "reactants"):
-            r2 = list(reactants) + (["H2O"] if side == "reactants" else [])
-            p2 = list(products) + (["H2O"] if side == "products" else [])
-            result = _try_balance(r2, p2, charges)
-            if result is not None:
-                return result
+        if allow_water and "H2O" not in reactants and "H2O" not in products:
+            # 先尝试加入产物侧，再尝试反应物侧
+            for side in ("products", "reactants"):
+                r2 = list(reactants) + (["H2O"] if side == "reactants" else [])
+                p2 = list(products) + (["H2O"] if side == "products" else [])
+                result = _try_balance(r2, p2, charges, extra)
+                if result is not None:
+                    return result
     raise BalanceError(
         f"无法配平: {' + '.join(reactants)} -> {' + '.join(products)}"
     )
@@ -115,8 +120,10 @@ def _try_balance(
     reactants: list[str],
     products: list[str],
     charges: dict[str, int],
+    extra: list[dict[str, int]] | None = None,
 ) -> tuple[list[tuple[int, str]], list[tuple[int, str]]] | None:
     species = reactants + products
+    extra = extra or []
     elements: list[str] = []
     for sp in species:
         for el in parse_formula(sp):
@@ -125,11 +132,12 @@ def _try_balance(
     # 矩阵：每行一个守恒量（各元素 + 电荷），每列一个物种；产物取负号
     n = len(species)
     rows = len(elements) + 1
-    matrix: list[list[Fraction]] = [[Fraction(0)] * n for _ in range(rows)]
+    matrix: list[list[Fraction]] = [[Fraction(0)] * n for _ in range(rows + len(extra))]
     for j, sp in enumerate(species):
         vec = _species_vector(sp, charges.get(sp, 0), elements)
+        vec += [Fraction(row.get(sp, 0)) for row in extra]
         sign = 1 if j < len(reactants) else -1
-        for i in range(rows):
+        for i in range(rows + len(extra)):
             matrix[i][j] = vec[i] * sign
     sol = _nullspace_1d(matrix, n)
     if sol is None:
@@ -138,12 +146,16 @@ def _try_balance(
     # 候选物种集合可能大于实际参与者：剔除零系数物种后重试
     # （如 Fe3+ 氧化 SO2 时，FeSO4 与 FeCl2/H2SO4/HCl 需由守恒关系挑选）
     zero_idx = [j for j, c in enumerate(coeffs) if c == 0]
+    # 只允许剔除候选产物；给定的反应物系数为 0 说明方案不成立
+    # （否则 H2O2 + NaClO 会被配成 2NaClO = 2NaCl + O2，凭空丢掉反应物）
+    if any(j < len(reactants) for j in zero_idx):
+        return None
     if zero_idx and len(zero_idx) < len(species):
         r2 = [s for j, s in enumerate(species[:len(reactants)]) if j not in zero_idx]
         p2 = [s for j, s in enumerate(species[len(reactants):], len(reactants))
               if j not in zero_idx]
         if r2 and p2:
-            return _try_balance(r2, p2, charges)
+            return _try_balance(r2, p2, charges, extra)
     if any(c == 0 for c in coeffs):
         return None  # 存在系数为 0 的物种，说明该物种不参与，方案不成立
     if any(c < 0 for c in coeffs):

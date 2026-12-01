@@ -22,6 +22,15 @@ r = engine.predict("Cl2", "NaOH", temperature="加热")
 
 # 单反应物分解
 r = engine.predict_decomposition("KMnO4", "加热")   # 2KMnO4 =Δ= K2MnO4 + MnO2 + O2↑
+
+# 三种及以上反应物（介质酸参与的氧化还原、侯氏制碱等）
+r = engine.predict_many(["H2S", "KMnO4", "H2SO4"])
+# 5H2S + 2KMnO4 + 3H2SO4 = 5S↓ + 2MnSO4 + K2SO4 + 8H2O
+
+# 活泼金属（K/Ca/Na/Ba）投入盐溶液：先与水反应，再由生成的碱与溶质反应
+r = engine.predict("Na", "CuSO4")
+# 步骤1: 2Na + 2H2O = 2NaOH + H2↑
+# 步骤2: 2NaOH + CuSO4 = Cu(OH)2↓ + Na2SO4
 ```
 
 运行演示：`python demo.py`；运行测试：`pytest tests/` 或零依赖兜底 `python tests/test_classic_cases.py`。
@@ -46,7 +55,8 @@ tests/
 ├── test_classic_cases.py     # 8 组经典用例 + 附加覆盖（21 个测试）
 ├── test_coverage_extended.py # 扩展覆盖：燃烧/高温/氧化物/酸式盐/制气（21 个测试）
 ├── test_full_dataset.py      # 标准测试集 A 全量遍历（341 例，当前 340 通过）
-└── test_junior_datasets.py   # 初中 J-A / J-B / C 遍历（185 例，全部通过）
+├── test_junior_datasets.py   # 初中 J-A / J-B / C 遍历（185 例，全部通过）
+└── test_multi_reactant.py    # 活泼金属先与水反应 + 多反应物 B001–B013
 demo.py                  # 13 个用例的演示输出
 ```
 

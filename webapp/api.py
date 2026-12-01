@@ -28,6 +28,9 @@ EXAMPLES = [
      "temperature": "高温"},
     {"label": "KMnO₄ + 浓 HCl", "a": "KMnO4", "b": "HCl", "tag": "一物多用",
      "concentration": {"HCl": "浓"}},
+    {"label": "Na + CuSO₄ 溶液", "a": "Na", "b": "CuSO4", "tag": "先与水反应"},
+    {"label": "H₂S + KMnO₄ + H₂SO₄", "a": "H2S", "b": "KMnO4", "c": "H2SO4",
+     "tag": "多反应物"},
 ]
 
 DECOMPOSE_EXAMPLES = [
@@ -73,6 +76,7 @@ def predict(p: dict) -> dict:
     b = (p.get("b") or "").strip()
     if not a or not b:
         return {"error": "请填写两种反应物"}
+    extra = [x.strip() for x in (p.get("extra") or []) if x and x.strip()]
     concentration = {}
     for sub, val in (p.get("concentration") or {}).items():
         sub = (sub or "").strip()
@@ -83,16 +87,25 @@ def predict(p: dict) -> dict:
         sub = (sub or "").strip()
         if sub and val in ("过量", "少量"):
             amounts[sub] = val
-    r = engine.predict(
-        a, b,
-        temperature=(p.get("temperature") or "").strip() or None,
-        medium=(p.get("medium") or "").strip() or None,
-        concentration=concentration or None,
-        amounts=amounts or None,
-        ratio=(p.get("ratio") or "").strip() or None,
-    )
+    if extra:
+        # 三种及以上反应物：用量/比例不参与，只传温度、介质与浓度
+        r = engine.predict_many(
+            [a, b, *extra],
+            temperature=(p.get("temperature") or "").strip() or None,
+            medium=(p.get("medium") or "").strip() or None,
+            concentration=concentration or None,
+        )
+    else:
+        r = engine.predict(
+            a, b,
+            temperature=(p.get("temperature") or "").strip() or None,
+            medium=(p.get("medium") or "").strip() or None,
+            concentration=concentration or None,
+            amounts=amounts or None,
+            ratio=(p.get("ratio") or "").strip() or None,
+        )
     out = _result(r)
-    out["query"] = {"a": a, "b": b}
+    out["query"] = {"a": a, "b": b, "extra": extra}
     return out
 
 

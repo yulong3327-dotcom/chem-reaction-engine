@@ -38,7 +38,7 @@
     padding:20px; margin-bottom:16px;
   }
   .field label{display:block; font-size:13px; color:var(--muted); margin-bottom:6px}
-  .inputs{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:end}
+  .inputs{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:14px; align-items:end}
   .plus{font-size:20px; color:var(--muted); padding-bottom:12px}
   input[type=text], select{
     width:100%; padding:12px 14px; font-size:17px; font-family:inherit;
@@ -198,8 +198,13 @@
         <label for="b">反应物 B</label>
         <input id="b" type="text" placeholder="如 NaOH" autocomplete="off">
       </div>
+      <div class="plus">＋</div>
+      <div class="field">
+        <label for="c">反应物 C（可选）</label>
+        <input id="c" type="text" placeholder="如 H2SO4" autocomplete="off">
+      </div>
     </div>
-    <p class="hint">直接输入化学式，例如 Al2(SO4)3、Ca(OH)2、Fe(NO3)3、CuSO4·5H2O。也可以写「浓HNO3」「过量NaOH」。</p>
+    <p class="hint">直接输入化学式，例如 Al2(SO4)3、Ca(OH)2、Fe(NO3)3、CuSO4·5H2O。也可以写「浓HNO3」「过量NaOH」。三种物质同时反应（如 H2S + KMnO4 + H2SO4）时填写反应物 C，可用逗号分隔填多个。</p>
 
     <div class="row">
       <div class="field">
@@ -392,7 +397,7 @@ async function loadExamples(){
     btn.innerHTML = ex.label + (ex.tag ? `<span class="tag">${ex.tag}</span>` : "");
     btn.onclick = () => {
       if (MODE === "react"){
-        $("a").value = ex.a; $("b").value = ex.b;
+        $("a").value = ex.a; $("b").value = ex.b; $("c").value = ex.c || "";
         TEMP = ex.temperature || "";
         document.querySelectorAll("#temp-chips .chip").forEach(c =>
           c.classList.toggle("on", c.dataset.v === TEMP));
@@ -508,13 +513,14 @@ async function request(route, payload){
 
 function collect(){
   const a = $("a").value.trim(), b = $("b").value.trim();
+  const extra = $("c").value.split(/[,，、+＋]/).map(s => s.trim()).filter(Boolean);
   const concentration = {}, amounts = {};
   if ($("conc-a").value && a) concentration[a] = $("conc-a").value;
   if ($("conc-b").value && b) concentration[b] = $("conc-b").value;
   if ($("amt-a").value && a) amounts[a] = $("amt-a").value;
   if ($("amt-b").value && b) amounts[b] = $("amt-b").value;
   return {
-    a, b, temperature: TEMP, medium: MEDIUM,
+    a, b, extra, temperature: TEMP, medium: MEDIUM,
     concentration, amounts, ratio: $("ratio").value.trim()
   };
 }
@@ -529,7 +535,7 @@ async function runPredict(){
   try {
     const data = await request("predict", payload);
     renderResult(data);
-    if (data.can_react) remember(`${payload.a} + ${payload.b}`, payload);
+    if (data.can_react) remember([payload.a, payload.b, ...payload.extra].join(" + "), payload);
   } catch (error) {
     renderResult({error: error.message});
   } finally {
@@ -555,7 +561,7 @@ async function runDecompose(){
 
 $("go").onclick = runPredict;
 $("dgo").onclick = runDecompose;
-["a","b","ratio"].forEach(id => $(id).addEventListener("keydown", e => {
+["a","b","c","ratio"].forEach(id => $(id).addEventListener("keydown", e => {
   if (e.key === "Enter") runPredict();
 }));
 $("dformula").addEventListener("keydown", e => { if (e.key === "Enter") runDecompose(); });
@@ -584,7 +590,7 @@ function renderHistory(){
         $("dformula").value = p.formula; DTEMP = p.temperature || ""; runDecompose();
       } else {
         document.querySelector('.tab[data-mode="react"]').click();
-        $("a").value = p.a; $("b").value = p.b;
+        $("a").value = p.a; $("b").value = p.b; $("c").value = (p.extra || []).join(", ");
         TEMP = p.temperature || ""; MEDIUM = p.medium || "水溶液";
         document.querySelectorAll("#temp-chips .chip").forEach(c =>
           c.classList.toggle("on", c.dataset.v === TEMP));

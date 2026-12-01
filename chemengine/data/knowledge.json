@@ -171,6 +171,12 @@
       "polyatomic": true
     },
     {
+      "formula": "NO2-",
+      "charge": -1,
+      "group": "NO2",
+      "polyatomic": true
+    },
+    {
       "formula": "SiO3^2-",
       "charge": -2,
       "group": "SiO3",
@@ -349,7 +355,8 @@
     "NO2",
     "NH3",
     "H2S",
-    "CH4"
+    "CH4",
+    "AsH3"
   ],
   "weak_electrolytes": [
     "H2O",
@@ -615,6 +622,7 @@
     }
   },
   "precipitate_colors": {
+    "S": "淡黄色",
     "BaSO4": "白色",
     "AgCl": "白色",
     "AgBr": "浅黄色",
@@ -683,7 +691,7 @@
       "requires": "H+",
       "deep_oxidation": {
         "S": "SO4^2-",
-        "H2S": "SO4^2-",
+        "H2S": "S",
         "SO2": "SO4^2-",
         "Fe2+": "Fe3+",
         "H2SO3": "SO4^2-"
@@ -714,12 +722,26 @@
     {
       "ox": "H2O2",
       "red": "H2O",
-      "rank": 1.6
+      "rank": 1.6,
+      "red_active": false
+    },
+    {
+      "ox": "NO3-",
+      "red": "NO2-",
+      "rank": 2.5,
+      "ox_active": false
+    },
+    {
+      "ox": "O2",
+      "red": "H2O2",
+      "rank": 2.8,
+      "ox_active": false
     },
     {
       "ox": "O3",
       "red": "O2",
-      "rank": 1.7
+      "rank": 1.7,
+      "red_active": false
     },
     {
       "ox": "PbO2",
@@ -2974,6 +2996,115 @@
       ]
     },
     {
+      "id": "no-no2-naoh",
+      "reactants": [
+        "NO",
+        "NO2",
+        "NaOH"
+      ],
+      "products": [
+        "NaNO2",
+        "H2O"
+      ],
+      "notes": [
+        "NO 与 NO2 等物质的量被碱液吸收，归中生成亚硝酸盐（氮氧化物尾气处理）"
+      ]
+    },
+    {
+      "id": "feoh3-naclo-naoh",
+      "reactants": [
+        "Fe(OH)3",
+        "NaClO",
+        "NaOH"
+      ],
+      "products": [
+        "Na2FeO4",
+        "NaCl",
+        "H2O"
+      ],
+      "notes": [
+        "碱性条件下 ClO- 将 Fe(OH)3 氧化为高铁酸钠（+6 价铁）"
+      ]
+    },
+    {
+      "id": "zn-as2o3-hcl",
+      "reactants": [
+        "Zn",
+        "As2O3",
+        "HCl"
+      ],
+      "products": [
+        "AsH3",
+        "ZnCl2",
+        "H2O"
+      ],
+      "notes": [
+        "古氏（马氏）试砷法：新生态氢将 As2O3 还原为 AsH3"
+      ]
+    },
+    {
+      "id": "hou-soda",
+      "reactants": [
+        "NH3",
+        "NaCl",
+        "CO2",
+        "H2O"
+      ],
+      "products": [
+        "NaHCO3",
+        "NH4Cl"
+      ],
+      "precipitates": [
+        "NaHCO3"
+      ],
+      "notes": [
+        "侯氏制碱法：向饱和食盐水中先通 NH3 再通 CO2，溶解度较小的 NaHCO3 析出"
+      ]
+    },
+    {
+      "id": "nh3-so2-h2o",
+      "reactants": [
+        "NH3",
+        "SO2",
+        "H2O"
+      ],
+      "products": [
+        "(NH4)2SO3"
+      ],
+      "notes": [
+        "氨水吸收 SO2（SO2 少量时生成正盐）"
+      ]
+    },
+    {
+      "id": "h2s-na2o2-h2o",
+      "reactants": [
+        "H2S",
+        "Na2O2",
+        "H2O"
+      ],
+      "products": [
+        "Na2SO4",
+        "NaOH"
+      ],
+      "notes": [
+        "Na2O2 具有强氧化性，将 H2S 中 -2 价硫氧化为 +6 价"
+      ]
+    },
+    {
+      "id": "so2-o2-h2o",
+      "reactants": [
+        "SO2",
+        "O2",
+        "H2O"
+      ],
+      "products": [
+        "H2SO4"
+      ],
+      "notes": [
+        "酸雨形成：SO2 溶于雨水后被 O2 缓慢氧化为 H2SO4"
+      ]
+    },
+    {
       "id": "hcl-o2",
       "reactants": [
         "HCl",
@@ -3267,6 +3398,31 @@
       ],
       "products": [
         "LiOH",
+        "H2"
+      ]
+    },
+    {
+      "id": "ca-h2o",
+      "reactants": [
+        "Ca",
+        "H2O"
+      ],
+      "products": [
+        "Ca(OH)2",
+        "H2"
+      ],
+      "notes": [
+        "钙与冷水反应较剧烈，溶液变浑浊（Ca(OH)2 微溶）"
+      ]
+    },
+    {
+      "id": "ba-h2o",
+      "reactants": [
+        "Ba",
+        "H2O"
+      ],
+      "products": [
+        "Ba(OH)2",
         "H2"
       ]
     },

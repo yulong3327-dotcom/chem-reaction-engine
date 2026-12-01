@@ -54,6 +54,7 @@ class SpecialReaction:
     amounts: dict[str, str] = field(default_factory=dict)  # 用量门控 {"O2": "少量"}
     ratio: str | None = None          # 计量比门控，如 "2:1"
     reason: str = ""
+    precipitates: list[str] = field(default_factory=list)  # 强制标 ↓ 的析出物（如侯氏制碱 NaHCO3）
 
 
 class KnowledgeBase:
@@ -146,6 +147,7 @@ class KnowledgeBase:
                 amounts=e.get("amounts", {}),
                 ratio=e.get("ratio"),
                 reason=e.get("reason", ""),
+                precipitates=e.get("precipitates", []),
             )
             for e in data["special_reactions"]
         ]
