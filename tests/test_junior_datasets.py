@@ -22,6 +22,7 @@ import json  # noqa: E402
 
 from chemengine import KnowledgeBase, ReactionEngine  # noqa: E402
 from chemengine.models import ReactionResult  # noqa: E402
+from chemengine.validate import result_errors  # noqa: E402
 
 # 与标准测试集俗称写法对齐
 _KB_DATA = json.loads(
@@ -217,6 +218,9 @@ def check_two_reactant(case: Case) -> Outcome:
             last = r if last is None or r.can_react else last
             if not r.can_react:
                 continue
+            errs = result_errors(r, engine.kb)
+            if errs:
+                return Outcome(case, "INVALID", "; ".join(errs[:3]))
             for prods in branch_products(r):
                 need = [p for p in case.expected if p != "H2O"]
                 if all(any(e in prods for e in _norm(p)) for p in need):
@@ -235,11 +239,17 @@ def check_decomposition(case: Case) -> Outcome:
     last: ReactionResult | None = None
     try:
         variants = [t for t in _temps(case.cond_text)] or [None]
-        for t in variants + [None]:
-            r = engine.predict_decomposition(case.a, t)
+        conds = [c for c in ("通电", "电解", "光照", "见光", "放电", "撞击")
+                 if c in case.cond_text] or [None]
+        combos = [(t, c) for t in variants + [None] for c in conds + [None]]
+        for t, c in combos:
+            r = engine.predict_decomposition(case.a, t, c)
             last = r if last is None or r.can_react else last
             if not r.can_react:
                 continue
+            errs = result_errors(r, engine.kb)
+            if errs:
+                return Outcome(case, "INVALID", "; ".join(errs[:3]))
             for prods in branch_products(r):
                 need = [p for p in case.expected if p != "H2O"]
                 if all(any(e in prods for e in _norm(p)) for p in need):
@@ -262,10 +272,11 @@ def report(title: str, outcomes: list[Outcome], verbose: bool,
     wrong = [o for o in outcomes if o.status == "WRONG"]
     nore = [o for o in outcomes if o.status == "NOREACT"]
     errs = [o for o in outcomes if o.status == "ERROR"]
+    invalid = [o for o in outcomes if o.status == "INVALID"]
     rate = len(passed) / total if total else 0.0
     print(f"\n【{title}】{len(passed)} / {total} 通过（{rate:.1%}）")
     print(f"  WRONG(产物错误) {len(wrong)} | ERROR(异常) {len(errs)} | "
-          f"NOREACT(判不反应) {len(nore)}")
+          f"INVALID(不守恒) {len(invalid)} | NOREACT(判不反应) {len(nore)}")
 
     def dump(name: str, items: list[Outcome]) -> None:
         if not items:
@@ -281,10 +292,12 @@ def report(title: str, outcomes: list[Outcome], verbose: bool,
     if verbose:
         dump("WRONG", wrong)
         dump("ERROR", errs)
+        dump("INVALID", invalid)
         dump("NOREACT", nore)
     else:
         dump("WRONG", wrong)
         dump("ERROR", errs)
+        dump("INVALID", invalid)
         if show_types and nore:
             by_type: dict[str, list[str]] = {}
             for o in nore:

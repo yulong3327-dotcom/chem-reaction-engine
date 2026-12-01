@@ -10,6 +10,7 @@ Tier 4: 链式迭代（过量/少量 -> 产物回喂）
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from copy import deepcopy
 from math import gcd
@@ -89,17 +90,29 @@ class ReactionEngine:
         return ReactionResult(can_react=True, branches=branches, ambiguous=ambiguous)
 
     def predict_decomposition(
-        self, formula: str, temperature: str | None = None
+        self,
+        formula: str,
+        temperature: str | None = None,
+        condition: str | None = None,
     ) -> ReactionResult:
-        """单反应物分解反应（加热/催化/通电）。"""
+        """单反应物分解反应。
+
+        condition 用于「通电 / 光照 / 放电 / 撞击 / 催化」这类非温度条件；
+        条目若声明了 conditions，则必须显式给出其中之一才匹配，避免把
+        「常温」输入误判成电解水一类的反应。
+        """
         cond = Condition()
         cond.medium = MEDIUM_DRY
         if temperature:
             cond.temperature = temperature
+        given = {x for x in (temperature, condition) if x}
         target = strip_inline_markers(formula, cond)
         br = ReactionBranch()
         for entry in self.kb.decomposition_reactions:
             if entry["reactant"] != target:
+                continue
+            required = entry.get("conditions")
+            if required and not (set(required) & given):
                 continue
             temps = entry.get("temperature")
             if temps and cond.temperature not in temps:
@@ -124,7 +137,11 @@ class ReactionEngine:
     ) -> list[tuple[dict[str, str], Condition]]:
         """针对特例表：收集与输入物质匹配、但"浓/稀"未指定的条目，拆分支。"""
         pair = {a.formula, b.formula}
-        candidates = [s for s in self.kb.special_reactions if set(s.reactants) == pair]
+        # 精确匹配优先；其次允许条目额外声明 H2O（水溶液环境提供）
+        candidates = [s for s in self.kb.special_reactions
+                      if set(s.reactants) == pair
+                      or set(s.reactants) - {"H2O"} == pair]
+        candidates.sort(key=lambda s: 0 if set(s.reactants) == pair else 1)
         missing: dict[str, list[str]] = {}
         for s in candidates:
             for subst, value in s.concentration.items():
@@ -148,7 +165,7 @@ class ReactionEngine:
     ) -> list[ReactionBranch]:
         """在确定条件下跑链式推理；用量未指定且会影响结局时再拆分支。"""
         excess = self._excess_substance(a, b, cond)
-        if excess is not None or cond.amounts:
+        if excess is not None or cond.amounts or cond.ratio:
             br = self._chain(a, b, cond, excess)
             br.assumed = dict(assumed)
             return [br]
@@ -264,6 +281,9 @@ class ReactionEngine:
         hit = self._tier2_stepwise_acid(a, b, cond)
         if hit is not None:
             return hit
+        hit = self._tier2_weak_acid_base(a, b, cond)
+        if hit is not None:
+            return hit
         hit = self._tier2_metathesis(a, b, cond)
         if hit is not None:
             return hit
@@ -283,15 +303,20 @@ class ReactionEngine:
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | _NoReaction | None:
         pair = {a.formula, b.formula}
-        candidates = [s for s in self.kb.special_reactions if set(s.reactants) == pair]
+        # 精确匹配优先；其次允许条目额外声明 H2O（水溶液环境提供）
+        candidates = [s for s in self.kb.special_reactions
+                      if set(s.reactants) == pair
+                      or set(s.reactants) - {"H2O"} == pair]
+        candidates.sort(key=lambda s: 0 if set(s.reactants) == pair else 1)
         # 带用量门控的条目优先：满足条件者先匹配，避免"少量"被普适条目抢先
         def _amount_ok(s) -> bool:
             return all(cond.amount_of(k) == v for k, v in s.amounts.items())
-        candidates.sort(key=lambda s: (0 if s.amounts else 1))
+        # 比例 > 用量 > 普适：越具体的条件越先匹配
+        candidates.sort(key=lambda s: (0 if s.ratio else 1, 0 if s.amounts else 1))
         for s in candidates:
             if not _amount_ok(s):
                 continue
-            if s.ratio is not None and cond.ratio != s.ratio:
+            if s.ratio is not None and not self._ratio_matches(s, a.formula, cond.ratio):
                 continue
             if s.temperature and cond.temperature not in s.temperature:
                 continue
@@ -302,18 +327,48 @@ class ReactionEngine:
             products = s.products
             if isinstance(products, dict):  # 铝酸盐书写模式切换
                 products = products[self.kb.aluminate_mode]
+            extras = [f for f in s.reactants if f not in (a.formula, b.formula)]
             if s.coeffs:
                 return self._explicit_equation(
-                    [a.formula, b.formula], list(products), s.coeffs, cond,
+                    list(s.reactants), list(products), s.coeffs, cond,
                     notes=list(s.notes), condition_label=s.condition_label,
-                    non_aqueous=s.non_aqueous)
+                    non_aqueous=s.non_aqueous,
+                    display_order=[a.formula, b.formula, *extras])
             return self._make_equation(
-                [a.formula, b.formula], list(products), cond,
+                [a.formula, b.formula, *extras], list(products), cond,
                 tier="special", notes=list(s.notes),
                 condition_label=s.condition_label, no_ionic=s.no_ionic,
                 non_aqueous=s.non_aqueous,
             )
         return None
+
+    @staticmethod
+    def _parse_ratio(text: str | None) -> tuple[int, int] | None:
+        """把 '3:1' / '6:2' 解析并约分为最简整数比。"""
+        if not text:
+            return None
+        m = re.match(r"^\s*(\d+)\s*:\s*(\d+)\s*$", text)
+        if not m:
+            return None
+        p, q = int(m.group(1)), int(m.group(2))
+        if p <= 0 or q <= 0:
+            return None
+        g = gcd(p, q)
+        return p // g, q // g
+
+    def _ratio_matches(
+        self, entry: SpecialReaction, a_formula: str, cond_ratio: str | None
+    ) -> bool:
+        """条目比例按知识库反应物顺序书写；用户比例按输入顺序，交换时需取倒数。"""
+        want = self._parse_ratio(entry.ratio)
+        got = self._parse_ratio(cond_ratio)
+        if want is None:
+            return True
+        if got is None:
+            return False
+        if entry.reactants[0] != a_formula:  # 用户把 B 写在了前面
+            got = (got[1], got[0])
+        return got == want
 
     # ------------------------------------------------ Tier 1
     def _couple_allowed(
@@ -712,20 +767,35 @@ class ReactionEngine:
             used = {an.formula, "OH-", cats[0].formula}
             spectators = [i.formula for sub in (a, b) for i, _ in sub.ions
                           if i.formula not in used]
-            products = self._assemble_products([], spectators, extra=driven)
-            if products is None:
-                # 剩余阳离子与未反应完的酸式酸根配对
-                # （Ca(HCO3)2 + 少量NaOH -> CaCO3 + NaHCO3 + H2O）
-                products = self._assemble_products([an.formula], spectators, extra=driven)
-            if products is None:
-                products = driven
-            try:
-                return self._make_equation(
-                    [a.formula, b.formula], products, cond, tier="acid_salt_base",
-                    notes=["酸式酸根与 OH- 中和生成正盐和水"],
-                )
-            except BalanceError:
-                continue
+            candidates: list[list[str]] = []
+            first = self._assemble_products([], spectators, extra=driven)
+            if first:
+                candidates.append(first)
+            # 剩余阳离子与未反应完的酸式酸根配对
+            # （Ca(HCO3)2 + 少量NaOH -> CaCO3 + NaHCO3 + H2O）
+            second = self._assemble_products([an.formula], spectators, extra=driven)
+            if second and second not in candidates:
+                candidates.append(second)
+            # 两种阳离子都与正酸根成盐（NaHSO4+Ba(OH)2 -> BaSO4+Na2SO4+H2O）
+            multi = []
+            for cat in dict.fromkeys([salt_cat.formula, base_cat.formula]):
+                s_ = self._compose_salt(kb.ion(cat), normal_an)
+                if s_ not in multi:
+                    multi.append(s_)
+            multi.append("H2O")
+            if multi not in candidates:
+                candidates.append(multi)
+            if driven not in candidates:
+                candidates.append(driven)
+            for cand_products in candidates:
+                try:
+                    return self._make_equation(
+                        [a.formula, b.formula], cand_products, cond,
+                        tier="acid_salt_base",
+                        notes=["酸式酸根与 OH- 中和生成正盐和水"],
+                    )
+                except BalanceError:
+                    continue
         return None
 
     def _tier2_insoluble_salt_acid(
@@ -800,6 +870,44 @@ class ReactionEngine:
                     [a.formula, b.formula], [new_salt, other], cond,
                     tier="stepwise",
                     notes=[f"酸少量，只发生第一步质子转移，生成酸式盐 {new_salt}"],
+                )
+            except BalanceError:
+                continue
+        return None
+
+    def _tier2_weak_acid_base(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """分子态弱酸 + 强碱 -> 盐 + 水（H3PO4、H2SO3、H2CO3、HClO、HF、H2S、CH3COOH）。
+
+        这些酸在溶液中主要保持分子态，无法走"离子对"复分解，需要单独成盐。
+        """
+        if cond.medium != MEDIUM_AQUEOUS:
+            return None
+        kb = self.kb
+        acid_to_anion: dict[str, str] = {}
+        for anion, acid in kb.anion_to_acid.items():
+            ion = kb.ions.get(anion)
+            if ion is None:
+                continue
+            cur = acid_to_anion.get(acid)
+            if cur is None or ion.charge < kb.ions[cur].charge:
+                acid_to_anion[acid] = anion
+        for acid, base in ((a, b), (b, a)):
+            an_formula = acid_to_anion.get(acid.formula)
+            if an_formula is None or base.formula not in kb.strong_bases:
+                continue
+            if acid.formula in kb.strong_acids:
+                continue
+            cat = base.cation
+            if cat is None:
+                continue
+            salt = self._compose_salt(kb.ion(cat.formula), kb.ion(an_formula))
+            try:
+                return self._make_equation(
+                    [a.formula, b.formula], [salt, "H2O"], cond,
+                    tier="weak_acid_base",
+                    notes=[f"{acid.formula} 为弱酸，与强碱中和生成盐 {salt}"],
                 )
             except BalanceError:
                 continue
@@ -1062,6 +1170,7 @@ class ReactionEngine:
             raise BalanceError("产物与反应物相同")
 
         bal_r, bal_p = balance(reactants, final_products)
+        self._validate_conservation(bal_r, bal_p)
         markers = {} if non_aqueous else self._markers(bal_r, bal_p, cond)
         text = format_equation(bal_r, bal_p, condition_label, markers=markers)
         ionic = None
@@ -1081,23 +1190,84 @@ class ReactionEngine:
         temps = when.get("temperature")
         return not temps or cond.temperature in temps
 
+    @staticmethod
+    def _validate_conservation(
+        bal_r: list[tuple[int, str]], bal_p: list[tuple[int, str]],
+    ) -> None:
+        """守恒硬断言：两侧每种元素原子数严格相等，否则抛错、拒绝输出。"""
+        from .parser import parse_formula as _pf
+
+        tally: dict[str, int] = {}
+        for coef, f in bal_r:
+            try:
+                atoms = _pf(f)
+            except Exception as exc:  # noqa: BLE001
+                raise BalanceError(f"无法解析物质 {f}: {exc}") from exc
+            for el, n in atoms.items():
+                tally[el] = tally.get(el, 0) + coef * n
+        for coef, f in bal_p:
+            try:
+                atoms = _pf(f)
+            except Exception as exc:  # noqa: BLE001
+                raise BalanceError(f"无法解析物质 {f}: {exc}") from exc
+            for el, n in atoms.items():
+                tally[el] = tally.get(el, 0) - coef * n
+        bad = {el: v for el, v in tally.items() if v}
+        if bad:
+            raise BalanceError(f"方程式不守恒: {bad}")
+
+    def _validate_ionic(self, lhs: Counter, rhs: Counter, cond: Condition) -> None:
+        """净离子方程式硬断言：元素守恒 + 电荷守恒。"""
+        def tally(counter: Counter) -> tuple[dict[str, int], int]:
+            atoms: dict[str, int] = {}
+            charge = 0
+            for formula, coef in counter.items():
+                ion = self.kb.ions.get(formula)
+                if ion is None:
+                    from .parser import parse_formula as _pf
+                    comp, ch = _pf(formula), 0
+                else:
+                    comp, ch = ion.composition, ion.charge
+                for el, n in comp.items():
+                    atoms[el] = atoms.get(el, 0) + coef * n
+                charge += coef * ch
+            return atoms, charge
+
+        a_l, c_l = tally(lhs)
+        a_r, c_r = tally(rhs)
+        diff = {el: a_l.get(el, 0) - a_r.get(el, 0) for el in set(a_l) | set(a_r)}
+        diff = {el: v for el, v in diff.items() if v}
+        if diff:
+            raise BalanceError(f"离子方程式元素不守恒: {diff}")
+        if c_l != c_r:
+            raise BalanceError(f"离子方程式电荷不守恒: 左 {c_l} / 右 {c_r}")
+
     def _explicit_equation(
         self,
-        reactants: list[str],
+        kb_reactants: list[str],
         products: list[str],
         coeffs: dict,
         cond: Condition,
         notes: list[str] | None = None,
         condition_label: str = "",
         non_aqueous: bool = False,
+        display_order: list[str] | None = None,
     ) -> Equation:
-        """按知识库给定的化学计量直接成形（用于守恒方程不唯一的歧化反应）。"""
-        rc = list(coeffs["reactants"])
-        pc = list(coeffs["products"])
-        if len(rc) != len(reactants) or len(pc) != len(products):
-            raise BalanceError("显式计量与物种数不匹配")
-        bal_r = list(zip(rc, reactants))
-        bal_p = list(zip(pc, products))
+        """按知识库给定的化学计量直接成形（用于守恒方程不唯一的歧化反应）。
+
+        系数与 kb_reactants 的顺序一一对应；display_order 用于按用户输入顺序展示。
+        """
+        # 系数按化学式键绑定，与输入顺序无关
+        rc_map = dict(coeffs["reactants"])
+        pc_map = dict(coeffs["products"])
+        if set(rc_map) != set(kb_reactants) or set(pc_map) != set(products):
+            raise BalanceError("显式计量的物种集合与声明不一致")
+        order = display_order or kb_reactants
+        if sorted(order) != sorted(kb_reactants):
+            raise BalanceError("展示顺序与计量物种不一致")
+        bal_r = [(int(rc_map[f]), f) for f in order]
+        bal_p = [(int(pc_map[f]), f) for f in products]
+        self._validate_conservation(bal_r, bal_p)
         markers = {} if non_aqueous else self._markers(bal_r, bal_p, cond)
         text = format_equation(bal_r, bal_p, condition_label, markers=markers)
         ionic = None
@@ -1161,6 +1331,7 @@ class ReactionEngine:
         rhs = Counter({k: v for k, v in rhs.items() if v > 0})
         if not lhs or not rhs:
             return None
+        self._validate_ionic(lhs, rhs, cond)
         g = 0
         for v in list(lhs.values()) + list(rhs.values()):
             g = gcd(g, v)
@@ -1237,6 +1408,7 @@ class ReactionEngine:
             acc_p = Counter({k: v // g for k, v in acc_p.items()})
         bal_r = [(v, k) for k, v in acc_r.items()]
         bal_p = [(v, k) for k, v in acc_p.items()]
+        self._validate_conservation(bal_r, bal_p)
         markers = self._markers(bal_r, bal_p, cond)
         label = next((s.condition_label for s in steps if s.condition_label), "")
         text = format_equation(bal_r, bal_p, label, markers=markers)

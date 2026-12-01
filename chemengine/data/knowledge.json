@@ -1658,16 +1658,16 @@
         "硫代硫酸钠在酸性条件下发生歧化，析出硫并放出二氧化硫"
       ],
       "coeffs": {
-        "reactants": [
-          1,
-          1
-        ],
-        "products": [
-          1,
-          1,
-          1,
-          1
-        ]
+        "reactants": {
+          "Na2S2O3": 1,
+          "H2SO4": 1
+        },
+        "products": {
+          "Na2SO4": 1,
+          "S": 1,
+          "SO2": 1,
+          "H2O": 1
+        }
       }
     },
     {
@@ -1686,16 +1686,16 @@
         "硫代硫酸钠遇酸歧化，是\"海波\"的典型性质"
       ],
       "coeffs": {
-        "reactants": [
-          1,
-          2
-        ],
-        "products": [
-          2,
-          1,
-          1,
-          2
-        ]
+        "reactants": {
+          "Na2S2O3": 1,
+          "HCl": 2
+        },
+        "products": {
+          "NaCl": 2,
+          "S": 1,
+          "SO2": 1,
+          "H2O": 1
+        }
       }
     },
     {
@@ -2740,7 +2740,8 @@
       ],
       "temperature": [
         "高温"
-      ]
+      ],
+      "ratio": "2:1"
     },
     {
       "id": "c-cao",
@@ -2771,15 +2772,15 @@
         "H2SO4": "浓"
       },
       "coeffs": {
-        "reactants": [
-          1,
-          1
-        ],
-        "products": [
-          1,
-          1,
-          2
-        ]
+        "reactants": {
+          "H2S": 1,
+          "H2SO4": 1
+        },
+        "products": {
+          "S": 1,
+          "SO2": 1,
+          "H2O": 2
+        }
       }
     },
     {
@@ -2799,14 +2800,14 @@
         "加热"
       ],
       "coeffs": {
-        "reactants": [
-          1,
-          2
-        ],
-        "products": [
-          3,
-          2
-        ]
+        "reactants": {
+          "S": 1,
+          "H2SO4": 2
+        },
+        "products": {
+          "SO2": 3,
+          "H2O": 2
+        }
       }
     },
     {
@@ -2915,15 +2916,15 @@
         "H2O"
       ],
       "coeffs": {
-        "reactants": [
-          1,
-          2
-        ],
-        "products": [
-          1,
-          1,
-          1
-        ]
+        "reactants": {
+          "O3": 1,
+          "HI": 2
+        },
+        "products": {
+          "I2": 1,
+          "O2": 1,
+          "H2O": 1
+        }
       }
     },
     {
@@ -3787,23 +3788,24 @@
         "HNO3": "浓"
       },
       "coeffs": {
-        "reactants": [
-          1,
-          22
-        ],
-        "products": [
-          3,
-          1,
-          13,
-          11
-        ]
+        "reactants": {
+          "Fe3C": 1,
+          "HNO3": 22
+        },
+        "products": {
+          "Fe(NO3)3": 3,
+          "CO2": 1,
+          "NO2": 13,
+          "H2O": 11
+        }
       }
     },
     {
       "id": "as2s3-hno3-dilute",
       "reactants": [
         "As2S3",
-        "HNO3"
+        "HNO3",
+        "H2O"
       ],
       "products": [
         "H3AsO4",
@@ -3814,15 +3816,16 @@
         "HNO3": "稀"
       },
       "coeffs": {
-        "reactants": [
-          3,
-          28
-        ],
-        "products": [
-          6,
-          9,
-          28
-        ]
+        "reactants": {
+          "As2S3": 3,
+          "HNO3": 28,
+          "H2O": 4
+        },
+        "products": {
+          "H3AsO4": 6,
+          "H2SO4": 9,
+          "NO": 28
+        }
       }
     },
     {
@@ -3841,16 +3844,16 @@
         "HNO3": "浓"
       },
       "coeffs": {
-        "reactants": [
-          1,
-          28
-        ],
-        "products": [
-          2,
-          3,
-          28,
-          8
-        ]
+        "reactants": {
+          "As2S3": 1,
+          "HNO3": 28
+        },
+        "products": {
+          "H3AsO4": 2,
+          "H2SO4": 3,
+          "NO2": 28,
+          "H2O": 8
+        }
       }
     },
     {
@@ -3869,23 +3872,24 @@
         "HNO3": "稀"
       },
       "coeffs": {
-        "reactants": [
-          3,
-          22
-        ],
-        "products": [
-          6,
-          10,
-          3,
-          8
-        ]
+        "reactants": {
+          "Cu2S": 3,
+          "HNO3": 22
+        },
+        "products": {
+          "Cu(NO3)2": 6,
+          "NO": 10,
+          "H2SO4": 3,
+          "H2O": 8
+        }
       }
     },
     {
       "id": "p-cuso4",
       "reactants": [
         "P",
-        "CuSO4"
+        "CuSO4",
+        "H2O"
       ],
       "products": [
         "Cu3P",
@@ -3893,22 +3897,24 @@
         "H2SO4"
       ],
       "coeffs": {
-        "reactants": [
-          11,
-          15
-        ],
-        "products": [
-          5,
-          6,
-          15
-        ]
+        "reactants": {
+          "P": 11,
+          "CuSO4": 15,
+          "H2O": 24
+        },
+        "products": {
+          "Cu3P": 5,
+          "H3PO4": 6,
+          "H2SO4": 15
+        }
       }
     },
     {
       "id": "p4s3-hno3",
       "reactants": [
         "P4S3",
-        "HNO3"
+        "HNO3",
+        "H2O"
       ],
       "products": [
         "H2SO4",
@@ -3916,15 +3922,16 @@
         "NO"
       ],
       "coeffs": {
-        "reactants": [
-          3,
-          38
-        ],
-        "products": [
-          9,
-          12,
-          38
-        ]
+        "reactants": {
+          "P4S3": 3,
+          "HNO3": 38,
+          "H2O": 8
+        },
+        "products": {
+          "H2SO4": 9,
+          "H3PO4": 12,
+          "NO": 38
+        }
       }
     },
     {
@@ -3940,16 +3947,16 @@
         "H2O"
       ],
       "coeffs": {
-        "reactants": [
-          5,
-          2
-        ],
-        "products": [
-          2,
-          1,
-          2,
-          3
-        ]
+        "reactants": {
+          "H2SO3": 5,
+          "KMnO4": 2
+        },
+        "products": {
+          "MnSO4": 2,
+          "K2SO4": 1,
+          "H2SO4": 2,
+          "H2O": 3
+        }
       }
     },
     {
@@ -4204,6 +4211,197 @@
       "notes": [
         "汞受热与氧气化合，生成红色氧化汞"
       ]
+    },
+    {
+      "id": "co2-NaOH-12",
+      "reactants": [
+        "CO2",
+        "NaOH"
+      ],
+      "products": [
+        "Na2CO3",
+        "H2O"
+      ],
+      "ratio": "1:2"
+    },
+    {
+      "id": "co2-NaOH-11",
+      "reactants": [
+        "CO2",
+        "NaOH"
+      ],
+      "products": [
+        "NaHCO3"
+      ],
+      "ratio": "1:1"
+    },
+    {
+      "id": "so2-NaOH-12",
+      "reactants": [
+        "SO2",
+        "NaOH"
+      ],
+      "products": [
+        "Na2SO3",
+        "H2O"
+      ],
+      "ratio": "1:2"
+    },
+    {
+      "id": "so2-NaOH-11",
+      "reactants": [
+        "SO2",
+        "NaOH"
+      ],
+      "products": [
+        "NaHSO3"
+      ],
+      "ratio": "1:1"
+    },
+    {
+      "id": "co2-KOH-12",
+      "reactants": [
+        "CO2",
+        "KOH"
+      ],
+      "products": [
+        "K2CO3",
+        "H2O"
+      ],
+      "ratio": "1:2"
+    },
+    {
+      "id": "co2-KOH-11",
+      "reactants": [
+        "CO2",
+        "KOH"
+      ],
+      "products": [
+        "KHCO3"
+      ],
+      "ratio": "1:1"
+    },
+    {
+      "id": "so2-KOH-12",
+      "reactants": [
+        "SO2",
+        "KOH"
+      ],
+      "products": [
+        "K2SO3",
+        "H2O"
+      ],
+      "ratio": "1:2"
+    },
+    {
+      "id": "so2-KOH-11",
+      "reactants": [
+        "SO2",
+        "KOH"
+      ],
+      "products": [
+        "KHSO3"
+      ],
+      "ratio": "1:1"
+    },
+    {
+      "id": "co2-caoh2-11",
+      "reactants": [
+        "CO2",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "CaCO3",
+        "H2O"
+      ],
+      "ratio": "1:1"
+    },
+    {
+      "id": "co2-caoh2-21",
+      "reactants": [
+        "CO2",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "Ca(HCO3)2"
+      ],
+      "ratio": "2:1"
+    },
+    {
+      "id": "so2-caoh2-11",
+      "reactants": [
+        "SO2",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "CaSO3",
+        "H2O"
+      ],
+      "ratio": "1:1"
+    },
+    {
+      "id": "so2-caoh2-21",
+      "reactants": [
+        "SO2",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "Ca(HSO3)2"
+      ],
+      "ratio": "2:1"
+    },
+    {
+      "id": "naoh-h3po4-1",
+      "reactants": [
+        "NaOH",
+        "H3PO4"
+      ],
+      "products": [
+        "NaH2PO4",
+        "H2O"
+      ],
+      "ratio": "1:1"
+    },
+    {
+      "id": "naoh-h3po4-2",
+      "reactants": [
+        "NaOH",
+        "H3PO4"
+      ],
+      "products": [
+        "Na2HPO4",
+        "H2O"
+      ],
+      "ratio": "2:1"
+    },
+    {
+      "id": "caoh2-h3po4-32",
+      "reactants": [
+        "Ca(OH)2",
+        "H3PO4"
+      ],
+      "products": [
+        "Ca3(PO4)2",
+        "H2O"
+      ],
+      "ratio": "3:2"
+    },
+    {
+      "id": "c-sio2-3",
+      "reactants": [
+        "C",
+        "SiO2"
+      ],
+      "products": [
+        "SiC",
+        "CO"
+      ],
+      "ratio": "3:1",
+      "temperature": [
+        "高温"
+      ],
+      "condition_label": "高温",
+      "non_aqueous": true
     }
   ],
   "oxidizing_acids": [
@@ -4248,6 +4446,10 @@
       "condition_label": "通电",
       "notes": [
         "电解水：正极氧气、负极氢气（体积比1:2）"
+      ],
+      "conditions": [
+        "通电",
+        "电解"
       ]
     },
     {
@@ -4603,6 +4805,10 @@
       "condition_label": "光照",
       "notes": [
         "次氯酸见光分解，故氯水应避光保存"
+      ],
+      "conditions": [
+        "光照",
+        "见光"
       ]
     },
     {
@@ -4629,6 +4835,11 @@
       "condition_label": "见光或受热",
       "notes": [
         "浓硝酸见光或受热分解，需棕色瓶避光保存"
+      ],
+      "conditions": [
+        "光照",
+        "见光",
+        "加热"
       ]
     },
     {
@@ -4671,7 +4882,11 @@
         "高温"
       ],
       "condition_label": "撞击/高温",
-      "non_aqueous": true
+      "non_aqueous": true,
+      "conditions": [
+        "撞击",
+        "高温"
+      ]
     },
     {
       "id": "o2-discharge",
@@ -4679,7 +4894,10 @@
       "products": [
         "O3"
       ],
-      "condition_label": "放电"
+      "condition_label": "放电",
+      "conditions": [
+        "放电"
+      ]
     },
     {
       "id": "o3-decompose",

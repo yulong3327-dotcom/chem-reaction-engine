@@ -56,7 +56,7 @@ DECOMPOSE_EXAMPLES = [
     {"label": "KMnO₄ 加热", "formula": "KMnO4", "temperature": "加热"},
     {"label": "CaCO₃ 高温", "formula": "CaCO3", "temperature": "高温"},
     {"label": "NaHCO₃ 加热", "formula": "NaHCO3", "temperature": "加热"},
-    {"label": "H₂O 电解", "formula": "H2O", "temperature": "常温"},
+    {"label": "H₂O 电解", "formula": "H2O", "condition": "通电"},
     {"label": "CuSO₄·5H₂O 加热", "formula": "CuSO4·5H2O", "temperature": "加热"},
 ]
 
@@ -178,7 +178,9 @@ class Handler(BaseHTTPRequestHandler):
         if not formula:
             return {"error": "请填写物质"}
         r = engine.predict_decomposition(
-            formula, (p.get("temperature") or "").strip() or None)
+            formula,
+            (p.get("temperature") or "").strip() or None,
+            (p.get("condition") or "").strip() or None)
         out = _result(r)
         out["query"] = {"formula": formula}
         return out

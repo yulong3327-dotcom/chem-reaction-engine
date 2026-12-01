@@ -272,12 +272,22 @@
     </div>
     <div class="row">
       <div class="field">
-        <label>条件</label>
+        <label>温度条件</label>
         <div class="chips" id="dtemp-chips">
           <button class="chip on" data-v="">未指定</button>
-          <button class="chip" data-v="常温">常温/见光</button>
+          <button class="chip" data-v="常温">常温</button>
           <button class="chip" data-v="加热">加热/催化</button>
           <button class="chip" data-v="高温">高温</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>特殊条件</label>
+        <div class="chips" id="dcond-chips">
+          <button class="chip on" data-v="">未指定</button>
+          <button class="chip" data-v="通电">通电/电解</button>
+          <button class="chip" data-v="光照">光照</button>
+          <button class="chip" data-v="放电">放电</button>
+          <button class="chip" data-v="撞击">撞击</button>
         </div>
       </div>
     </div>
@@ -302,7 +312,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let MODE = "react";
-let TEMP = "", MEDIUM = "水溶液", DTEMP = "";
+let TEMP = "", MEDIUM = "水溶液", DTEMP = "", DCOND = "";
 
 /* ---------- 化学式排版：下标 / 电荷上标 ---------- */
 function pretty(text){
@@ -342,6 +352,7 @@ function bindChips(containerId, cb){
 bindChips("temp-chips", v => TEMP = v);
 bindChips("medium-chips", v => MEDIUM = v);
 bindChips("dtemp-chips", v => DTEMP = v);
+bindChips("dcond-chips", v => DCOND = v);
 
 /* ---------- 输入变化时同步高级标签 ---------- */
 function syncLabels(){
@@ -384,6 +395,9 @@ async function loadExamples(){
       } else {
         $("dformula").value = ex.formula;
         DTEMP = ex.temperature || "";
+        DCOND = ex.condition || "";
+        document.querySelectorAll("#dcond-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === DCOND));
         document.querySelectorAll("#dtemp-chips .chip").forEach(c =>
           c.classList.toggle("on", c.dataset.v === DTEMP));
         runDecompose();
@@ -513,7 +527,8 @@ async function runDecompose(){
   if (!formula){ renderResult({error: "请填写物质化学式"}); return; }
   $("dgo").disabled = true; $("dgo").textContent = "推理中…";
   try {
-    const data = await post("/api/decompose", {formula, temperature: DTEMP});
+    const data = await post("/api/decompose",
+      {formula, temperature: DTEMP, condition: DCOND});
     renderResult(data);
     if (data.can_react) remember(`${formula} 分解`, {mode:"decompose", formula, temperature: DTEMP});
   } finally {
@@ -647,18 +662,31 @@ function renderGrid(){
       btn.innerHTML = `<div class="f">${pretty(f)}</div><div class="n">${n}</div>`;
       btn.title = `填入${ACTIVE_SLOT === "a" ? "反应物 A" : "反应物 B"}`;
       btn.onclick = () => {
-        $(ACTIVE_SLOT).value = f;
+        // 用户手动聚焦过输入框时尊重其选择；否则先补空槽位，再轮换
+        let slot;
+        if (SLOT_PINNED) {
+          slot = ACTIVE_SLOT;
+        } else if (!$("a").value.trim()) {
+          slot = "a";
+        } else if (!$("b").value.trim()) {
+          slot = "b";
+        } else {
+          slot = ACTIVE_SLOT;
+        }
+        $(slot).value = f;
         syncLabels();
-        setSlot(ACTIVE_SLOT === "a" ? "b" : "a");
-        $("a").focus();
+        SLOT_PINNED = false;
+        setSlot(slot === "a" ? "b" : "a");
       };
       grid.appendChild(btn);
     });
 }
 
 $("rg-search").addEventListener("input", renderGrid);
-$("a").addEventListener("focus", () => setSlot("a"));
-$("b").addEventListener("focus", () => setSlot("b"));
+let SLOT_PINNED = false;
+$("a").addEventListener("focus", () => { setSlot("a"); SLOT_PINNED = true; });
+$("b").addEventListener("focus", () => { setSlot("b"); SLOT_PINNED = true; });
+$("a").addEventListener("input", () => { SLOT_PINNED = false; });
 renderCats();
 renderGrid();
 setSlot("a");

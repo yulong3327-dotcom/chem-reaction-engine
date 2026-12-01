@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from chemengine import KnowledgeBase, ReactionEngine  # noqa: E402
 from chemengine.models import ReactionResult  # noqa: E402
+from chemengine.validate import result_errors  # noqa: E402
 
 DATASET = ROOT / "标准测试集A.txt"
 
@@ -187,6 +188,9 @@ def check_case(case: Case) -> Outcome:
             last_result = r if last_result is None or r.can_react else last_result
             if not r.can_react:
                 continue
+            errs = result_errors(r, engine.kb)
+            if errs:
+                return Outcome(case, "INVALID", "; ".join(errs[:3]))
             for prods in branch_products(r):
                 # 核心产物全部命中即通过（H2O 从宽：引擎可能并入其它写法）
                 need = [p for p in case.expected if p != "H2O"]
@@ -214,11 +218,13 @@ def main(verbose: bool = False) -> int:
     wrong = [o for o in outcomes if o.status == "WRONG"]
     noreact = [o for o in outcomes if o.status == "NOREACT"]
     errors = [o for o in outcomes if o.status == "ERROR"]
+    invalid = [o for o in outcomes if o.status == "INVALID"]
 
     print(f"标准测试集A 摸底报告：{len(passed)} / {total} 通过"
           f"（{len(passed) / total:.1%}）")
     print(f"  ① 疑似真Bug(产物错误 WRONG): {len(wrong)}")
     print(f"  ② 运行异常(ERROR):          {len(errors)}")
+    print(f"  ③ 不守恒(INVALID):          {len(invalid)}")
     print(f"  ③ 判为不反应(NOREACT):      {len(noreact)}")
     print()
 
@@ -236,6 +242,7 @@ def main(verbose: bool = False) -> int:
 
     dump("WRONG：预测出了与期望不符的产物（需逐条核对，优先级最高）", wrong)
     dump("ERROR：解析或推理抛异常", errors)
+    dump("INVALID：输出不守恒", invalid)
     if verbose:
         dump("NOREACT：判为不反应（缺规则或缺数据）", noreact)
     else:
@@ -250,6 +257,28 @@ def main(verbose: bool = False) -> int:
 
 
 # pytest 入口：作为基准监控（只要不低于摸底水位即可，具体阈值待修复后提高）
+def test_commutativity() -> None:
+    """predict(A,B) 与 predict(B,A) 的反应性与产物集合必须一致。"""
+    problems: list[str] = []
+    for case in load_cases():
+        left = engine.predict(case.a, case.b)
+        right = engine.predict(case.b, case.a)
+        if left.can_react != right.can_react:
+            problems.append(f"{case.cid}: 可反应性 {left.can_react} vs {right.can_react}")
+            continue
+        if not left.can_react:
+            continue
+        def prods(r):
+            out = set()
+            for br in r.branches:
+                for eq in br.steps + ([br.overall] if br.overall else []):
+                    out |= set(eq.product_dict())
+            return out
+        if prods(left) != prods(right):
+            problems.append(f"{case.cid}: 产物 {sorted(prods(left))} vs {sorted(prods(right))}")
+    assert not problems, "\n".join(problems[:10])
+
+
 def test_dataset_baseline() -> None:
     cases = load_cases()
     outcomes = [check_case(c) for c in cases]
