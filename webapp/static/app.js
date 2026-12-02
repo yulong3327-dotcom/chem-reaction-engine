@@ -10,6 +10,9 @@ const status = $("status");
 const keyboard = $("chem-keyboard");
 const ratioField = $("ratio");
 const subscriptDigits = "₀₁₂₃₄₅₆₇₈₉";
+const superscriptDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const atomCounts = /((?<=[A-Za-z)\]])\d+)/g;
+const explicitCharge = /\^(\d*[+-])$/;
 const polyatomicGroups = new Set([
   "OH", "SO4", "NO3", "CO3", "HCO3", "SO3", "PO4", "NH4", "ClO", "AlO2", "SiO3", "SCN", "MnO4", "Cr2O7"
 ]);
@@ -31,20 +34,24 @@ function node(tag, className, text) {
   return element;
 }
 
-function chemicalText(element, text) {
-  const suffix = String(text).match(/(?:\((?:aq|s|l|g)\))?[↑↓]?$/)[0];
+function chemicalParts(text) {
+  const suffix = text.match(/(?:\((?:aq|s|l|g)\))?[↑↓]?$/)[0];
   const formula = suffix ? text.slice(0, -suffix.length) : text;
-  const charge = formula.match(/\^(\d*[+\-])$/)
+  const charge = formula.match(explicitCharge)
     || formula.match(/^(?:\d*)[A-Z][a-z]?(\d*[+\-])$/)
     || formula.match(/([+\-])$/);
-  const body = charge ? formula.slice(0, -charge[1].length).replace(/\^$/, "") : formula;
-  const parts = body.replace(/(?<=[A-Za-z)\]\d])\.(?=\d*[A-Z])/g, "·")
-    .split(/((?<=[A-Za-z)\]])\d+)/g);
+  const body = charge ? formula.slice(0, charge.index) : formula;
+  return {body, charge: charge?.[1] || "", suffix};
+}
+
+function chemicalText(element, text) {
+  const {body, charge, suffix} = chemicalParts(String(text));
+  const parts = body.replace(/(?<=[A-Za-z)\]\d])\.(?=\d*[A-Z])/g, "·").split(atomCounts);
   for (const [index, part] of parts.entries()) {
     if (index % 2) element.append(node("sub", "", part));
     else element.append(part);
   }
-  if (charge) element.append(node("sup", "", charge[1].replace("-", "−")));
+  if (charge) element.append(node("sup", "", charge.replace("-", "−")));
   if (suffix) element.append(suffix);
   return element;
 }
@@ -81,17 +88,31 @@ function chemicalEquation(text) {
 }
 
 function normalizeFormula(text) {
-  return text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, charge => {
-    const digits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-    return "^" + [...charge].map(char => digits.includes(char) ? digits.indexOf(char) : (char === "⁺" ? "+" : "-")).join("");
-  }).normalize("NFKC").replace(/[・•‧∙⋅.]/g, "·").replace(/−/g, "-");
+  return text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+[⁺⁻+-]?|[⁺⁻]/g, charge => `^${charge.normalize("NFKC").replace(/−/g, "-")}`)
+    .normalize("NFKC").replace(/[・•‧∙⋅.]/g, "·").replace(/−/g, "-");
 }
 
-function normalizeFormulaInput(input) {
-  const value = normalizeFormula(input.value);
-  if (input.value === value) return;
-  const start = normalizeFormula(input.value.slice(0, input.selectionStart)).length;
-  const end = normalizeFormula(input.value.slice(0, input.selectionEnd)).length;
+function displayFormula(text) {
+  const {body, charge, suffix} = chemicalParts(normalizeFormula(text));
+  const formula = body.replace(atomCounts, digits => digits.replace(/\d/g, digit => subscriptDigits[digit]));
+  const superscript = charge.replace(/\d/g, digit => superscriptDigits[digit]).replace("+", "⁺").replace("-", "⁻");
+  return formula + superscript + suffix;
+}
+
+function formatFormulaInput(input) {
+  const original = input.value;
+  const value = displayFormula(original);
+  if (original === value) return;
+  const normalized = original.normalize("NFKC");
+  const {body, charge} = chemicalParts(normalized);
+  const caretIndex = charge && normalized[body.length] === "^" ? body.length : -1;
+  // Subscripts and superscripts use one character each. An explicit charge drops its caret marker.
+  const position = offset => {
+    const normalizedOffset = original.slice(0, offset).normalize("NFKC").length;
+    return caretIndex >= 0 && normalizedOffset > caretIndex ? normalizedOffset - 1 : normalizedOffset;
+  };
+  const start = position(input.selectionStart);
+  const end = position(input.selectionEnd);
   const direction = input.selectionDirection;
   input.value = value;
   input.setSelectionRange(start, end, direction);
@@ -146,7 +167,7 @@ function updateRows() {
       ratioHint.append("顺序：");
       filled.forEach((row, index) => {
         if (index) ratioHint.append(" : ");
-        ratioHint.append(chemicalText(node("span"), field(row, "formula").value.trim()));
+        ratioHint.append(chemicalText(node("span"), normalizeFormula(field(row, "formula").value.trim())));
       });
       if (count > 2) ratioHint.append("。按所得方程式判断限制反应物。");
     } else {
@@ -162,7 +183,7 @@ function addMaterial(values = {}) {
   const row = $("material-template").content.firstElementChild.cloneNode(true);
   for (const name of ["formula", "concentration", "amount"]) {
     field(row, name).value = name === "formula"
-      ? normalizeFormula(values[name] || "")
+      ? displayFormula(values[name] || "")
       : values[name] || "";
   }
   materials.append(row);
@@ -215,7 +236,7 @@ function updateKeyboard() {
   const preview = $("keyboard-preview");
   preview.replaceChildren();
   const value = activeFormula?.value.trim();
-  if (value) chemicalText(preview, value);
+  if (value) chemicalText(preview, normalizeFormula(value));
   else preview.textContent = "此格为空";
   keyboard.querySelector('[data-action="prev"]').disabled = index <= 0;
   keyboard.querySelector('[data-action="next"]').disabled = index === all.length - 1;
@@ -264,7 +285,7 @@ function insertKey(key, focus) {
   const group = previousGroup;
   replacementTarget = previousGroup = null;
   if (/^[2-6]$/.test(key) && group?.input === input && start === end && start === group.end
-      && input.value.slice(group.start, group.end) === group.key) {
+      && normalizeFormula(input.value.slice(group.start, group.end)) === group.key) {
     const alreadyWrapped = input.value[group.start - 1] === "(" && input.value[group.end] === ")";
     if (alreadyWrapped) input.setRangeText(key, end + 1, end + 1, "end");
     else input.setRangeText(`(${group.key})${key}`, group.start, end, "end");
@@ -272,6 +293,7 @@ function insertKey(key, focus) {
     input.setRangeText(key, start, end, "end");
     if (polyatomicGroups.has(key)) previousGroup = {input, key, start, end: start + key.length};
   }
+  formatFormulaInput(input);
   if (focus) input.focus({preventScroll: true});
   formulaChanged();
 }
@@ -291,6 +313,7 @@ function editActive(action, focus) {
     field(row, "concentration").value = "";
     field(row, "amount").value = "";
   }
+  formatFormulaInput(input);
   if (focus) input.focus({preventScroll: true});
   formulaChanged();
 }
@@ -409,8 +432,7 @@ function renderPrediction(data) {
 }
 
 function labelFor(payload) {
-  return payload.materials.map(({formula}) => formula.replace(/(?<=[A-Za-z)\]])\d+/g,
-    digits => [...digits].map(digit => subscriptDigits[Number(digit)]).join(""))).join(" + ");
+  return payload.materials.map(({formula}) => displayFormula(formula)).join(" + ");
 }
 
 function renderHistory() {
@@ -485,7 +507,7 @@ form.addEventListener("input", event => {
     if (event.isComposing) return;
     previousGroup = replacementTarget = null;
     activeFormula = event.target;
-    normalizeFormulaInput(event.target);
+    formatFormulaInput(event.target);
   }
   formulaChanged();
 });
@@ -493,7 +515,7 @@ materials.addEventListener("compositionend", event => {
   if (!event.target.matches('input[name="formula"]')) return;
   previousGroup = replacementTarget = null;
   activeFormula = event.target;
-  normalizeFormulaInput(event.target);
+  formatFormulaInput(event.target);
   formulaChanged();
 });
 form.addEventListener("keydown", event => {
@@ -554,7 +576,7 @@ $("apply-bulk").onclick = () => {
   for (const formula of formulas) {
     const row = rows().find(candidate => !hasFormula(candidate)) || addMaterial();
     const input = field(row, "formula");
-    input.value = formula;
+    input.value = displayFormula(formula);
     firstInput ||= input;
   }
   $("bulk-formulas").value = "";
@@ -593,7 +615,7 @@ function addReagent(entry, focus = false) {
   const row = selected || rows().find(candidate => !hasFormula(candidate)) || addMaterial();
   const input = field(row, "formula");
   previousGroup = replacementTarget = null;
-  input.value = normalizeFormula(entry.formula);
+  input.value = displayFormula(entry.formula);
   input.setSelectionRange(input.value.length, input.value.length);
   field(row, "concentration").value = entry.concentration || "";
   field(row, "amount").value = "";
