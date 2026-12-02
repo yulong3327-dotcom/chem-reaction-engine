@@ -88,6 +88,7 @@ def _text(value) -> str:
 
 RATIO_RE = re.compile(r"^\s*[0-9]+\s*:\s*[0-9]+\s*$")
 SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉（）", "0123456789()")
+ION_SUFFIX_RE = re.compile(r"[+＋\-−－⁺⁻]\s*(?:\((?:aq|s|l|g)\)|(?:水)?溶液)?$")
 
 
 def predict_products(payload: dict) -> dict:
@@ -110,6 +111,8 @@ def predict_products(payload: dict) -> dict:
                 formula = "H2O"
             if not formula:
                 raise ValueError(f"请填写第 {index} 行的化学式")
+            if ION_SUFFIX_RE.search(formula):
+                raise ValueError(f"第 {index} 行暂不支持直接输入离子。请填写提供该离子的试剂，例如用 AgNO₃ 提供 Ag⁺。")
             rows.append({**material, "formula": formula, "phase": phase})
 
         mode = _text(payload.get("mode"))

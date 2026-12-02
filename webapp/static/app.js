@@ -332,8 +332,10 @@ $("reset-form").onclick = () => {
 };
 
 $("apply-bulk").onclick = () => {
+  // Treat a plus before the next formula as a separator. Keep charge signs with their ions.
+  const separators = /[\r\n,，、;；]|(?<!\^\d*)[+＋](?![ \t]*[（(](?:aq|s|l|g)[）)])(?=[ \t]*[A-Z(\[（［Ａ-Ｚ])/u;
   const formulas = $("bulk-formulas").value
-    .split(/[\r\n,，、;；]|(?<!\^\d*)[+＋]/u)
+    .split(separators)
     .map(normalizeFormula).filter(Boolean);
   if (!formulas.length) {
     status.textContent = "请先粘贴化学式。";
@@ -390,7 +392,7 @@ function addReagent(entry) {
 
 function renderReagentCategories() {
   const categories = new Set(reagents.map(entry => entry.category));
-  const commonCategories = ["酸", "碱", "盐", "单质", "氧化物", "离子"];
+  const commonCategories = ["酸", "碱", "盐", "单质", "氧化物"];
   const order = [...commonCategories.filter(category => categories.delete(category)), ...categories];
   for (const category of ["", ...order]) {
     const button = node("button", "button button-outline", category || "全部");
