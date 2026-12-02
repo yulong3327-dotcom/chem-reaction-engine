@@ -65,7 +65,7 @@
     {"id": "nb-med-69", "name": "氢氧化铁", "identifier": "Fe(OH)3", "category": "碱", "formula": "Fe(OH)3"},
     {"id": "nb-med-70", "name": "硫酸亚铁", "identifier": "FeSO4", "category": "盐", "formula": "FeSO4"},
     {"id": "nb-med-71", "name": "氢气", "identifier": "H2", "category": "单质", "formula": "H2"},
-    {"id": "nb-med-72", "name": "过氧化氢", "identifier": "H2O2", "category": "氧化物", "formula": "H2O2"},
+    {"id": "nb-med-72", "name": "过氧化氢", "identifier": "H2O2", "category": "氧化物", "formula": "H2O2", "aliases": ["双氧水"]},
     {"id": "nb-med-73", "name": "硫化氢", "identifier": "H2S", "category": "无机化合物", "formula": "H2S"},
     {"id": "nb-med-74", "name": "三氧化硫", "identifier": "SO3", "category": "氧化物", "formula": "SO3"},
     {"id": "nb-med-75", "name": "亚硫酸", "identifier": "H2SO3", "category": "酸", "formula": "H2SO3"},
