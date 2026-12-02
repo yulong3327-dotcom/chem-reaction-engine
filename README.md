@@ -1,4 +1,4 @@
-# 中国高中无机化学反应预测规则引擎
+# 中国高中无机化学反应引擎 V1.1
 
 纯代码实现、**运行时不依赖任何 LLM** 的确定性反应预测引擎（Python 3.10+，零第三方依赖——配平器为纯 Python 有理数高斯消元，无需 sympy/numpy）。
 
@@ -22,9 +22,43 @@ r = engine.predict("Cl2", "NaOH", temperature="加热")
 
 # 单反应物分解
 r = engine.predict_decomposition("KMnO4", "加热")   # 2KMnO4 =Δ= K2MnO4 + MnO2 + O2↑
+
+# 三种及以上反应物（介质酸参与的氧化还原、侯氏制碱等）
+r = engine.predict_many(["H2S", "KMnO4", "H2SO4"])
+# 5H2S + 2KMnO4 + 3H2SO4 = 5S↓ + 2MnSO4 + K2SO4 + 8H2O
+
+# 活泼金属（K/Ca/Na/Ba）投入盐溶液：先与水反应，再由生成的碱与溶质反应
+r = engine.predict("Na", "CuSO4")
+# 步骤1: 2Na + 2H2O = 2NaOH + H2↑
+# 步骤2: 2NaOH + CuSO4 = Cu(OH)2↓ + Na2SO4
 ```
 
 运行演示：`python demo.py`；运行测试：`pytest tests/` 或零依赖兜底 `python tests/test_classic_cases.py`。
+
+## 实验室水溶液仿真
+
+`ReactionEngine.simulate_aqueous()` 接收多瓶溶液和固体投料，计算混合后的液相与固相。实验室可通过本地 `POST /api/simulate_aqueous` 或浏览器 Python 运行时的 `simulate_aqueous` 路由传入同一结构。`predict` 和 `predict_many` 用于按化学式与定性条件预测方程式。
+
+```python
+from chemengine import ReactionEngine
+
+engine = ReactionEngine()
+batch = {
+    "solutions": [
+        {"volume_mL": 50, "solutes": [{"formula": "AgNO3", "concentration_mol_L": 4e-5}]},
+        {"volume_mL": 50, "solutes": [{"formula": "NaCl", "concentration_mol_L": 4e-5}]},
+        {"volume_mL": 100, "solutes": []},  # 额外加入纯水
+    ],
+    "solids": [],  # 单项示例 {"species": "Zn(OH)2(s)", "amount_mmol": 0.04}
+    "environment": {"temperature_C": 25, "activity_model": "ideal_molar"},
+}
+result = engine.simulate_aqueous(batch)
+print(result.reaction_occurs, result.observables["precipitate_amount_mol"])  # False, 0.0
+```
+
+接口返回 `engine_version`、`status`、`reaction_occurs`、`net_ionic_equation` 和 `observables`。`final_species_mol` 按物种与物相给出终态物质的量，`volume_l` 为液体体积。计算适用的数值包括 pH、沉淀量、溶解量和金属析出量。对于缺少模型的组合，`status` 为 `unsupported`，`reaction_occurs` 为 `null`。求解未达到数值要求时，状态为 `failed`。在需要保留痕量变化的场景中可直接读取数值，`reaction_occurs` 表示达到对应模型的显著转化标准。
+
+V1.1 的定量范围为 25 °C、体积可加、无气体交换且顶空可忽略的水溶液。现有模型覆盖常见酸碱及缓冲体系、单一沉淀物相、部分银和锌的溶解配位、金属氨络合及选定的金属氧化还原体系。硫酸钙、硫酸锶、硫酸钡可选用基于 PHREEQC 数据的活度近似。涉及竞争固相的任意混合物、开放气体交换和反应速度需要相应模型。对仅有加料和稀释的封闭实验，可把当前累计投料重新提交以计算新终态。取液、过滤等会改变体系库存的操作需要在下次求解前按操作更新投料总量。
 
 ## 目录结构
 
@@ -46,7 +80,8 @@ tests/
 ├── test_classic_cases.py     # 8 组经典用例 + 附加覆盖（21 个测试）
 ├── test_coverage_extended.py # 扩展覆盖：燃烧/高温/氧化物/酸式盐/制气（21 个测试）
 ├── test_full_dataset.py      # 标准测试集 A 全量遍历（341 例，当前 340 通过）
-└── test_junior_datasets.py   # 初中 J-A / J-B / C 遍历（185 例，全部通过）
+├── test_junior_datasets.py   # 初中 J-A / J-B / C 遍历（185 例，全部通过）
+└── test_multi_reactant.py    # 活泼金属先与水反应 + 多反应物 B001–B013
 demo.py                  # 13 个用例的演示输出
 ```
 
@@ -77,7 +112,7 @@ demo.py                  # 13 个用例的演示输出
 - 新条件敏感反应 → `special_reactions`（支持温度/浓度匹配、`no_reaction` 钝化条目、`condition_label` 等号标注）
 - 铝酸盐写法切换 → `config.aluminate_mode`: `"Al(OH)4"`（新教材，默认）或 `"AlO2"`（旧教材）
 
-## 网页界面（交给老师实测）
+## 网页界面
 
 教师可以直接打开 [在线试用页](https://yulong3327-dotcom.github.io/chem-reaction-engine/)。预测在浏览器中运行，打开网页后即可输入化学式和反应条件。
 
@@ -87,9 +122,6 @@ demo.py                  # 13 个用例的演示输出
 python webapp/server.py
 ```
 
-浏览器会自动打开 <http://127.0.0.1:8765>。界面支持：
+浏览器会自动打开 <http://127.0.0.1:8765>。在同一份物质清单中输入一种或多种物质，也可以批量粘贴化学式。试剂库收录 NB 物质表中可转换为化学式的条目，可以按名称或化学式查找并添加。
 
-- 输入两种物质与条件（温度、介质、浓度、用量、计量比），给出化学方程式、离子方程式与现象备注
-- 条件不足时给出多个分支并提示补全
-- 「单一物质分解」页签处理加热/催化/光照等分解反应
-- 一键示例、最近查询历史、方程式复制
+填写温度、介质、浓稀或相对用量等条件后，页面展示预测产物、化学方程式和适用的净离子方程式。条件不足时，页面列出引擎返回的可能分支。一种物质调用分解预测，多种物质调用混合物预测。网页使用 `POST /api/predict_products`，定量水溶液仿真由引擎接口提供。

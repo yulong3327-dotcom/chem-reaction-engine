@@ -1,0 +1,43 @@
+{
+  "sources": {
+    "halide_ksp": "https://openstax.org/books/chemistry-2e/pages/j-solubility-products",
+    "formation_constants": "https://openstax.org/books/chemistry-2e/pages/k-formation-constants-for-complex-ions",
+    "ammonia_kb": "https://openstax.org/books/chemistry-2e/pages/i-ionization-constants-of-weak-bases",
+    "half_cell_potentials": "https://openstax.org/books/chemistry-2e/pages/l-standard-electrode-half-cell-potentials",
+    "silver_thiosulfate_formation": "https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_(Harvey)/16%3A_Appendix/16.12%3A_Formation_Constants",
+    "acidic_iron_sulfate": "https://raw.githubusercontent.com/usgs-coupled/phreeqc3/v3.7.3/database/phreeqc.dat"
+  },
+  "halide_ksp": {
+    "AgCl": 1.6e-10,
+    "AgBr": 5.0e-13,
+    "AgI": 1.5e-16
+  },
+  "ammonia_kb": 1.8e-5,
+  "silver_thiosulfate_stepwise_log_k_20c": [8.82, 4.85, 0.53],
+  "metal_ions": {
+    "Ag": {"charge": 1, "potential_v": 0.7996},
+    "Cu": {"charge": 2, "potential_v": 0.337},
+    "Fe": {"charge": 2, "potential_v": -0.447},
+    "Zn": {"charge": 2, "potential_v": -0.7618}
+  },
+  "ammine_beta": {"Ag": 1.7e7, "Cu": 1.7e13},
+  "ammine_coordination": {"Ag": 2, "Cu": 4, "Zn": 4},
+  "hydroxide_ksp": {"Cu": 2.2e-20},
+  "zinc_ammine_potential_v": -1.04,
+  "zinc_hydroxide_potential_v": -1.245,
+  "zincate_potential_v": -1.199,
+  "silver_oxide_potential_v": 0.342,
+  "ferric_to_ferrous_potential_v": 0.771,
+  "acidic_iron_sulfate_log_k": {
+    "bisulfate_association": 1.988,
+    "ferrous_sulfate": 2.25,
+    "ferrous_bisulfate": 1.08,
+    "ferric_sulfate": 4.04,
+    "ferric_bisulfate": 2.48,
+    "ferric_disulfate": 5.38,
+    "ferric_hydrolysis_1": -2.19,
+    "ferric_hydrolysis_2": -5.67,
+    "cupric_sulfate": 2.31,
+    "ferric_amorphous_hydroxide_dissolution": 4.891
+  }
+}

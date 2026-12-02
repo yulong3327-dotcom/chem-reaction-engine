@@ -40,17 +40,21 @@ def _atom_charge(formula: str, kb: KnowledgeBase) -> tuple[Counter, int]:
 def balance_errors(
     lhs: list[tuple[int, str]], rhs: list[tuple[int, str]], kb: KnowledgeBase
 ) -> list[str]:
-    atoms: Counter = Counter()
+    # 不能用 Counter 的 -= / +=：Counter 会丢弃 0 与负值，产物侧新增的原子
+    # 恰恰表现为负差值，会被静默吞掉（H2 = H2O 曾因此被判为守恒）。
+    diff: dict[str, float] = {}
     charge = 0
     for coef, f in lhs:
         a, c = _atom_charge(f, kb)
-        atoms += Counter({el: n * coef for el, n in a.items()})
+        for el, n in a.items():
+            diff[el] = diff.get(el, 0) + n * coef
         charge += c * coef
     for coef, f in rhs:
         a, c = _atom_charge(f, kb)
-        atoms -= Counter({el: n * coef for el, n in a.items()})
+        for el, n in a.items():
+            diff[el] = diff.get(el, 0) - n * coef
         charge -= c * coef
-    errs = [f"{el} 偏差 {v}" for el, v in atoms.items() if v]
+    errs = [f"{el} 偏差 {v:+g}" for el, v in diff.items() if v]
     if charge:
         errs.append(f"电荷偏差 {charge}")
     return errs

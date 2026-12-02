@@ -31,14 +31,12 @@ def build(output: Path, runtime: Path) -> None:
         "<!-- pages-runtime -->",
         '<script src="./pages-runtime.js"></script>',
     )
-    html = html.replace("无机反应 · 规则引擎演示", "无机反应 · 教师试用")
     (output / "index.html").write_text(html, encoding="utf-8")
-    for name in ("pages-runtime.js", "engine-worker.js"):
+    for name in ("pages-runtime.js", "engine-worker.js", "app.css", "app.js", "reagents.json"):
         shutil.copy2(STATIC / name, output / name)
-    files = sorted((ROOT / "chemengine").glob("*.py")) + [
-        ROOT / "chemengine" / "data" / "knowledge.json",
-        ROOT / "webapp" / "api.py",
-    ]
+    files = (sorted((ROOT / "chemengine").glob("*.py"))
+             + sorted((ROOT / "chemengine" / "data").glob("*.json"))
+             + [ROOT / "webapp" / "api.py"])
     with ZipFile(output / "chemengine.zip", "w", ZIP_DEFLATED) as archive:
         for path in files:
             archive.write(path, path.relative_to(ROOT).as_posix())

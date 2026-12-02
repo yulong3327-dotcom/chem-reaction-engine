@@ -113,14 +113,28 @@ def _comp_sub(a: Composition, b: Composition, times: int) -> Composition | None:
 class FormulaParser:
     """化学式 -> Substance。离子拆分通过"组成匹配"自动完成。"""
 
+    # 常见的非规范书写：NH3H2O / NH3.H2O 都是一水合氨（弱碱），不能拆成 NH4+ + OH- 的强碱
+    _ALIASES = {"NH3H2O": "NH3·H2O", "NH3.H2O": "NH3·H2O", "NH4OH": "NH3·H2O"}
+
     def __init__(self, kb: KnowledgeBase) -> None:
         self.kb = kb
+        self._cache: dict[str, Substance] = {}
+
+    def canonical(self, formula: str) -> str:
+        """别名归一化为知识库中的规范写法（NH4OH -> NH3·H2O）。"""
+        return self._ALIASES.get(formula.strip(), formula.strip())
 
     def parse(self, formula: str) -> Substance:
-        formula = formula.strip()
+        formula = self.canonical(formula)
+        # 反应网络会对同一化学式反复解析（多步推理里上千次）；
+        # Substance 解析后只读，缓存共享安全。
+        cached = self._cache.get(formula)
+        if cached is not None:
+            return cached
         comp = parse_formula(formula)
         sub = Substance(formula=formula, composition=comp)
         self._classify_and_split(sub)
+        self._cache[formula] = sub
         return sub
 
     # ------------------------------------------------------------------
@@ -153,6 +167,12 @@ class FormulaParser:
         # 优先尝试多原子离子（组成更大的优先），避免 NH4+ 被拆成 N+H
         cations.sort(key=lambda i: -sum(i.composition.values()))
         anions.sort(key=lambda i: -sum(i.composition.values()))
+        # 含碳离子（CH3COO-、HCO3-、C2O4^2- …）必须在化学式中按原样出现：
+        # 否则葡萄糖 C6H12O6 会按组成被拆成 3H+ + 3CH3COO-
+        def _literal_ok(ion: Ion) -> bool:
+            return "C" not in ion.composition or ion.group in formula
+        cations = [i for i in cations if _literal_ok(i)]
+        anions = [i for i in anions if _literal_ok(i)]
         best: tuple[Ion, int, Ion, int] | None = None
         for cat in cations:
             for a in range(1, 13):
@@ -168,7 +188,10 @@ class FormulaParser:
                             # 强酸应取完全电离形式（H2SO4 -> 2H+ + SO4^2-）
                             acid_form = (cat.formula == "H+"
                                          and an.formula in self.kb.acid_anion_to_normal)
-                            key = (1 if acid_form else 0, a + b)
+                            # 两性氢氧化物写作 M(OH)n 时按碱拆分（Zn(OH)2 -> Zn2+ + 2OH-），
+                            # 不能拆成 2H+ + ZnO2^2- 的"锌酸"
+                            meta_acid = (cat.formula == "H+" and "(OH)" in formula)
+                            key = (1 if acid_form or meta_acid else 0, a + b)
                             if best is None or key < best_key:
                                 best = (cat, a, an, b)
                                 best_key = key
