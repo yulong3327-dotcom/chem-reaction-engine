@@ -512,7 +512,15 @@ textarea { resize: vertical; }
   white-space: nowrap;
 }
 .equation-connector { min-width: 1.45em; text-align: center; }
-.equation-condition { display: block; font-size: 0.72em; line-height: 1.05; }
+.equation-condition { display: block; padding-inline: 0.16em; font-size: 0.72em; line-height: 1.1; white-space: nowrap; }
+.equation-equals { display: block; position: relative; color: transparent; }
+.equation-equals::before {
+  content: "";
+  position: absolute;
+  inset: 0.51em 0.05em auto;
+  height: 0.18em;
+  border-block: 1px solid var(--ink, #14252a);
+}
 :is(.equation-line, .reagent-formula, .product) :is(sub, sup) { font-size: 0.72em; line-height: 0; }
 
 .results table { width: 100%; border-collapse: collapse; }

@@ -50,6 +50,7 @@ class RedoxCouple:
     deep_oxidation: dict[str, str] = field(default_factory=dict)  # 低价态 -> 一步到位的高价态
     red_in: list[str] = field(default_factory=list)  # 仅对这些还原剂显效（O2 对 H2S）
     ox_in: list[str] = field(default_factory=list)   # 还原型仅能被这些氧化剂氧化（S 只被 HNO3/Cl2 等强氧化剂氧化）
+    half_reaction: dict[str, int] = field(default_factory=dict)  # 还原方向，反应物为负，含 e-
 
 
 @dataclass
@@ -107,6 +108,8 @@ class KnowledgeBase:
         self.gases: set[str] = set(data["gases"])
         self.weak_electrolytes: set[str] = set(data["weak_electrolytes"])
         self.strong_acid_anions: set[str] = set(data["strong_acid_anions"])
+        self.spectator_ions: set[str] = set(data.get("spectator_ions", []))
+        self.electrolysis_rules: list[dict[str, Any]] = data.get("electrolysis_rules", [])
         self.anion_to_acid: dict[str, str] = data["anion_to_acid"]
         self.unstable_products: dict[str, dict[str, Any]] = data["unstable_products"]
         self.solubility_rules: dict[str, dict[str, Any]] = data["solubility_rules"]
@@ -125,6 +128,7 @@ class KnowledgeBase:
                 red_in=list(c.get("red_in") or []),
                 ox_in=list(c.get("ox_in") or []),
                 deep_oxidation=c.get("deep_oxidation", {}),
+                half_reaction=c.get("half_reaction", {}),
             )
             for c in data["redox_couples"]
         ]

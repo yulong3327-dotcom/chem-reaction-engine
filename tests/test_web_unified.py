@@ -20,6 +20,43 @@ def test_unified_browser_predicts_one_material_with_conditions():
         {"coefficient": 2, "formula": "H2"}, {"coefficient": 1, "formula": "O2"},
     ]
 
+@pytest.mark.parametrize("temperature", ["", "加热", "高温"])
+def test_silicon_reduction_matches_heat_and_labels_equation(temperature):
+    response = predict_products({
+        "materials": [{"formula": "SiCl₄"}, {"formula": "H₂"}],
+        "temperature": temperature,
+    })
+    assert response["status"] == "predicted"
+    branch = response["branches"][0]
+    step = branch["steps"][0]
+    assert step["text"] == "SiCl4 + 2H2 =高温= Si + 4HCl"
+    assert step["label"] == "高温" and step["ionic"] is None
+    if temperature != "高温":
+        assert branch["assumed"]["温度"] == "高温"
+    room = predict_products({"materials": [{"formula": "SiCl4"}, {"formula": "H2"}],
+                             "temperature": "常温"})
+    assert room["status"] == "unsupported"
+
+
+def test_magnesium_chloride_electrolysis_uses_medium():
+    materials = [{"formula": "MgCl₂"}]
+    molten = predict_products({"materials": materials, "medium": "熔融", "condition": "通电"})
+    assert molten["status"] == "predicted"
+    step = molten["branches"][0]["steps"][0]
+    assert step["text"] == "MgCl2 =熔融、电解= Mg + Cl2" and step["ionic"] is None
+    inferred = predict_products({"materials": materials})
+    assert inferred["ambiguous"]
+    assert {b["assumed"]["介质"] for b in inferred["branches"]} == {"熔融", "水溶液"}
+    aqueous = predict_products({
+        "materials": [{"formula": "MgCl₂", "concentration": "浓"}],
+        "medium": "水溶液", "condition": "通电",
+    })
+    assert aqueous["branches"][0]["steps"][0]["ionic"] == (
+        "Mg2+ + 2Cl- + 2H2O = Mg(OH)2↓ + H2↑ + Cl2↑"
+    )
+    dry = predict_products({"materials": materials, "medium": "干燥", "condition": "通电"})
+    assert dry["status"] == "unsupported"
+
 
 def test_unified_binary_forwards_the_molar_ratio():
     result = predict_products({
@@ -86,7 +123,8 @@ def test_unified_http_distinguishes_valid_queries_and_invalid_inputs():
             with urlopen(Request(url, data=b'{"materials":[{"formula":"H2O"}]}'), timeout=5) as response:
                 result = json.load(response)
                 assert result["engine_version"] == __version__
-                assert result["can_react"] is False
+                assert result["can_react"] is True
+                assert result["branches"][0]["assumed"]["反应条件"] == "通电"
             with pytest.raises(HTTPError) as error:
                 urlopen(Request(url, data=b'{"materials":[{"formula":"Na?"}]}'), timeout=5)
             assert error.value.code == 400

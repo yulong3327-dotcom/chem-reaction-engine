@@ -1,0 +1,13 @@
+ID | 反应物 | 条件 | 期望产物 | 标准方程式
+JB01 | H2O2 | MnO2催化 | H2O, O2 | 2H2O2 = 2H2O + O2↑
+JB02 | H2O | 通电 | H2, O2 | 2H2O = 2H2↑ + O2↑
+JB03 | Cu2(OH)2CO3 | 加热 | CuO, H2O, CO2 | Cu2(OH)2CO3 = 2CuO + H2O + CO2↑
+JB04 | KClO3 | MnO2催化加热 | KCl, O2 | 2KClO3 = 2KCl + 3O2↑
+JB05 | KMnO4 | 加热 | K2MnO4, MnO2, O2 | 2KMnO4 = K2MnO4 + MnO2 + O2↑
+JB06 | H2CO3 | 常温/加热 | H2O, CO2 | H2CO3 = H2O + CO2↑
+JB07 | CaCO3 | 高温 | CaO, CO2 | CaCO3 = CaO + CO2↑
+JB08 | CuSO4·5H2O | 加热 | CuSO4, H2O | CuSO4·5H2O = CuSO4 + 5H2O
+JB09 | NH4HCO3 | 加热 | NH3, H2O, CO2 | NH4HCO3 = NH3↑ + H2O + CO2↑
+JB10 | HgO | 加热 | Hg, O2 | 2HgO = 2Hg + O2↑
+JB11 | Ca(HCO3)2 | 加热/煮沸 | CaCO3, H2O, CO2 | Ca(HCO3)2 = CaCO3↓ + H2O + CO2↑
+JB12 | NaHCO3 | 加热 | Na2CO3, H2O, CO2 | 2NaHCO3 = Na2CO3 + H2O + CO2↑

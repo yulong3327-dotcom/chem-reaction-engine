@@ -68,11 +68,15 @@ def _result(r: ReactionResult, *, include_products: bool = False) -> dict:
             "reacts": br.reacts,
             "assumed": br.assumed,
             "description": br.description,
+            "spectators": br.spectators,
+            "unresolved": br.unresolved,
+            "confirmed_no_reaction": br.confirmed_no_reaction,
             "steps": [_eq(e, include_products) for e in br.steps],
             "overall": _eq(br.overall, include_products) if br.overall else None,
         })
     return {
         "can_react": r.can_react,
+        "status": r.status,
         "reason": r.reason,
         "ambiguous": r.ambiguous,
         "branches": branches,
@@ -106,7 +110,7 @@ def predict_products(payload: dict) -> dict:
             if not isinstance(material, dict):
                 raise ValueError(f"第 {index} 行投料应为对象")
             phase = _text(material.get("phase"))
-            formula = _text(material.get("formula")).translate(SUBSCRIPTS)
+            formula = _text(material.get("formula")).translate(SUBSCRIPTS).lstrip("_＿").lstrip()
             if phase == "water":
                 if formula and formula not in {"H2O", "H2O(l)"}:
                     raise ValueError(f"第 {index} 行纯水的化学式应为 H2O")
@@ -149,7 +153,11 @@ def _predict_qualitative_rows(rows: list[dict], payload: dict) -> dict:
         raise ValueError(f"物质的量比须按填写顺序提供 {len(rows)} 个正整数（至少两种物质）")
     if len(rows) == 1:
         parse_formula(strip_inline_markers(formulas[0], Condition()))
-        result = engine.predict_decomposition(formulas[0], temperature, condition)
+        result = engine.predict_decomposition(
+            formulas[0], temperature, condition,
+            medium=_text(payload.get("medium")) or None,
+            concentration=_text(rows[0].get("concentration")) or None,
+        )
     else:
         concentration = {}
         amounts = {}
@@ -282,7 +290,10 @@ def decompose(p: dict) -> dict:
     r = engine.predict_decomposition(
         formula,
         (p.get("temperature") or "").strip() or None,
-        (p.get("condition") or "").strip() or None)
+        (p.get("condition") or "").strip() or None,
+        medium=_text(p.get("medium")) or None,
+        concentration=_text(p.get("concentration")) or None,
+    )
     out = _result(r)
     out["query"] = {"formula": formula}
     return out

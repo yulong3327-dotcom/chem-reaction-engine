@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "tests" / "data"
 sys.path.insert(0, str(ROOT))
 
 from chemengine import KnowledgeBase, ReactionEngine  # noqa: E402
@@ -45,7 +46,7 @@ def _product_set(result) -> set[str]:
 def test_all_dataset_equations_are_conserved() -> None:
     """A / J-A 所有返回结果的分步式、总式、净离子式都必须守恒。"""
     problems: list[str] = []
-    for path, ncols in ((ROOT / "标准测试集A.txt", 7), (ROOT / "测试集J-A.txt", 7)):
+    for path, ncols in ((DATA_DIR / "标准测试集A.txt", 7), (DATA_DIR / "测试集J-A.txt", 7)):
         for parts in _rows(path, ncols):
             cid, a, b = parts[0], parts[1].replace("(g)", ""), parts[2].replace("(g)", "")
             for kw in _variants(parts[3], a, b):
@@ -99,7 +100,7 @@ def test_all_special_entries_are_conserved() -> None:
 def test_commutativity_on_datasets() -> None:
     """predict(A,B) 与 predict(B,A) 的反应判定与产物集合必须一致。"""
     problems: list[str] = []
-    for path, ncols in ((ROOT / "标准测试集A.txt", 7), (ROOT / "测试集J-A.txt", 7)):
+    for path, ncols in ((DATA_DIR / "标准测试集A.txt", 7), (DATA_DIR / "测试集J-A.txt", 7)):
         for parts in _rows(path, ncols):
             cid, a, b = parts[0], parts[1].replace("(g)", ""), parts[2].replace("(g)", "")
             left = engine.predict(a, b)
@@ -157,7 +158,8 @@ def test_ratio_removes_ambiguity() -> None:
 # ---------------------------------------------------------------- 分解门控
 def test_decomposition_condition_gate() -> None:
     assert engine.predict_decomposition("H2O", "常温").can_react is False
-    assert engine.predict_decomposition("H2O").can_react is False
+    inferred = engine.predict_decomposition("H2O")
+    assert inferred.can_react and inferred.branches[0].assumed["反应条件"] == "通电"
     ok = engine.predict_decomposition("H2O", "常温", "通电")
     assert ok.can_react and "H2" in ok.branches[0].steps[0].product_dict()
     assert engine.predict_decomposition("HClO", "常温").can_react is False

@@ -33,7 +33,9 @@ def test_hypochlorous_acid_decomposition_conditions(condition, label):
     result = predict_products(payload)
     step = result["branches"][0]["steps"][0]
     assert step["text"] == f"2HClO ={label}= 2HCl + O2↑"
-    assert not predict_products({"materials": payload["materials"]})["can_react"]
+    inferred = predict_products({"materials": payload["materials"]})
+    assert inferred["can_react"]
+    assert inferred["branches"][0]["assumed"]
 
 
 @pytest.mark.parametrize("metal", ["Mg", "Zn"])

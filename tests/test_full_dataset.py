@@ -22,7 +22,7 @@ from chemengine import KnowledgeBase, ReactionEngine  # noqa: E402
 from chemengine.models import ReactionResult  # noqa: E402
 from chemengine.validate import result_errors  # noqa: E402
 
-DATASET = ROOT / "标准测试集A.txt"
+DATASET = ROOT / "tests" / "data" / "标准测试集A.txt"
 
 # 测试集采用老教材 AlO2- 写法
 _KB_DATA = json.loads(

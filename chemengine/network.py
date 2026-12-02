@@ -45,13 +45,15 @@ class ReactionNetwork:
         self._cache: dict[tuple[str, str], Equation | None] = {}
         self._subs: dict[str, "Substance | None"] = {}
         self._expansions = 0
+        self.search_limited = False
+        self.partial: ReactionBranch | None = None
 
     # ------------------------------------------------------------ 基础工具
     def _sub(self, f: str):
         if f not in self._subs:
             try:
                 self._subs[f] = self.e.parser.parse(f)
-            except Exception:  # noqa: BLE001
+            except ValueError:
                 self._subs[f] = None
         return self._subs[f]
 
@@ -72,10 +74,7 @@ class ReactionNetwork:
                 self._cache[key] = None
                 return None
         if sx is not None and sy is not None:
-            try:
-                eq = self.e._react_once(sx, sy, self.cond)
-            except Exception:  # noqa: BLE001
-                eq = None
+            eq = self.e._react_once(sx, sy, self.cond)
             if isinstance(eq, _NoReaction) or eq is None or eq.non_aqueous:
                 eq = None
             elif eq.condition_label and self.cond.temperature == TEMP_ROOM:
@@ -93,30 +92,9 @@ class ReactionNetwork:
         return br if br is not None else ReactionBranch(steps=[eq])
 
     def solve_with_spectators(self, reactants: list[str]) -> ReactionBranch | None:
-        """部分反应物完全不参与反应时（KNO3 + FeCl3 + Zn 中的 KNO3），对其余反应物求解。
-
-        判定为旁观的条件是"与其余反应物、水都不反应"，可以一次去掉多个
-        （KOH + HBr + NaNO3 + NaCl 里的两种盐）；不是逐个试错。
-        被排除的物质必须与求解所得的全部产物也不反应。
-        """
+        """排除可旁观的强电解质后，验证完整反应及产物的相容性。"""
         targets = [f for f in dict.fromkeys(reactants) if f != "H2O"]
-        if len(reactants) < 3 or len(targets) < 1:
-            return None
-        inert: list[str] = []
-        for idle in targets:
-            sub = self._sub(idle)
-            # 只有知识库能完整判断其反应性的物质才能判为旁观；
-            # 未收录的有机物等"不认识"不等于"不反应"，整组退回
-            if not self._knowable(idle, sub):
-                return None
-            if (sub.category == "element" and len(sub.composition) == 1
-                    and idle not in self.kb.metal_activity and idle not in self.kb.gases):
-                return None
-            if any(self._step(idle, other) is not None for other in targets if other != idle):
-                continue
-            if self._step(idle, "H2O") is not None:
-                continue
-            inert.append(idle)
+        inert = [f for f in targets if self._compatible_electrolyte(f, reactants)]
         if not inert or len(inert) == len(targets):
             return None
         rest = [f for f in targets if f not in inert]
@@ -132,28 +110,63 @@ class ReactionNetwork:
             br = None
         if br is None:
             return None
-        final = br.overall or br.steps[-1]
-        if any(self._step(idle, p) is not None
-               for idle in inert for p in final.product_dict()):
-            return None
-        note = (f"{'、'.join(inert)} 不参与反应（与体系中其他物质及生成物均不反应，作旁观物质）")
-        final.notes = list(final.notes) + [note]
-        br.description = note
-        return br
+        return br if self.account_for_feeds(br, reactants) else None
 
-    def _knowable(self, formula: str, sub) -> bool:
-        """知识库能否对该物质的反应性下结论（不认识就不能判旁观）。"""
-        if sub is None:
+    def _compatible_electrolyte(self, formula: str, context: list[str]) -> bool:
+        ions = self.e._split_for_ionic(formula, self.cond)
+        if not ions or any(f not in self.kb.spectator_ions for f, _ in ions):
             return False
-        if sub.is_ionic or sub.category in ("element", "water"):
-            return True
-        kb = self.kb
-        return (formula in kb.molecular_substances
-                or formula in kb.acidic_oxides
-                or formula in kb.basic_oxides
-                or formula in kb.amphoteric_oxides
-                or formula in kb.reducible_oxides
-                or formula in kb.gases)
+        targets = sorted((set(context) | {"H2O"}) - {formula})
+        if any(self._step(formula, f) is not None for f in targets):
+            return False
+        subs = [self._sub(f) for f in targets]
+        subs = [sub for sub in subs if sub is not None]
+        pool = {p for p, _ in self.e._particle_pool(*subs, self.cond)}
+        # 两两检查会漏掉由其他给料提供酸性的氧化还原路径。
+        for ion, _ in ions:
+            for donor in self.kb.couples_by_red(ion):
+                if not donor.red_active:
+                    continue
+                for particle in pool:
+                    if donor.ox_in and particle not in donor.ox_in:
+                        continue
+                    for acceptor in self.kb.couples_by_ox(particle):
+                        if (acceptor.ox_active and acceptor.rank < donor.rank
+                                and (not acceptor.red_in or ion in acceptor.red_in)
+                                and (not acceptor.requires or acceptor.requires in pool
+                                     or self.e._proton_source(*subs, acceptor.requires, self.cond))
+                                and self.e._couple_allowed(acceptor, *subs, self.cond)):
+                            return False
+        return True
+
+    def account_for_feeds(self, branch: ReactionBranch, reactants: list[str]) -> bool:
+        """用可旁观离子和体系相容性解释净反应未消耗的给料。"""
+        final = branch.final_equation
+        if final is None:
+            return False
+        context = [*reactants, *final.product_dict()]
+        excluded = set(reactants) - {"H2O"} - final.reactant_dict().keys()
+        branch.spectators = sorted(f for f in excluded if self._compatible_electrolyte(f, context))
+        branch.unresolved = sorted(excluded - set(branch.spectators))
+        if branch.spectators:
+            branch.description = f"旁观物质：{'、'.join(branch.spectators)}"
+        if branch.unresolved:
+            if self.partial is None or len(branch.unresolved) < len(self.partial.unresolved):
+                self.partial = branch
+            return False
+        return True
+
+    def find_partial(self, reactants: list[str]) -> ReactionBranch | None:
+        if self.partial is None:
+            for _, _, _, equation in self._candidates(sorted(set(reactants)), [], set()):
+                if len(set(equation.reactant_dict()) & set(reactants)) < 2:
+                    continue
+                branch = ReactionBranch(steps=[equation])
+                if self.account_for_feeds(branch, reactants):
+                    return branch
+                if self.partial is not None:
+                    break
+        return self.partial
 
     def _is_acid(self, s) -> bool:
         return (s.category in ("acid", "weak_acid")
@@ -245,7 +258,7 @@ class ReactionNetwork:
                 if v == "H2O" and not self._water_step_ok(eq):
                     continue
                 out.append((self._priority(u, v, eq), u, v, eq))
-        out.sort(key=lambda t: t[0])
+        out.sort(key=lambda t: (t[0], min(t[1], t[2]), max(t[1], t[2])))
         return out
 
     def _water_step_ok(self, eq: Equation) -> bool:
@@ -259,14 +272,17 @@ class ReactionNetwork:
              used: set[str]) -> ReactionBranch | None:
         self._expansions += 1
         if self._expansions > _MAX_EXPANSIONS or len(steps) > len(targets) + 1:
+            self.search_limited = True
             return None
         if all(t in used for t in targets):
             return self._finish(targets, steps)
-        for _, u, v, eq in self._candidates(targets, steps, used)[:_BRANCH_WIDTH]:
+        candidates = self._candidates(targets, steps, used)
+        for _, u, v, eq in candidates[:_BRANCH_WIDTH]:
             new_used = used | ({u, v} & set(targets))
             res = self._dfs(targets, steps + [eq], new_used)
             if res is not None:
                 return res
+        self.search_limited |= len(candidates) > _BRANCH_WIDTH
         return None
 
     @staticmethod

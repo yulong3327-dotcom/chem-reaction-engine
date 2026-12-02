@@ -174,9 +174,11 @@ def test_no_fabricated_unstable_salt_in_products() -> None:
 @check
 def test_medium_gated_special_entries() -> None:
     """熔融/干燥介质的特例不能在水溶液中命中。"""
-    assert not engine.predict("Mg", "RbCl").can_react
+    inferred = engine.predict("Mg", "RbCl")
+    assert inferred.can_react and inferred.branches[0].assumed["介质"] == "熔融"
+    assert not engine.predict("Mg", "RbCl", medium="水溶液").can_react
     assert engine.predict("Mg", "RbCl", medium="熔融").can_react
-    assert not engine.predict("Na", "TiCl4").can_react
+    assert not engine.predict("Na", "TiCl4", medium="水溶液").can_react
     assert engine.predict("Na", "TiCl4", medium="熔融").can_react
 
 

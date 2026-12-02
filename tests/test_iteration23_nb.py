@@ -100,7 +100,7 @@ def test_concentrated_sulfuric_acid_generic() -> None:
     assert {"Br2", "SO2"} <= _prods("NaBr", "H2SO4", **hot)
     assert "HCl" in _prods("KCl", "H2SO4", **hot)
     # 铜与浓硫酸需加热；常温不反应
-    _no("Cu", "H2SO4", concentration={"H2SO4": "浓"})
+    _no("Cu", "H2SO4", temperature="常温", concentration={"H2SO4": "浓"})
 
 
 def test_very_dilute_nitric_ammonium() -> None:
@@ -138,7 +138,7 @@ def test_element_combination() -> None:
 
 
 def test_element_combination_negatives() -> None:
-    for a, b, kw in (("Cu", "O2", {}), ("Fe", "O2", {}), ("Ag", "O2", {"temperature": "加热"}),
+    for a, b, kw in (("Cu", "O2", {"temperature": "常温"}), ("Fe", "O2", {"temperature": "常温"}), ("Ag", "O2", {"temperature": "加热"}),
                      ("Au", "O2", {"temperature": "加热"}), ("Cu", "H2", {"temperature": "加热"})):
         _no(a, b, **kw)
 
@@ -157,7 +157,7 @@ def test_generic_decomposition() -> None:
 
 def test_decomposition_negatives() -> None:
     for f, t in (("NaOH", "加热"), ("Na2CO3", "高温"), ("Ca(OH)2", "加热"), ("KNO3", None)):
-        r = engine.predict_decomposition(f, t, None)
+        r = engine.predict_decomposition(f, t, None, infer_conditions=False)
         assert not r.can_react, (f, t, [s.text for br in r.branches for s in br.steps])
 
 

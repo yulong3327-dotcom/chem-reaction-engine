@@ -164,12 +164,13 @@
 
 
           <details class="disclosure bulk-entry" id="bulk-entry">
-            <summary>批量输入化学式</summary>
+            <summary>批量输入化学式或题面</summary>
             <label class="field bulk-field">
               <span>化学式</span>
               <textarea id="bulk-formulas" rows="2" placeholder="例如 AgNO3, NaCl" spellcheck="false" aria-describedby="bulk-hint"></textarea>
             </label>
-            <p class="hint" id="bulk-hint">用逗号、加号或换行分隔。</p>
+            <p class="hint" id="bulk-hint">用逗号、加号或换行分隔。支持识别「与经某酸酸化的溶液反应，生成……」题面。</p>
+            <p class="hint" id="bulk-preview" aria-live="polite" hidden></p>
             <button type="button" class="button button-outline" id="apply-bulk">添加到清单</button>
           </details>
 

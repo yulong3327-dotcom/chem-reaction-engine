@@ -40,7 +40,7 @@ function chemicalParts(text) {
   const charge = formula.match(explicitCharge)
     || formula.match(/^(?:\d*)[A-Z][a-z]?(\d*[+\-])$/)
     || formula.match(/([+\-])$/);
-  const body = charge ? formula.slice(0, charge.index) : formula;
+  const body = charge ? formula.slice(0, -charge[1].length) : formula;
   return {body, charge: charge?.[1] || "", suffix};
 }
 
@@ -56,26 +56,27 @@ function chemicalText(element, text) {
   return element;
 }
 
-function chemicalEquation(text) {
+function chemicalEquation(text, labelText = "") {
   const row = node("div", "equation-line");
   const operator = /\s+(?:=([^=]*)=|[=→⇌⇄⇋])\s+/.exec(text);
   if (!operator) return chemicalText(row, text);
 
-  const [, condition] = operator;
-  const symbol = condition === undefined ? operator[0].trim() : "=";
+  const [, embeddedCondition] = operator;
+  const condition = labelText || embeddedCondition;
+  const symbol = embeddedCondition === undefined ? operator[0].trim() : "=";
   const left = text.slice(0, operator.index);
   const right = text.slice(operator.index + operator[0].length);
   const connector = node("span", "equation-connector");
   if (condition) {
     const label = node("span", "equation-condition");
-    const conditions = condition.split(/(\s*,\s*)/);
+    const conditions = condition.split(/(\s*[,、]\s*)/);
     conditions.forEach((value, i) => {
-      if (i % 2) label.append(", ");
+      if (i % 2) label.append("、");
       else chemicalText(label, value);
     });
     connector.append(label);
   }
-  connector.append(symbol);
+  connector.append(node("span", condition && symbol === "=" ? "equation-equals" : "", symbol));
 
   for (const [sideIndex, side] of [left, right].entries()) {
     if (sideIndex) row.append(" ", connector, " ");
@@ -175,7 +176,7 @@ function updateRows() {
     }
   }
   $("condition").disabled = count !== 1;
-  $("medium").disabled = count === 1;
+  $("medium").disabled = count === 0;
   updateKeyboard();
 }
 
@@ -341,11 +342,12 @@ function banner(kind, title, detail) {
   return element;
 }
 
-function equation(eq, title) {
+function equation(eq, title, inferredLabel = "") {
   const section = node("div", "step");
   if (title) section.append(node("h4", "", title));
   const block = node("div", "eq");
-  block.append(chemicalEquation(eq.text));
+  const label = eq.label || inferredLabel;
+  block.append(chemicalEquation(eq.text, label));
   const copy = node("button", "copy", "复制");
   copy.type = "button";
   copy.onclick = async () => {
@@ -361,7 +363,7 @@ function equation(eq, title) {
   section.append(block);
   if (eq.ionic) {
     const ionic = node("div", "ionic");
-    ionic.append(node("span", "lead", "净离子方程式"), chemicalEquation(eq.ionic));
+    ionic.append(node("span", "lead", "净离子方程式"), chemicalEquation(eq.ionic, label));
     section.append(ionic);
   }
   if (eq.notes?.length) {
@@ -378,8 +380,15 @@ function renderPrediction(data) {
     result.append(banner("err", "请检查输入", data.error));
     return;
   }
-  if (!data.can_react) {
-    result.append(banner("neutral", "未预测到反应", data.reason));
+  const partial = data.status === "partial";
+  if (partial) result.append(banner("warn", "仅确认局部反应", data.reason));
+  if (!data.can_react && !partial) {
+    const title = {
+      no_reaction: "当前条件下不反应",
+      insufficient_conditions: "反应条件不足",
+      unsupported: "当前规则无法完成预测",
+    }[data.status] || "未预测到反应";
+    result.append(banner("neutral", title, data.reason));
     return;
   }
   if (data.ambiguous) {
@@ -387,7 +396,7 @@ function renderPrediction(data) {
   }
   for (const [index, branch] of data.branches.entries()) {
     const section = node("article", "result-card");
-    const title = data.branches.length > 1 ? `条件 ${index + 1}` : "预测产物";
+    const title = data.branches.length > 1 ? `条件 ${index + 1}` : partial ? "已确认的步骤" : "预测产物";
     section.append(node("h3", "", title));
     const assumptions = Object.entries(branch.assumed || {});
     if (assumptions.length || branch.description) {
@@ -397,7 +406,7 @@ function renderPrediction(data) {
       section.append(head);
     }
     if (!branch.reacts) {
-      section.append(banner("neutral", "此条件下未预测到反应"));
+      section.append(banner("neutral", branch.confirmed_no_reaction ? "此条件下不反应" : "此条件下暂无预测"));
       result.append(section);
       continue;
     }
@@ -423,9 +432,14 @@ function renderPrediction(data) {
     } else if (branch.ratio_note) {
       section.append(node("p", "hint limiting-reagents", branch.ratio_note));
     }
-    if (branch.overall) section.append(equation(branch.overall, "总反应"));
+    const inferredLabel = ["温度", "介质", "反应条件"]
+      .map(key => branch.assumed?.[key])
+      .filter(value => value && value !== "水溶液" && value !== "常温")
+      .join("、");
+    if (branch.overall) section.append(equation(branch.overall, "总反应", inferredLabel));
     branch.steps.forEach((eq, step) => section.append(
-      equation(eq, branch.steps.length > 1 ? `步骤 ${step + 1}` : undefined)
+      equation(eq, branch.steps.length > 1 ? `步骤 ${step + 1}` : undefined,
+        branch.steps.length === 1 ? inferredLabel : "")
     ));
     result.append(section);
   }
@@ -560,27 +574,76 @@ $("add-material").onclick = () => {
 };
 $("reset-form").onclick = resetForm;
 
-$("apply-bulk").onclick = () => {
-  // Treat a plus before the next formula as a separator. Keep charge signs with their ions.
-  const separators = /[\r\n,，、;；]|(?<!\^\d*)[+＋](?![ \t]*[（(](?:aq|s|l|g)[）)])(?=[ \t]*[A-Z(\[（［Ａ-Ｚ])/u;
-  const formulas = $("bulk-formulas").value
-    .split(separators)
-    .map(formula => normalizeFormula(formula).trim()).filter(Boolean);
+function readBulkInput(input) {
+  const text = normalizeFormula(input).trim();
+  const formula = "[A-Z][A-Za-z0-9()\\[\\]·]*";
+  const acidified = new RegExp(
+    "^(" + formula + ")\\s*(?:能|可)?与\\s*(热的|加热的)?\\s*(?:经|用)\\s*"
+    + "(稀硫酸|硫酸|盐酸|硝酸|" + formula + ")\\s*酸化(?:的)?\\s*"
+    + "(" + formula + ")\\s*(?:水)?溶液\\s*反应\\s*,\\s*(?:生成|得到)\\s*([^,。]+)"
+  ).exec(text);
+  if (acidified) {
+    const [, first, heat, acid, second, products] = acidified;
+    const acidFormulas = {"稀硫酸": "H2SO4", "硫酸": "H2SO4", "盐酸": "HCl", "硝酸": "HNO3"};
+    return {
+      formulas: [first, second, acidFormulas[acid] || acid],
+      temperature: heat ? "加热" : "",
+      products: products.trim(),
+      concentration: acid === "稀硫酸" ? "稀" : "",
+    };
+  }
+  // The plus after an explicit charge exponent belongs to that ion.
+  const separators = /[\r\n,、;]|(?<!\^\d*)\+(?=[ \t_]*(?!\((?:aq|s|l|g)\))[A-Z(\[])/u;
+  return {formulas: text.split(separators)
+    .map(part => part.trim().replace(/^_+\s*/, "")).filter(Boolean)};
+}
+
+const bulkInput = $("bulk-formulas");
+const bulkPreview = $("bulk-preview");
+const bulkApply = $("apply-bulk");
+let pendingBulkInput = "";
+
+function resetBulkPreview() {
+  pendingBulkInput = "";
+  bulkPreview.hidden = true;
+  bulkApply.textContent = "添加到清单";
+}
+
+bulkInput.addEventListener("input", resetBulkPreview);
+bulkApply.onclick = () => {
+  const {formulas, temperature, products, concentration} = readBulkInput(bulkInput.value);
   if (!formulas.length) {
     status.textContent = "请先粘贴化学式。";
-    $("bulk-formulas").focus();
+    bulkInput.focus();
+    return;
+  }
+  if (products && pendingBulkInput !== bulkInput.value) {
+    pendingBulkInput = bulkInput.value;
+    bulkPreview.textContent = formulas.map(displayFormula).join(" + ")
+      + (temperature ? "，" + temperature : "") + "。题目给出 " + products + "。";
+    bulkPreview.hidden = false;
+    bulkApply.textContent = "确认添加";
     return;
   }
   previousGroup = replacementTarget = null;
   let firstInput;
-  for (const formula of formulas) {
+  for (const [index, formula] of formulas.entries()) {
     const row = rows().find(candidate => !hasFormula(candidate)) || addMaterial();
     const input = field(row, "formula");
     input.value = displayFormula(formula);
+    if (concentration && index === formulas.length - 1) {
+      field(row, "concentration").value = concentration;
+    }
     firstInput ||= input;
   }
-  $("bulk-formulas").value = "";
-  const details = $("bulk-formulas").closest("details");
+  if (products) {
+    if (temperature) $("temperature").value = temperature;
+    $("medium").value = "水溶液";
+    $("conditions").open = true;
+  }
+  bulkInput.value = "";
+  resetBulkPreview();
+  const details = bulkInput.closest("details");
   if (details) details.open = false;
   setActive(firstInput);
   formulaChanged();
