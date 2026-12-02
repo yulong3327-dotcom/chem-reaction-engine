@@ -76,6 +76,15 @@ def test_all_special_entries_are_conserved() -> None:
             kw["concentration"] = dict(s.concentration)
         if s.ratio:
             kw["ratio"] = s.ratio
+        if len(pair) > 2:      # 三种及以上反应物：正反两种顺序走 predict_many
+            for order in (pair, pair[::-1]):
+                r = engine.predict_many(order, **{k: v for k, v in kw.items() if k != "ratio"})
+                if not r.can_react:
+                    problems.append(f"{s.id}: {'+'.join(order)} 未命中")
+                    continue
+                for err in result_errors(r, kb):
+                    problems.append(f"{s.id} {'+'.join(order)}: {err}")
+            continue
         for x, y in ((a, b), (b, a)):
             r = engine.predict(x, y, **kw)
             if not r.can_react:

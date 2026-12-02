@@ -17,6 +17,7 @@ from math import gcd
 
 from .balancer import BalanceError, balance, format_equation
 from .knowledge import KnowledgeBase, SpecialReaction
+from .network import ReactionNetwork
 from .models import (
     AMOUNT_EXCESS, AMOUNT_LITTLE,
     Condition, Equation, Ion, MEDIUM_AQUEOUS, MEDIUM_DRY,
@@ -120,7 +121,8 @@ class ReactionEngine:
         eq: Equation | _NoReaction | None = None
         cands = [s for s in self.kb.special_reactions
                  if set(s.reactants) == given
-                 or ("H2O" not in given and set(s.reactants) - {"H2O"} == given)]
+                 or ("H2O" not in given and set(s.reactants) - {"H2O"} == given
+                     and not s.explicit_water)]
         cands.sort(key=lambda s: 0 if set(s.reactants) == given else 1)
         for s in cands:
             if s.temperature and cond.temperature not in s.temperature:
@@ -150,11 +152,21 @@ class ReactionEngine:
                 continue      # 该条目在当前写法下无法配平，尝试其余条目/通用推理
             break
         if eq is None and cond.medium == MEDIUM_AQUEOUS:
+            # 1) 第三方只提供酸/碱介质的氧化还原（Cu + KNO3 + H2SO4、KMnO4 + H2O2 + HCl）：
+            #    合并粒子池，取最强氧化剂与最强还原剂
             eq = self._redox_multi(subs, cond)
-        if eq is None and cond.medium == MEDIUM_AQUEOUS:
-            chained = self._multi_pairwise(subs, cond)
-            if chained is not None:
-                return ReactionResult(can_react=True, branches=[chained])
+            if eq is not None:
+                settled = ReactionNetwork(self, cond).settle(eq, formulas)
+                return ReactionResult(can_react=True, branches=[settled])
+            if eq is None:
+                # 2) 多反应物反应网络：按优先级逐对反应并沉降（见 network.py）
+                network = ReactionNetwork(self, cond)
+                chained = network.solve(formulas)
+                if chained is None:
+                    # 3) 部分反应物为旁观物质
+                    chained = network.solve_with_spectators(formulas)
+                if chained is not None:
+                    return ReactionResult(can_react=True, branches=[chained])
         if isinstance(eq, _NoReaction):
             return ReactionResult(can_react=False, reason=eq.reason)
         if eq is None:
@@ -163,51 +175,6 @@ class ReactionEngine:
                 reason="未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应",
             )
         return ReactionResult(can_react=True, branches=[ReactionBranch(steps=[eq])])
-
-    def _multi_pairwise(
-        self, subs: list[Substance], cond: Condition
-    ) -> ReactionBranch | None:
-        """多反应物兜底：水作溶剂时化归为双反应物；否则按"两两反应 + 产物再与第三者反应"串联。
-
-        NaAlO2 + CO2 + H2O -> 等价于 NaAlO2 + CO2（水溶液）；
-        CaCl2 + NaHCO3 + NaOH -> NaHCO3 + NaOH = Na2CO3 + H2O，Na2CO3 + CaCl2 = CaCO3↓ + 2NaCl。
-        要求每种反应物都被消耗，否则不判反应（避免把旁观物质当成反应物）。
-        """
-        non_water = [s for s in subs if s.formula != "H2O"]
-        if len(non_water) == 2 and len(subs) == 3:
-            first = self._react_once(non_water[0], non_water[1], cond)
-            if first is None or isinstance(first, _NoReaction) or first.non_aqueous:
-                return None
-            return ReactionBranch(steps=[first])
-        if len(non_water) != 3 or len(subs) != 3:
-            return None
-        for i in range(3):
-            for j in range(i + 1, 3):
-                k = 3 - i - j
-                eq1 = self._react_once(subs[i], subs[j], cond)
-                if (eq1 is None or isinstance(eq1, _NoReaction) or eq1.non_aqueous
-                        or not eq1.ionic_text or eq1.condition_label):
-                    continue
-                for _, pf in eq1.products:
-                    if pf == "H2O":
-                        continue
-                    try:
-                        prod = self.parser.parse(pf)
-                    except Exception:  # noqa: BLE001
-                        continue
-                    eq2 = self._react_once(subs[k], prod, cond)
-                    if (eq2 is None or isinstance(eq2, _NoReaction) or eq2.non_aqueous
-                            or not eq2.ionic_text or eq2.condition_label):
-                        continue
-                    try:
-                        overall = self._combine_steps([eq1, eq2], cond)
-                    except Exception:  # noqa: BLE001
-                        continue
-                    used = set(overall.reactant_dict())
-                    if not all(s.formula in used for s in subs):
-                        continue
-                    return ReactionBranch(steps=[eq1, eq2], overall=overall)
-        return None
 
     def predict_decomposition(
         self,
@@ -350,7 +317,7 @@ class ReactionEngine:
         # 精确匹配优先；其次允许条目额外声明 H2O（水溶液环境提供）
         candidates = [s for s in self.kb.special_reactions
                       if set(s.reactants) == pair
-                      or set(s.reactants) - {"H2O"} == pair]
+                      or (set(s.reactants) - {"H2O"} == pair and not s.explicit_water)]
         candidates.sort(key=lambda s: 0 if set(s.reactants) == pair else 1)
         missing: dict[str, list[str]] = {}
         for s in candidates:
@@ -680,7 +647,7 @@ class ReactionEngine:
         # 精确匹配优先；其次允许条目额外声明 H2O（水溶液环境提供）
         candidates = [s for s in self.kb.special_reactions
                       if set(s.reactants) == pair
-                      or set(s.reactants) - {"H2O"} == pair]
+                      or (set(s.reactants) - {"H2O"} == pair and not s.explicit_water)]
         candidates.sort(key=lambda s: 0 if set(s.reactants) == pair else 1)
         # 带用量门控的条目优先：满足条件者先匹配，避免"少量"被普适条目抢先
         def _amount_ok(s) -> bool:
@@ -918,8 +885,26 @@ class ReactionEngine:
                 # 沉淀优先于弱氧化还原：Ag+ + I- 生成极难溶 AgI 而非氧化还原
                 if self._precipitation_beats_redox(ox_c.ox, red_c.red):
                     continue
+                if len(subs) > 2:
+                    # 合并粒子池只用于"第三方提供介质"的情形（KMnO4 + FeSO4 + H2SO4）：
+                    # 其余反应物必须是酸、碱或水，否则它只是旁观者，不能被强行写进方程式
+                    others = [sub for i, sub in enumerate(subs) if i not in (ox_src, red_src)]
+                    if not all(self._is_medium(o, cond) for o in others):
+                        continue
+                    # K/Na/Ca 等在水溶液中先与水反应，不作为溶液中氧化还原的还原剂（与酸除外）
+                    if (red_c.red in self.kb.active_metals_water_first and ox_c.ox != "H+"):
+                        continue
                 return self._build_redox(subs, ox_c, red_c, ox_src, red_src, cond)
         return None
+
+    def _is_medium(self, sub: Substance, cond: Condition) -> bool:
+        """能为溶液提供 H+ / OH- 介质的物质（强酸、弱酸、强碱、氨水）或水。"""
+        kb = self.kb
+        if sub.formula == "H2O" or sub.formula in kb.strong_acids or sub.formula in kb.strong_bases:
+            return True
+        if kb.molecular_substances.get(sub.formula) in ("weak_acid", "weak_base"):
+            return True
+        return sub.category in ("acid", "weak_acid")
 
     def _has_nonoxidizing_acid(self, *args) -> bool:
         *subs, cond = args
@@ -2723,6 +2708,12 @@ class ReactionEngine:
                 acc_p[key] -= m
             acc_r = Counter({k: v for k, v in acc_r.items() if v > 0})
             acc_p = Counter({k: v for k, v in acc_p.items() if v > 0})
+        return self._equation_from_counts(acc_r, acc_p, steps, cond)
+
+    def _equation_from_counts(
+        self, acc_r: Counter, acc_p: Counter, steps: list[Equation], cond: Condition
+    ) -> Equation:
+        """由净计量（反应物/产物计数）生成总方程式：约分、守恒校验、标注与离子式。"""
         g = 0
         for v in list(acc_r.values()) + list(acc_p.values()):
             g = gcd(g, v)

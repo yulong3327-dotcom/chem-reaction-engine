@@ -62,6 +62,7 @@ class SpecialReaction:
     temperature: list[str] | None = None
     concentration: dict[str, str] = field(default_factory=dict)
     ambient_water: bool = False       # reactants 中的 H2O 由水溶液环境提供
+    explicit_water: bool = False      # 只有显式给出 H2O 时才匹配（双反应物输入不默认补水）
     condition_label: str = ""
     notes: list[str] = field(default_factory=list)
     no_reaction: bool = False
@@ -174,6 +175,7 @@ class KnowledgeBase:
                 temperature=e.get("temperature"),
                 concentration=e.get("concentration", {}),
                 ambient_water=e.get("ambient_water", False),
+                explicit_water=e.get("explicit_water", False),
                 condition_label=e.get("condition_label", ""),
                 notes=e.get("notes", []),
                 no_reaction=e.get("no_reaction", False),

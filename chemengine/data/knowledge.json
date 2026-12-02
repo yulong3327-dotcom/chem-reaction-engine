@@ -794,7 +794,9 @@
         "H2S": "S",
         "SO2": "SO4^2-",
         "Fe2+": "Fe3+",
-        "H2SO3": "SO4^2-"
+        "H2SO3": "SO4^2-",
+        "S2-": "S",
+        "HS-": "S"
       }
     },
     {
@@ -1094,6 +1096,24 @@
       "red": "Ba",
       "rank": 16.5,
       "ox_active": false
+    },
+    {
+      "ox": "O2",
+      "red": "H2O",
+      "rank": 3.7,
+      "requires": "H+",
+      "red_active": false,
+      "red_in": [
+        "Fe2+",
+        "I-"
+      ],
+      "_note": "酸性溶液中 O2 的氧化性（E=1.23V）强于 Fe3+、I2：4Fe2+ + O2 + 4H+ = 4Fe3+ + 2H2O；4I- + O2 + 4H+ = 2I2 + 2H2O"
+    },
+    {
+      "ox": "SO4^2-",
+      "red": "HSO3-",
+      "rank": 6.15,
+      "ox_active": false
     }
   ],
   "double_hydrolysis": [
@@ -1180,6 +1200,14 @@
       "anion": "AlO2-",
       "products": [
         "Al(OH)3",
+        "NH3"
+      ]
+    },
+    {
+      "cation": "NH4+",
+      "anion": "SiO3^2-",
+      "products": [
+        "H2SiO3",
         "NH3"
       ]
     }
@@ -6126,6 +6154,94 @@
         "H2O",
         "NaCl"
       ]
+    },
+    {
+      "id": "feso4-o2-neutral",
+      "reactants": [
+        "FeSO4",
+        "O2",
+        "H2O"
+      ],
+      "products": [
+        "Fe2(SO4)3",
+        "Fe(OH)3"
+      ],
+      "explicit_water": true,
+      "notes": [
+        "FeSO4 溶液在空气中变质：Fe2+ 被氧化，部分以 Fe(OH)3 析出"
+      ]
+    },
+    {
+      "id": "h2o2-i2-naoh",
+      "reactants": [
+        "H2O2",
+        "I2",
+        "NaOH"
+      ],
+      "products": [
+        "NaI",
+        "O2",
+        "H2O"
+      ],
+      "notes": [
+        "碱性条件下 H2O2 表现还原性，把 I2 还原为 I-，自身被氧化放出 O2"
+      ],
+      "coeffs": {
+        "reactants": {
+          "H2O2": 1,
+          "I2": 1,
+          "NaOH": 2
+        },
+        "products": {
+          "NaI": 2,
+          "O2": 1,
+          "H2O": 2
+        }
+      }
+    },
+    {
+      "id": "na2o2-ki-h2o",
+      "reactants": [
+        "Na2O2",
+        "KI",
+        "H2O"
+      ],
+      "products": [
+        "I2",
+        "KOH",
+        "NaOH"
+      ],
+      "notes": [
+        "Na2O2 具有强氧化性，在水中把 I- 氧化为 I2"
+      ]
+    },
+    {
+      "id": "ph3-cuso4",
+      "reactants": [
+        "PH3",
+        "CuSO4",
+        "H2O"
+      ],
+      "products": [
+        "Cu3P",
+        "H3PO4",
+        "H2SO4"
+      ],
+      "coeffs": {
+        "reactants": {
+          "PH3": 11,
+          "CuSO4": 24,
+          "H2O": 12
+        },
+        "products": {
+          "Cu3P": 8,
+          "H3PO4": 3,
+          "H2SO4": 24
+        }
+      },
+      "notes": [
+        "CuSO4 溶液吸收 PH3（乙炔除杂），生成黑色 Cu3P 沉淀"
+      ]
     }
   ],
   "oxidizing_acids": [
@@ -6860,6 +6976,14 @@
     [
       "Fe3+",
       "S2-"
+    ],
+    [
+      "Fe3+",
+      "SO3^2-"
+    ],
+    [
+      "Fe3+",
+      "HSO3-"
     ]
   ],
   "ksp": {

@@ -157,6 +157,12 @@ class FormulaParser:
         # 优先尝试多原子离子（组成更大的优先），避免 NH4+ 被拆成 N+H
         cations.sort(key=lambda i: -sum(i.composition.values()))
         anions.sort(key=lambda i: -sum(i.composition.values()))
+        # 含碳离子（CH3COO-、HCO3-、C2O4^2- …）必须在化学式中按原样出现：
+        # 否则葡萄糖 C6H12O6 会按组成被拆成 3H+ + 3CH3COO-
+        def _literal_ok(ion: Ion) -> bool:
+            return "C" not in ion.composition or ion.group in formula
+        cations = [i for i in cations if _literal_ok(i)]
+        anions = [i for i in anions if _literal_ok(i)]
         best: tuple[Ion, int, Ion, int] | None = None
         for cat in cations:
             for a in range(1, 13):
