@@ -7,12 +7,22 @@ const result = $("result");
 const emptyResult = $("empty-result");
 const submit = $("predict-button");
 const status = $("status");
+const keyboard = $("chem-keyboard");
+const ratioField = $("ratio");
 const subscriptDigits = "₀₁₂₃₄₅₆₇₈₉";
+const polyatomicGroups = new Set([
+  "OH", "SO4", "NO3", "CO3", "HCO3", "SO3", "PO4", "NH4", "ClO", "AlO2", "SiO3", "SCN", "MnO4", "Cr2O7"
+]);
 const field = (row, name) => row.querySelector(`[name="${name}"]`);
 const normalize = text => text.trim().normalize("NFKC");
 const rows = () => [...materials.querySelectorAll(".material-row")];
+const hasFormula = row => Boolean(field(row, "formula").value.trim());
 let activeRequest = 0;
 let history = [];
+let activeFormula = null;
+let replacementTarget = null;
+let previousGroup = null;
+let ratioInputs = [];
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -71,10 +81,20 @@ function chemicalEquation(text) {
 }
 
 function normalizeFormula(text) {
-  return normalize(text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, charge => {
+  return text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, charge => {
     const digits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
     return "^" + [...charge].map(char => digits.includes(char) ? digits.indexOf(char) : (char === "⁺" ? "+" : "-")).join("");
-  }));
+  }).normalize("NFKC").replace(/[・•‧∙⋅.]/g, "·").replace(/−/g, "-");
+}
+
+function normalizeFormulaInput(input) {
+  const value = normalizeFormula(input.value);
+  if (input.value === value) return;
+  const start = normalizeFormula(input.value.slice(0, input.selectionStart)).length;
+  const end = normalizeFormula(input.value.slice(0, input.selectionEnd)).length;
+  const direction = input.selectionDirection;
+  input.value = value;
+  input.setSelectionRange(start, end, direction);
 }
 
 function invalidate() {
@@ -89,23 +109,61 @@ function invalidate() {
 
 function updateRows() {
   const all = rows();
-  for (const [index, row] of all.entries()) {
-    const indexLabel = row.querySelector(".material-index, .row-index, .material-label");
-    if (indexLabel) indexLabel.textContent = `物质 ${index + 1}`;
-    const remove = row.querySelector(".remove-material");
-    remove.disabled = all.length === 1;
-    remove.setAttribute("aria-label", `移除物质 ${index + 1}`);
+  if (!activeFormula || !materials.contains(activeFormula)) {
+    activeFormula = all.length ? field(all[0], "formula") : null;
   }
-  const count = all.filter(row => field(row, "formula").value.trim()).length;
-  $("ratio").disabled = count !== 2;
+  const filled = all.filter(hasFormula);
+  const count = filled.length;
+  for (const [index, row] of all.entries()) {
+    const indexLabel = row.querySelector(".material-index");
+    if (indexLabel) indexLabel.textContent = `反应物 ${index + 1}`;
+    const formula = field(row, "formula");
+    formula.setAttribute("aria-label", `反应物 ${index + 1} 化学式`);
+    row.dataset.active = String(formula === activeFormula);
+    const separator = row.querySelector(".material-separator");
+    if (separator) separator.hidden = index === 0;
+    const remove = row.querySelector(".remove-material");
+    remove.hidden = all.length === 1;
+    remove.setAttribute("aria-label", `移除反应物 ${index + 1}`);
+    field(row, "amount").disabled = count !== 2 || !hasFormula(row);
+  }
+  const currentRatioInputs = filled.map(row => {
+    const input = field(row, "formula");
+    return {input, value: input.value.trim()};
+  });
+  if (count !== ratioInputs.length || currentRatioInputs.some(({input, value}, index) => {
+    return input !== ratioInputs[index].input || value !== ratioInputs[index].value;
+  })) {
+    ratioField.value = "";
+  }
+  ratioInputs = currentRatioInputs;
+  ratioField.disabled = count < 2;
+  ratioField.placeholder = count > 2 ? `如 ${filled.map(() => "1").join(":")}` : "如 2:1";
+  const ratioHint = $("ratio-hint");
+  if (ratioHint) {
+    ratioHint.replaceChildren();
+    if (count >= 2) {
+      ratioHint.append("顺序：");
+      filled.forEach((row, index) => {
+        if (index) ratioHint.append(" : ");
+        ratioHint.append(chemicalText(node("span"), field(row, "formula").value.trim()));
+      });
+      if (count > 2) ratioHint.append("。按所得方程式判断限制反应物。");
+    } else {
+      ratioHint.textContent = "填写至少两种反应物后可指定计量比。";
+    }
+  }
   $("condition").disabled = count !== 1;
   $("medium").disabled = count === 1;
+  updateKeyboard();
 }
 
 function addMaterial(values = {}) {
   const row = $("material-template").content.firstElementChild.cloneNode(true);
   for (const name of ["formula", "concentration", "amount"]) {
-    field(row, name).value = values[name] || "";
+    field(row, name).value = name === "formula"
+      ? normalizeFormula(values[name] || "")
+      : values[name] || "";
   }
   materials.append(row);
   if (values.concentration || values.amount) {
@@ -119,7 +177,10 @@ function addMaterial(values = {}) {
 function loadForm(data) {
   form.reset();
   materials.replaceChildren();
+  activeFormula = replacementTarget = previousGroup = null;
+  ratioInputs = [];
   for (const values of data.materials) addMaterial(values);
+  while (rows().length < 2) addMaterial();
   for (const name of ["temperature", "medium", "condition", "ratio"]) {
     if (data[name]) $(name).value = data[name];
   }
@@ -133,14 +194,110 @@ function loadForm(data) {
 
 function collectMaterials() {
   return rows().flatMap(row => {
-    const formula = normalizeFormula(field(row, "formula").value);
+    const formula = normalizeFormula(field(row, "formula").value).trim().replace(/·/g, ".");
     if (!formula) return [];
     const values = {formula};
     for (const name of ["concentration", "amount"]) {
-      if (field(row, name).value) values[name] = field(row, name).value;
+      const input = field(row, name);
+      if (!input.disabled && input.value) values[name] = input.value;
     }
     return [values];
   });
+}
+
+function updateKeyboard() {
+  if (!keyboard) return;
+  const all = rows();
+  const index = all.findIndex(row => field(row, "formula") === activeFormula);
+  const counter = $("keyboard-current");
+  const label = index < 0 ? "" : `正在编辑第 ${index + 1} 格，共 ${all.length} 格`;
+  if (counter.textContent !== label) counter.textContent = label;
+  const preview = $("keyboard-preview");
+  preview.replaceChildren();
+  const value = activeFormula?.value.trim();
+  if (value) chemicalText(preview, value);
+  else preview.textContent = "此格为空";
+  keyboard.querySelector('[data-action="prev"]').disabled = index <= 0;
+  keyboard.querySelector('[data-action="next"]').disabled = index === all.length - 1;
+}
+
+function setActive(input, focus = true) {
+  if (!input) return;
+  if (activeFormula !== input) {
+    previousGroup = null;
+    replacementTarget = null;
+    activeFormula = input;
+  }
+  if (focus) input.focus({preventScroll: true});
+  updateRows();
+}
+
+function formulaChanged() {
+  updateRows();
+  invalidate();
+}
+
+function moveSlot(offset) {
+  const all = rows();
+  const index = all.findIndex(row => field(row, "formula") === activeFormula);
+  const target = all[index + offset];
+  previousGroup = replacementTarget = null;
+  if (target) setActive(field(target, "formula"));
+}
+
+function advanceSlot() {
+  const all = rows();
+  const index = all.findIndex(row => field(row, "formula") === activeFormula);
+  const nextEmpty = all.slice(index + 1).find(row => !hasFormula(row));
+  previousGroup = replacementTarget = null;
+  if (nextEmpty) setActive(field(nextEmpty, "formula"));
+  else if (index < all.length - 1) setActive(field(all[index + 1], "formula"));
+  else if (activeFormula?.value.trim()) setActive(field(addMaterial(), "formula"));
+}
+
+function insertKey(key, focus) {
+  const input = activeFormula;
+  if (!input) return;
+  key = normalizeFormula(key);
+  const start = input.selectionStart;
+  const end = input.selectionEnd;
+  const group = previousGroup;
+  replacementTarget = previousGroup = null;
+  if (/^[2-6]$/.test(key) && group?.input === input && start === end && start === group.end
+      && input.value.slice(group.start, group.end) === group.key) {
+    const alreadyWrapped = input.value[group.start - 1] === "(" && input.value[group.end] === ")";
+    if (alreadyWrapped) input.setRangeText(key, end + 1, end + 1, "end");
+    else input.setRangeText(`(${group.key})${key}`, group.start, end, "end");
+  } else {
+    input.setRangeText(key, start, end, "end");
+    if (polyatomicGroups.has(key)) previousGroup = {input, key, start, end: start + key.length};
+  }
+  if (focus) input.focus({preventScroll: true});
+  formulaChanged();
+}
+
+function editActive(action, focus) {
+  const input = activeFormula;
+  if (!input) return;
+  previousGroup = replacementTarget = null;
+  const start = input.selectionStart;
+  const end = input.selectionEnd;
+  if (action === "backspace") {
+    const left = start === end ? Math.max(0, start - 1) : start;
+    input.setRangeText("", left, end, "end");
+  } else {
+    input.value = "";
+    const row = input.closest(".material-row");
+    field(row, "concentration").value = "";
+    field(row, "amount").value = "";
+  }
+  if (focus) input.focus({preventScroll: true});
+  formulaChanged();
+}
+
+function resetForm() {
+  loadForm({materials: [{}, {}]});
+  setActive(field(rows()[0], "formula"));
 }
 
 async function request(route, payload) {
@@ -232,6 +389,17 @@ function renderPrediction(data) {
       }
       section.append(list);
     }
+    if (branch.stoichiometry?.limiting?.length) {
+      const limiting = node("p", "hint limiting-reagents");
+      limiting.append("按此方程式的限制反应物：");
+      branch.stoichiometry.limiting.forEach((formula, index) => {
+        if (index) limiting.append("、");
+        limiting.append(chemicalText(node("span"), formula));
+      });
+      section.append(limiting);
+    } else if (branch.ratio_note) {
+      section.append(node("p", "hint limiting-reagents", branch.ratio_note));
+    }
     if (branch.overall) section.append(equation(branch.overall, "总反应"));
     branch.steps.forEach((eq, step) => section.append(
       equation(eq, branch.steps.length > 1 ? `步骤 ${step + 1}` : undefined)
@@ -266,12 +434,13 @@ function remember(payload) {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
+  previousGroup = replacementTarget = null;
   const payload = {
     materials: collectMaterials(),
     temperature: $("temperature").value,
     medium: $("medium").disabled ? "" : $("medium").value,
     condition: $("condition").disabled ? "" : $("condition").value,
-    ratio: $("ratio").disabled ? "" : normalize($("ratio").value)
+    ratio: ratioField.disabled ? "" : normalize(ratioField.value)
   };
   if (!payload.materials.length) {
     status.textContent = "请先填写至少一种物质的化学式。";
@@ -312,44 +481,87 @@ form.addEventListener("submit", async event => {
 
 form.addEventListener("input", event => {
   if (event.target === $("bulk-formulas")) return;
-  updateRows();
-  invalidate();
+  if (event.target.matches('input[name="formula"]')) {
+    if (event.isComposing) return;
+    previousGroup = replacementTarget = null;
+    activeFormula = event.target;
+    normalizeFormulaInput(event.target);
+  }
+  formulaChanged();
+});
+materials.addEventListener("compositionend", event => {
+  if (!event.target.matches('input[name="formula"]')) return;
+  previousGroup = replacementTarget = null;
+  activeFormula = event.target;
+  normalizeFormulaInput(event.target);
+  formulaChanged();
+});
+form.addEventListener("keydown", event => {
+  if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.target.matches('input[name="formula"]')) {
+    previousGroup = null;
+    if (event.key === "+" || event.key === "＋") {
+      event.preventDefault();
+      setActive(event.target, false);
+      advanceSlot();
+      return;
+    }
+  }
+  if (event.key === "Enter" && event.target.matches("input")) {
+    event.preventDefault();
+    if (!submit.disabled) form.requestSubmit();
+  }
+});
+materials.addEventListener("focusin", event => {
+  if (event.target.matches('input[name="formula"]')) setActive(event.target, false);
 });
 materials.addEventListener("click", event => {
+  if (event.target.matches('input[name="formula"]')) {
+    setActive(event.target, false);
+    replacementTarget = event.target.value.trim() ? event.target : null;
+    previousGroup = null;
+    return;
+  }
   const button = event.target.closest(".remove-material");
   if (!button) return;
   const row = button.closest(".material-row");
+  if (rows().length <= 1) return;
   const focusRow = row.nextElementSibling || row.previousElementSibling;
+  previousGroup = replacementTarget = null;
   row.remove();
-  updateRows();
-  invalidate();
-  if (focusRow) field(focusRow, "formula").focus();
+  setActive(field(focusRow, "formula"));
+  formulaChanged();
 });
-$("add-material").onclick = () => field(addMaterial(), "formula").focus();
-$("reset-form").onclick = () => {
-  loadForm({materials: [{}, {}]});
-  field(rows()[0], "formula").focus();
+$("add-material").onclick = () => {
+  setActive(field(addMaterial(), "formula"));
+  formulaChanged();
 };
+$("reset-form").onclick = resetForm;
 
 $("apply-bulk").onclick = () => {
   // Treat a plus before the next formula as a separator. Keep charge signs with their ions.
   const separators = /[\r\n,，、;；]|(?<!\^\d*)[+＋](?![ \t]*[（(](?:aq|s|l|g)[）)])(?=[ \t]*[A-Z(\[（［Ａ-Ｚ])/u;
   const formulas = $("bulk-formulas").value
     .split(separators)
-    .map(normalizeFormula).filter(Boolean);
+    .map(formula => normalizeFormula(formula).trim()).filter(Boolean);
   if (!formulas.length) {
     status.textContent = "请先粘贴化学式。";
     $("bulk-formulas").focus();
     return;
   }
-  const existing = collectMaterials();
-  materials.replaceChildren();
-  for (const entry of [...existing, ...formulas.map(formula => ({formula}))]) addMaterial(entry);
+  previousGroup = replacementTarget = null;
+  let firstInput;
+  for (const formula of formulas) {
+    const row = rows().find(candidate => !hasFormula(candidate)) || addMaterial();
+    const input = field(row, "formula");
+    input.value = formula;
+    firstInput ||= input;
+  }
   $("bulk-formulas").value = "";
-  invalidate();
   const details = $("bulk-formulas").closest("details");
   if (details) details.open = false;
-  field(rows()[existing.length], "formula").focus();
+  setActive(firstInput);
+  formulaChanged();
 };
 
 const examples = [
@@ -375,20 +587,51 @@ const reagentSelection = $("reagent-selection");
 let reagents = [];
 let reagentCategory = "";
 
-function addReagent(entry) {
-  let row = rows().find(candidate => !field(candidate, "formula").value.trim());
-  if (!row) row = addMaterial();
-  field(row, "formula").value = entry.formula;
+function addReagent(entry, focus = false) {
+  const selected = replacementTarget && materials.contains(replacementTarget)
+    ? replacementTarget.closest(".material-row") : null;
+  const row = selected || rows().find(candidate => !hasFormula(candidate)) || addMaterial();
+  const input = field(row, "formula");
+  previousGroup = replacementTarget = null;
+  input.value = normalizeFormula(entry.formula);
+  input.setSelectionRange(input.value.length, input.value.length);
   field(row, "concentration").value = entry.concentration || "";
   field(row, "amount").value = "";
   if (entry.concentration) {
     const details = field(row, "concentration").closest("details");
     if (details) details.open = true;
   }
-  updateRows();
-  invalidate();
-  reagentSelection.textContent = `已将${entry.name}填入物质 ${rows().indexOf(row) + 1}。`;
+  setActive(input, focus);
+  formulaChanged();
+  reagentSelection.textContent = `已将 ${entry.name || entry.formula} 填入反应物 ${rows().indexOf(row) + 1}。`;
 }
+
+if (keyboard) {
+  // Keep the input's selection while a pointer activates a soft key.
+  keyboard.addEventListener("pointerdown", event => {
+    if (event.target.closest("button") && event.button === 0) event.preventDefault();
+  });
+  keyboard.addEventListener("click", event => {
+    const button = event.target.closest("button[data-key], button[data-reagent], button[data-action]");
+    if (!button) return;
+    const focusInput = event.detail > 0 && document.activeElement === activeFormula;
+    const {key, reagent, action} = button.dataset;
+    if (reagent) addReagent({formula: reagent}, focusInput);
+    else if (key) insertKey(key, focusInput);
+    else if (action === "prev") moveSlot(-1);
+    else if (action === "next") moveSlot(1);
+    else if (action === "advance") advanceSlot();
+    else if (action === "backspace" || action === "clear") editActive(action, focusInput);
+    else if (action === "reset") resetForm();
+    else if (action === "predict" && !submit.disabled) form.requestSubmit();
+  });
+}
+
+document.addEventListener("pointerdown", event => {
+  if (!event.target.closest('input[name="formula"], #reagent-library, #chem-keyboard')) {
+    replacementTarget = null;
+  }
+});
 
 function renderReagentCategories() {
   const categories = new Set(reagents.map(entry => entry.category));

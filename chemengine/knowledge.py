@@ -139,6 +139,7 @@ class KnowledgeBase:
         }
         self.acidic_oxides: dict[str, dict[str, str]] = data["acidic_oxides"]
         self.basic_oxides: dict[str, dict[str, str]] = data.get("basic_oxides", {})
+        self.basic_carbonates: dict[str, dict[str, int]] = data.get("basic_carbonates", {})
         self.amphoteric_oxides: dict[str, dict[str, str]] = data.get("amphoteric_oxides", {})
         self.amphoteric_metals: dict[str, str] = data.get("amphoteric_metals", {})
         self.reducible_oxides: dict[str, str] = data.get("reducible_oxides", {})

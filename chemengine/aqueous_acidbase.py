@@ -27,6 +27,7 @@ class Family:
 
 FAMILIES = {
     "ammonia": Family(("NH4^+", "NH3"), 1, (KW / 1.8e-5,)),
+    "acetate": Family(("CH3COOH", "CH3COO^-"), 0, (1.75e-5,)),
     "carbonate": Family(("CO2", "HCO3^-", "CO3^2-"), 0, (4.3e-7, 4.7e-11)),
     "phosphate": Family(("H3PO4", "H2PO4^-", "HPO4^2-", "PO4^3-"), 0,
                         (7.5e-3, 6.2e-8, 4.2e-13)),
@@ -44,6 +45,9 @@ WEAK_FEEDS = {
     "NH3·H2O": ("ammonia", 1, None, 0),
     "NH4Cl": ("ammonia", 0, "Cl^-", 1),
     "NH4NO3": ("ammonia", 0, "NO3^-", 1),
+    "CH3COOH": ("acetate", 0, None, 0),
+    "CH3COONa": ("acetate", 1, "Na^+", 1),
+    "NaCH3COO": ("acetate", 1, "Na^+", 1),
     "CO2": ("carbonate", 0, None, 0),
     "H2CO3": ("carbonate", 0, None, 0),
     "NaHCO3": ("carbonate", 1, "Na^+", 1),

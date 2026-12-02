@@ -39,6 +39,14 @@ def test_unified_list_accepts_four_materials():
     assert "NaNO3" in branch["description"]
 
 
+def test_unified_multi_ratio_follows_material_order_and_reaction_coefficients():
+    materials = [{"formula": "NaCl"}, {"formula": "AgNO3"}, {"formula": "KNO3"}]
+    outcome = predict_products({"materials": materials, "ratio": "5:2:3"})
+    assert outcome["can_react"]
+    assert outcome["branches"][0]["stoichiometry"]["limiting"] == ["AgNO3"]
+    assert "3 个正整数" in predict_products({"materials": materials, "ratio": "5:2"})["error"]
+
+
 def test_unified_aqueous_uses_water_volume_to_cross_the_precipitation_threshold():
     materials = [
         {"formula": formula, "phase": "solution", "volume_mL": 50, "concentration_mol_L": 4e-5}

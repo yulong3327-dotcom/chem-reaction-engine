@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
+from fractions import Fraction
 
 from chemengine import ReactionEngine, __version__
 from chemengine.models import Condition, Equation, ReactionResult
@@ -140,22 +142,23 @@ def _predict_qualitative_rows(rows: list[dict], payload: dict) -> dict:
     formulas = [row["formula"] for row in rows]
     temperature = _text(payload.get("temperature")) or None
     condition = _text(payload.get("condition")) or None
+    ratio = _text(payload.get("ratio"))
+    parts = ratio.split(":") if ratio else []
+    if parts and (len(rows) < 2 or len(parts) != len(rows)
+                  or any(not re.fullmatch(r"[0-9]+", part.strip()) or int(part) == 0 for part in parts)):
+        raise ValueError(f"物质的量比须按填写顺序提供 {len(rows)} 个正整数（至少两种物质）")
     if len(rows) == 1:
         parse_formula(strip_inline_markers(formulas[0], Condition()))
         result = engine.predict_decomposition(formulas[0], temperature, condition)
     else:
-        ratio = _text(payload.get("ratio"))
-        if ratio and (len(rows) != 2 or not RATIO_RE.fullmatch(ratio)
-                      or any(int(part) == 0 for part in ratio.split(":"))):
-            raise ValueError("物质的量比仅用于两种物质，请填写两个正整数，例如 1:2")
         concentration = {}
         amounts = {}
         for row in rows:
             strength = _text(row.get("concentration"))
             amount = _text(row.get("amount"))
             if strength:
-                if strength not in {"浓", "稀"}:
-                    raise ValueError("浓度描述应为浓或稀")
+                if strength not in {"浓", "稀", "极稀"}:
+                    raise ValueError("浓度描述应为浓、稀或极稀")
                 concentration[row["formula"]] = strength
             if amount:
                 if amount not in {"过量", "少量", "等物质的量"}:
@@ -163,9 +166,39 @@ def _predict_qualitative_rows(rows: list[dict], payload: dict) -> dict:
                 amounts[row["formula"]] = amount
         result = engine.predict_many(
             formulas, temperature=temperature, medium=_text(payload.get("medium")) or None,
-            concentration=concentration or None, amounts=amounts or None, ratio=ratio or None,
+            concentration=concentration or None, amounts=amounts or None,
+            ratio=ratio if ratio and len(rows) == 2 else None,
         )
-    return _result(result, include_products=True)
+    output = _result(result, include_products=True)
+    if len(parts) > 2 and result.can_react:
+        _describe_limiting_reactants(output, result, formulas, [int(part) for part in parts])
+    return output
+
+
+def _describe_limiting_reactants(
+    output: dict, result: ReactionResult, formulas: list[str], amounts: list[int]
+) -> None:
+    """Assess the submitted mole ratio against the predicted net stoichiometry."""
+    inventory = Counter()
+    for formula, amount in zip(formulas, amounts):
+        canonical = engine.parser.canonical(strip_inline_markers(formula, Condition()))
+        inventory[canonical] += amount
+    ratio_label = ":".join(map(str, amounts))
+    for branch, serialized in zip(result.branches, output["branches"]):
+        if not branch.reacts:
+            continue
+        equation = branch.overall or (branch.steps[0] if len(branch.steps) == 1 else None)
+        if equation is None:
+            serialized["ratio_note"] = f"投料比 {ratio_label}。此分支没有总方程式，无法比较限量物质。"
+            continue
+        capacities = {
+            formula: Fraction(inventory[formula], coefficient)
+            for formula, coefficient in equation.reactant_dict().items() if formula in inventory
+        }
+        if capacities:
+            extent = min(capacities.values())
+            limiting = [formula for formula, capacity in capacities.items() if capacity == extent]
+            serialized["stoichiometry"] = {"limiting": limiting}
 
 
 def _predict_aqueous_rows(rows: list[dict], payload: dict) -> dict:

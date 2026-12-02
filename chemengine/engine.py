@@ -243,8 +243,10 @@ class ReactionEngine:
             temps = entry.get("temperature")
             if temps and cond.temperature not in temps:
                 continue
+            cond.medium = entry.get("medium", MEDIUM_DRY)
             br.steps.append(self._make_equation(
                 [target], list(entry["products"]), cond, tier="decomposition",
+                no_ionic=entry.get("no_ionic", False),
                 notes=list(entry.get("notes", [])),
                 condition_label=entry.get("condition_label", ""),
                 non_aqueous=entry.get("non_aqueous", False),
@@ -629,6 +631,9 @@ class ReactionEngine:
         if hit is not None:
             return hit
         hit = self._tier2_acid_salt_base(a, b, cond)
+        if hit is not None:
+            return hit
+        hit = self._tier2_basic_carbonate_acid(a, b, cond)
         if hit is not None:
             return hit
         hit = self._tier2_insoluble_salt_acid(a, b, cond)
@@ -1545,14 +1550,9 @@ class ReactionEngine:
                         continue
                 return None  # CuO 等不与水反应
             # 氧化物 + 酸 -> 盐 + 水
-            o_cat = other.cation
-            if (o_cat is not None and o_cat.formula == "H+"
-                    and other.formula in kb.strong_acids
-                    and self._ions_available(other, cond)):
-                an = other.anion
-                if an is None:
-                    continue
-                salt = self._compose_salt(cat, kb.ion(an.formula))
+            acid_anion = self._basic_solid_acid_anion(other, cond)
+            if acid_anion is not None:
+                salt = self._compose_salt(cat, acid_anion)
                 try:
                     return self._make_equation(
                         [a.formula, b.formula], [salt, "H2O"], cond, tier="basic_oxide",
@@ -1875,26 +1875,58 @@ class ReactionEngine:
                 continue
         return None
 
+    def _basic_solid_acid_anion(self, acid: Substance, cond: Condition) -> Ion | None:
+        """返回可溶解碱性固体的酸成盐时对应的阴离子。"""
+        if acid.formula in self.kb.strong_acids and self._ions_available(acid, cond):
+            return acid.anion
+        donor = self.kb.weak_acid_donors.get(acid.formula)
+        if donor and donor.get("dissolves_basic_solids"):
+            return self.kb.ion(donor["normal_anion"])
+        return None
+
+    def _tier2_basic_carbonate_acid(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """碱式碳酸盐遇酸，晶格内的 OH- 和 CO3^2- 都消耗质子。"""
+        if cond.medium != MEDIUM_AQUEOUS:
+            return None
+        for solid, acid in ((a, b), (b, a)):
+            if solid.category != "basic_salt" or solid.cation is None:
+                continue
+            an = self._basic_solid_acid_anion(acid, cond)
+            if an is None or self.kb.solubility(solid.cation.formula, an.formula) == "insoluble":
+                continue
+            salt = self._compose_salt(solid.cation, an)
+            try:
+                return self._make_equation(
+                    [a.formula, b.formula], [salt, "H2O", "CO2"], cond,
+                    tier="basic_carbonate_acid",
+                    notes=["酸消耗晶格内的氢氧根和碳酸根，固体溶解并放出二氧化碳"],
+                )
+            except BalanceError:
+                continue
+        return None
+
     def _tier2_insoluble_salt_acid(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
-        """难溶盐/难溶碱 + 强酸 -> 可溶盐 + 弱酸(或水)。FeS+HCl、CaCO3+HCl、Cu(OH)2+H2SO4。"""
+        """难溶盐遇强酸或难溶氢氧化物遇适用的酸，生成可溶盐。"""
         if cond.medium != MEDIUM_AQUEOUS:
             return None
         kb = self.kb
         for solid, acid in ((a, b), (b, a)):
-            if not solid.is_ionic or self._ions_available(solid, cond):
+            if (not solid.is_ionic or solid.category == "basic_salt"
+                    or self._ions_available(solid, cond)):
                 continue  # 可溶者走普通复分解
             if solid.formula in kb.acid_insoluble_salts:
                 continue  # CuS、AgCl 等不溶于非氧化性稀酸
-            a_cat = acid.cation
-            if (a_cat is None or a_cat.formula != "H+"
-                    or acid.formula not in kb.strong_acids
-                    or not self._ions_available(acid, cond)):
-                continue
             s_cat, s_an = solid.cation, solid.anion
-            an = acid.anion
-            if s_cat is None or s_an is None or an is None:
+            if s_cat is None or s_an is None:
+                continue
+            if s_an.formula != "OH-" and acid.formula not in kb.strong_acids:
+                continue  # 弱酸置换普通盐仍由 pKa 判据处理
+            an = self._basic_solid_acid_anion(acid, cond)
+            if an is None:
                 continue
             # 生成的盐必须可溶（驱动力：弱电解质/气体生成 + 固体溶解）
             if kb.solubility(s_cat.formula, an.formula) == "insoluble":
@@ -1907,7 +1939,7 @@ class ReactionEngine:
             try:
                 return self._make_equation(
                     [a.formula, b.formula], products, cond, tier="insoluble_salt_acid",
-                    notes=[f"难溶物 {solid.formula} 溶于强酸"],
+                    notes=[f"难溶物 {solid.formula} 溶于 {acid.formula}"],
                 )
             except BalanceError:
                 continue
@@ -1916,10 +1948,7 @@ class ReactionEngine:
     def _tier2_stepwise_acid(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
-        """少量酸 + 多质子酸盐 -> 只转移一个 H+（Na3PO4+HCl -> Na2HPO4）。
-
-        仅在酸被显式标注为少量（或按 1:1 计量）时生效，否则让权给普通复分解。
-        """
+        """少量酸使多质子酸盐生成酸式盐或中性酸。"""
         if cond.medium != MEDIUM_AQUEOUS:
             return None
         kb = self.kb
@@ -1943,17 +1972,25 @@ class ReactionEngine:
             step = kb.proton_steps.get(an.formula)
             if step is None or salt.cation is None:
                 continue
-            new_salt = self._compose_salt(kb.ion(salt.cation.formula), kb.ion(step))
             acid_an = acid.anion
             if acid_an is None:
                 continue
+            step_ion = kb.ions.get(step)
+            if step_ion is not None:
+                product = self._compose_salt(salt.cation, step_ion)
+                note = f"酸少量，只发生第一步质子转移，生成酸式盐 {product}"
+            elif kb.anion_to_acid.get(an.formula) == step:
+                product = step
+                note = f"按可用的酸计，部分或全部 {salt.formula} 转化为 {product}"
+            else:
+                continue
             # 旁观离子是原盐的阳离子（Na3PO4 + HCl -> Na2HPO4 + NaCl）
-            other = self._compose_salt(kb.ion(salt.cation.formula), acid_an)
+            other = self._compose_salt(salt.cation, acid_an)
             try:
                 return self._make_equation(
-                    [a.formula, b.formula], [new_salt, other], cond,
+                    [a.formula, b.formula], [product, other], cond,
                     tier="stepwise",
-                    notes=[f"酸少量，只发生第一步质子转移，生成酸式盐 {new_salt}"],
+                    notes=[note],
                 )
             except BalanceError:
                 continue
@@ -2257,7 +2294,7 @@ class ReactionEngine:
     def _tier2_ammonia_acid(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
-        """NH3 + 强酸 -> 铵盐（NH3 + HBr -> NH4Br）。"""
+        """NH3 + 强酸 -> 铵盐，水相中氨分子接受质子。"""
         kb = self.kb
         for nh3, acid in ((a, b), (b, a)):
             if nh3.formula != "NH3" or acid.formula not in kb.strong_acids:
@@ -2266,10 +2303,14 @@ class ReactionEngine:
             if an is None:
                 continue
             salt = self._compose_salt(kb.ion("NH4+"), kb.ion(an.formula))
+            if cond.medium == MEDIUM_AQUEOUS:
+                note = "水溶液中氨分子接受质子生成铵离子"
+            else:
+                note = "氨与强酸化合生成铵盐"
             try:
                 return self._make_equation(
                     [a.formula, b.formula], [salt], cond, tier="ammonia_acid",
-                    notes=["氨气与强酸化合生成铵盐"])
+                    notes=[note])
             except BalanceError:
                 continue
         return None
@@ -2481,7 +2522,7 @@ class ReactionEngine:
         """
         if cond.medium != MEDIUM_AQUEOUS or not sub.is_ionic:
             return False
-        if sub.formula in self.kb.weak_electrolytes:
+        if sub.category == "basic_salt" or sub.formula in self.kb.weak_electrolytes:
             return False
         cat, an = sub.cation, sub.anion
         if cat is None or an is None:
@@ -2748,8 +2789,12 @@ class ReactionEngine:
             if f in self.kb.gases:
                 markers[f] = "↑"
                 continue
-            if f in self.kb.precipitate_colors and len(parse_formula(f)) == 1:
-                markers[f] = "↓"           # 单质沉淀（S）
+            if (f in self.kb.basic_carbonates
+                    or f in self.kb.precipitate_colors and (
+                        len(parse_formula(f)) == 1
+                        or self.kb.molecular_substances.get(f) == "weak_acid"
+                    )):
+                markers[f] = "↓"           # 单质、分子态硅酸或碱式盐的沉淀
                 continue
             try:
                 sub = self.parser.parse(f)

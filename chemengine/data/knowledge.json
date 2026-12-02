@@ -164,6 +164,13 @@
       "color": "紫红色"
     },
     {
+      "formula": "MnO4^2-",
+      "charge": -2,
+      "group": "MnO4",
+      "polyatomic": true,
+      "color": "绿色"
+    },
+    {
       "formula": "ClO-",
       "charge": -1,
       "group": "ClO",
@@ -643,6 +650,13 @@
     "MnO4-": {
       "default": "soluble",
       "exceptions": {}
+    },
+    "MnO4^2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "K+": "soluble",
+        "Na+": "soluble"
+      }
     },
     "ClO-": {
       "default": "soluble",
@@ -1347,6 +1361,10 @@
       "cation": "Pb2+"
     }
   },
+  "basic_carbonates": {
+    "Cu2(OH)2CO3": {"Cu2+": 2, "OH-": 2, "CO3^2-": 1},
+    "Mg2(OH)2CO3": {"Mg2+": 2, "OH-": 2, "CO3^2-": 1}
+  },
   "amphoteric_oxides": {
     "Al2O3": {
       "cation": "Al3+"
@@ -1875,6 +1893,7 @@
         "NH4Cl"
       ],
       "non_aqueous": true,
+      "medium": "干燥",
       "notes": [
         "氨气与氯化氢相遇产生大量白烟"
       ]
@@ -6327,8 +6346,11 @@
     "HPO4^2-": "H2PO4-",
     "H2PO4-": "H3PO4",
     "CO3^2-": "HCO3-",
+    "HCO3-": "H2CO3",
     "SO3^2-": "HSO3-",
+    "HSO3-": "H2SO3",
     "S2-": "HS-",
+    "HS-": "H2S",
     "SiO3^2-": "H2SiO3"
   },
   "amphoteric_metals": {
@@ -6717,12 +6739,32 @@
         "O2"
       ],
       "condition_label": "光照",
+      "medium": "水溶液",
+      "no_ionic": true,
       "notes": [
         "次氯酸见光分解，故氯水应避光保存"
       ],
       "conditions": [
         "光照",
         "见光"
+      ]
+    },
+    {
+      "id": "hclo-heat",
+      "reactant": "HClO",
+      "products": [
+        "HCl",
+        "O2"
+      ],
+      "condition_label": "Δ",
+      "medium": "水溶液",
+      "no_ionic": true,
+      "notes": [
+        "次氯酸受热分解释放氧气"
+      ],
+      "conditions": [
+        "加热",
+        "高温"
       ]
     },
     {
@@ -6988,7 +7030,8 @@
       "pka": [
         4.76
       ],
-      "normal_anion": "CH3COO-"
+      "normal_anion": "CH3COO-",
+      "dissolves_basic_solids": true
     },
     "HCOOH": {
       "pka": [

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172e2f">
-  <title>化学反应预测 · V1.1</title>
+  <title>化学反应预测 · V1.2</title>
   <link rel="stylesheet" href="./app.css">
 </head>
 <body>
   <header class="site-header">
     <div class="page-width header-content">
       <span class="brand"><span class="brand-mark" aria-hidden="true">Rx</span> 无机化学实验室</span>
-      <span class="version" id="engine-version">引擎 V1.1</span>
+      <span class="version" id="engine-version">引擎 V1.2</span>
     </div>
   </header>
 
@@ -43,9 +43,125 @@
         <form id="reaction-form" novalidate>
           <div class="section-heading">
             <h3 id="materials-heading">物质清单</h3>
-            <button type="button" class="button button-outline" id="add-material">＋ 添加物质</button>
+            <button type="button" class="button button-outline" id="add-material">＋ 添加反应物</button>
           </div>
           <div id="materials" class="materials" role="group" aria-labelledby="materials-heading"></div>
+
+          <details class="chem-keyboard" id="chem-keyboard">
+            <summary>化学快捷键盘</summary>
+            <div class="keyboard-status">
+              <div class="keyboard-current">
+                <span class="keyboard-slot" id="keyboard-current" aria-live="polite">反应物 1</span>
+                <span id="keyboard-preview" class="keyboard-preview" aria-label="当前化学式">—</span>
+              </div>
+              <div class="keyboard-nav" role="group" aria-label="切换反应物输入格">
+                <button type="button" class="button" data-action="prev">◀ 上一格</button>
+                <button type="button" class="button" data-action="next">下一格 ▶</button>
+              </div>
+            </div>
+            <div class="keyboard-groups">
+              <section class="keyboard-group keyboard-cations" aria-labelledby="keyboard-cations-heading">
+                <h4 id="keyboard-cations-heading">阳离子 / 金属</h4>
+                <div class="keyboard-keys">
+                  <button type="button" data-key="Na">Na</button>
+                  <button type="button" data-key="K">K</button>
+                  <button type="button" data-key="Ca">Ca</button>
+                  <button type="button" data-key="Mg">Mg</button>
+                  <button type="button" data-key="Al">Al</button>
+                  <button type="button" data-key="Zn">Zn</button>
+                  <button type="button" data-key="Fe">Fe</button>
+                  <button type="button" data-key="Cu">Cu</button>
+                  <button type="button" data-key="Ag">Ag</button>
+                  <button type="button" data-key="Ba">Ba</button>
+                  <button type="button" data-key="Mn">Mn</button>
+                  <button type="button" data-key="H">H</button>
+                  <button type="button" data-key="NH4">NH<sub>4</sub></button>
+                  <button type="button" data-key="Li">Li</button>
+                  <button type="button" data-key="Cr">Cr</button>
+                  <button type="button" data-key="Pb">Pb</button>
+                  <button type="button" data-key="Hg">Hg</button>
+                  <button type="button" data-key="Sn">Sn</button>
+                </div>
+              </section>
+              <section class="keyboard-group keyboard-anions" aria-labelledby="keyboard-anions-heading">
+                <h4 id="keyboard-anions-heading">酸根 / 非金属</h4>
+                <div class="keyboard-keys">
+                  <button type="button" data-key="OH">OH</button>
+                  <button type="button" data-key="Cl">Cl</button>
+                  <button type="button" data-key="SO4">SO<sub>4</sub></button>
+                  <button type="button" data-key="NO3">NO<sub>3</sub></button>
+                  <button type="button" data-key="CO3">CO<sub>3</sub></button>
+                  <button type="button" data-key="HCO3">HCO<sub>3</sub></button>
+                  <button type="button" data-key="SO3">SO<sub>3</sub></button>
+                  <button type="button" data-key="PO4">PO<sub>4</sub></button>
+                  <button type="button" data-key="O">O</button>
+                  <button type="button" data-key="S">S</button>
+                  <button type="button" data-key="N">N</button>
+                  <button type="button" data-key="C">C</button>
+                  <button type="button" data-key="P">P</button>
+                  <button type="button" data-key="Si">Si</button>
+                  <button type="button" data-key="Br">Br</button>
+                  <button type="button" data-key="I">I</button>
+                  <button type="button" data-key="F">F</button>
+                  <button type="button" data-key="ClO">ClO</button>
+                  <button type="button" data-key="AlO2">AlO<sub>2</sub></button>
+                  <button type="button" data-key="SiO3">SiO<sub>3</sub></button>
+                  <button type="button" data-key="SCN">SCN</button>
+                  <button type="button" data-key="MnO4">MnO<sub>4</sub></button>
+                  <button type="button" data-key="Cr2O7">Cr<sub>2</sub>O<sub>7</sub></button>
+                </div>
+              </section>
+              <section class="keyboard-group keyboard-symbols" aria-labelledby="keyboard-symbols-heading">
+                <h4 id="keyboard-symbols-heading">数字与符号</h4>
+                <div class="keyboard-keys">
+                  <button type="button" data-key="1">1</button>
+                  <button type="button" data-key="2">2</button>
+                  <button type="button" data-key="3">3</button>
+                  <button type="button" data-key="4">4</button>
+                  <button type="button" data-key="5">5</button>
+                  <button type="button" data-key="6">6</button>
+                  <button type="button" data-key="7">7</button>
+                  <button type="button" data-key="8">8</button>
+                  <button type="button" data-key="9">9</button>
+                  <button type="button" data-key="0">0</button>
+                  <button type="button" data-key="(">(</button>
+                  <button type="button" data-key=")">)</button>
+                  <button type="button" data-key="[">[</button>
+                  <button type="button" data-key="]">]</button>
+                  <button type="button" data-key="." aria-label="结晶水圆点">·</button>
+                </div>
+                <div class="keyboard-edits">
+                  <button type="button" class="button" data-action="backspace">⌫ 退格</button>
+                  <button type="button" class="button" data-action="clear">清空当前格</button>
+                </div>
+              </section>
+              <section class="keyboard-group keyboard-presets" aria-labelledby="keyboard-presets-heading">
+                <h4 id="keyboard-presets-heading">快捷整词</h4>
+                <div class="keyboard-keys">
+                  <button type="button" data-reagent="HCl">HCl</button>
+                  <button type="button" data-reagent="H2SO4">H<sub>2</sub>SO<sub>4</sub></button>
+                  <button type="button" data-reagent="HNO3">HNO<sub>3</sub></button>
+                  <button type="button" data-reagent="NaOH">NaOH</button>
+                  <button type="button" data-reagent="Ca(OH)2">Ca(OH)<sub>2</sub></button>
+                  <button type="button" data-reagent="NH3.H2O">NH<sub>3</sub>·H<sub>2</sub>O</button>
+                  <button type="button" data-reagent="Na2CO3">Na<sub>2</sub>CO<sub>3</sub></button>
+                  <button type="button" data-reagent="NaHCO3">NaHCO<sub>3</sub></button>
+                  <button type="button" data-reagent="KMnO4">KMnO<sub>4</sub></button>
+                  <button type="button" data-reagent="H2O2">H<sub>2</sub>O<sub>2</sub></button>
+                  <button type="button" data-reagent="O2">O<sub>2</sub></button>
+                  <button type="button" data-reagent="Cl2">Cl<sub>2</sub></button>
+                  <button type="button" data-reagent="CO2">CO<sub>2</sub></button>
+                  <button type="button" data-reagent="H2O">H<sub>2</sub>O</button>
+                </div>
+              </section>
+            </div>
+            <div class="keyboard-actions">
+              <button type="button" class="button button-outline" data-action="advance">＋ 加反应物 / 下一格</button>
+              <button type="button" class="button button-outline" data-action="reset">清空全部</button>
+              <button type="button" class="button button-primary" data-action="predict">立即预测</button>
+            </div>
+          </details>
+
 
           <details class="disclosure bulk-entry" id="bulk-entry">
             <summary>批量输入化学式</summary>
@@ -89,8 +205,9 @@
                 </select>
               </label>
               <label class="field">
-                <span>两种物质计量比</span>
-                <input type="text" name="ratio" id="ratio" placeholder="如 2:1" autocomplete="off">
+                <span id="ratio-label">物质的量比</span>
+                <input type="text" name="ratio" id="ratio" placeholder="如 2:1" autocomplete="off" aria-describedby="ratio-hint">
+                <small id="ratio-hint" class="hint ratio-hint" aria-live="polite"></small>
               </label>
             </div>
           </details>
@@ -133,9 +250,10 @@
 
   <template id="material-template">
     <div class="material-row">
+      <span class="material-separator" aria-hidden="true">＋</span>
       <div class="material-main">
         <label class="field formula-field">
-          <span>化学式</span>
+          <span class="material-index">反应物</span>
           <input type="text" name="formula" data-field="formula" placeholder="如 AgNO3" spellcheck="false" autocomplete="off" autocapitalize="off">
         </label>
         <button type="button" class="button remove-material" aria-label="移除此物质" title="移除此物质">×</button>
@@ -150,6 +268,7 @@
               <option value="">未指定</option>
               <option value="浓">浓</option>
               <option value="稀">稀</option>
+              <option value="极稀">极稀</option>
             </select>
           </label>
           <label class="field">

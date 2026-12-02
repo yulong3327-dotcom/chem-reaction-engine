@@ -119,14 +119,35 @@ h1 {
   margin: 0.95rem 0 0.55rem;
 }
 
-.materials { display: grid; gap: 0.55rem; margin-bottom: 0.85rem; }
+.materials { display: grid; gap: 1rem; margin-bottom: 0.85rem; }
 .material-row {
+  position: relative;
   min-width: 0;
   padding: 0.75rem;
   border: 1px solid var(--line);
   border-radius: 0.55rem;
   background: var(--soft);
 }
+
+.material-row:focus-within, .material-row[data-active="true"] { border-color: var(--accent); }
+.material-separator {
+  position: absolute;
+  inset-block-start: -1.025rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  block-size: 1.05rem;
+  inline-size: 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent-dark);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+.material-row:first-child .material-separator { display: none; }
 
 .material-main,
 .material-details {
@@ -198,6 +219,137 @@ textarea { resize: vertical; }
 .material-settings summary { font-size: 0.78rem; }
 .bulk-field, .scope-note { margin-top: 0.55rem; }
 .condition-fields { display: grid; }
+
+.chem-keyboard {
+  container-type: inline-size;
+  margin-bottom: 0.9rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #b1cfc3;
+  border-radius: 0.6rem;
+  background: var(--accent-soft);
+}
+
+.chem-keyboard > summary {
+  min-height: 2.15rem;
+  padding-block: 0.25rem;
+  color: var(--accent-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.keyboard-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.65rem;
+  margin: 0.3rem 0 0.7rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #b1cfc3;
+  border-radius: 0.45rem;
+  background: var(--surface);
+}
+
+.keyboard-current {
+  flex: 1 1 9rem;
+  display: grid;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.keyboard-slot { color: var(--muted); font-size: 0.8rem; }
+.keyboard-preview {
+  color: var(--accent-dark);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  min-height: 1.35em;
+  overflow-wrap: anywhere;
+}
+
+.keyboard-nav, .keyboard-actions, .keyboard-edits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.keyboard-nav .button {
+  padding-inline: 0.56rem;
+  white-space: nowrap;
+}
+
+.keyboard-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.keyboard-group {
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--soft);
+}
+
+.keyboard-group h4 {
+  margin-bottom: 0.38rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.keyboard-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.2rem), 1fr));
+  gap: 0.28rem;
+}
+.keyboard-presets .keyboard-keys {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+}
+
+.keyboard-keys button {
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0.18rem;
+  border: 1px solid var(--border-control);
+  border-radius: 0.34rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.keyboard-presets button { color: var(--accent-dark); }
+:is(.keyboard-preview, .keyboard-keys) :is(sub, sup) { font-size: 0.72em; line-height: 0; }
+
+.chem-keyboard button { touch-action: manipulation; }
+.chem-keyboard button:active:not(:disabled) { border-color: var(--accent); box-shadow: inset 0 1px var(--accent); }
+.chem-keyboard button:disabled { opacity: 0.55; }
+.keyboard-actions { margin-top: 0.65rem; }
+.keyboard-edits { margin-top: 0.35rem; }
+.keyboard-actions [data-action="advance"] { flex: 1 1 auto; }
+.keyboard-actions [data-action="predict"] { flex: 1 0 auto; }
+
+@container (min-width: 29rem) {
+  .keyboard-groups { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+}
+
+@media (hover: hover) {
+  :is(.keyboard-keys, .keyboard-nav, .keyboard-edits) button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+}
+
+@media (pointer: coarse) {
+  .keyboard-keys button, .chem-keyboard .button { min-height: 2.75rem; }
+}
+
+.ratio-hint:empty { display: none; }
 
 .hint, .scope-note {
   color: var(--muted);
