@@ -114,7 +114,10 @@ class FormulaParser:
     """化学式 -> Substance。离子拆分通过"组成匹配"自动完成。"""
 
     # 常见的非规范书写：NH3H2O / NH3.H2O 都是一水合氨（弱碱），不能拆成 NH4+ + OH- 的强碱
-    _ALIASES = {"NH3H2O": "NH3·H2O", "NH3.H2O": "NH3·H2O", "NH4OH": "NH3·H2O"}
+    _ALIASES = {
+        "NH3H2O": "NH3·H2O", "NH3.H2O": "NH3·H2O", "NH4OH": "NH3·H2O",
+        "CuCO3·Cu(OH)2": "Cu2(OH)2CO3", "CuCO3.Cu(OH)2": "Cu2(OH)2CO3",
+    }
 
     def __init__(self, kb: KnowledgeBase) -> None:
         self.kb = kb
@@ -146,6 +149,12 @@ class FormulaParser:
             return
         if f == "H2O":
             sub.category = "water"
+            return
+        # 碱式碳酸盐的晶格含有两种阴离子，不能按普通二元盐拆分。
+        lattice = self.kb.basic_carbonates.get(f)
+        if lattice is not None:
+            sub.ions = [(self.kb.ion(formula), count) for formula, count in lattice.items()]
+            sub.category = "basic_salt"
             return
         if f in self.kb.molecular_substances:
             sub.category = self.kb.molecular_substances[f]

@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "tests" / "data"
 sys.path.insert(0, str(ROOT))
 
 import json  # noqa: E402
@@ -309,9 +310,9 @@ def report(title: str, outcomes: list[Outcome], verbose: bool,
 
 
 def main(verbose: bool) -> int:
-    ja = load_two_reactant(ROOT / "测试集J-A.txt")
-    jb = load_decomposition(ROOT / "测试集J-B.txt")
-    jc = load_decomposition_equations(ROOT / "测试集C.txt")
+    ja = load_two_reactant(DATA_DIR / "测试集J-A.txt")
+    jb = load_decomposition(DATA_DIR / "测试集J-B.txt")
+    jc = load_decomposition_equations(DATA_DIR / "测试集C.txt")
     p1, t1 = report("测试集 J-A（初中·双反应物）",
                     [check_two_reactant(c) for c in ja], verbose)
     p2, t2 = report("测试集 J-B（初中·分解反应）",
@@ -324,9 +325,9 @@ def main(verbose: bool) -> int:
 
 
 def test_junior_baseline() -> None:
-    ja = load_two_reactant(ROOT / "测试集J-A.txt")
-    jb = load_decomposition(ROOT / "测试集J-B.txt")
-    jc = load_decomposition_equations(ROOT / "测试集C.txt")
+    ja = load_two_reactant(DATA_DIR / "测试集J-A.txt")
+    jb = load_decomposition(DATA_DIR / "测试集J-B.txt")
+    jc = load_decomposition_equations(DATA_DIR / "测试集C.txt")
     outs = ([check_two_reactant(c) for c in ja]
             + [check_decomposition(c) for c in jb]
             + [check_decomposition(c) for c in jc])

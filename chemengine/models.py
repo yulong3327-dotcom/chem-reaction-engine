@@ -114,6 +114,9 @@ class ReactionBranch:
     overall: Equation | None = None                        # 多步时的总方程式
     description: str = ""
     reacts: bool = True                                    # False 表示该分支明确不反应（如钝化）
+    spectators: list[str] = field(default_factory=list)
+    unresolved: list[str] = field(default_factory=list)
+    confirmed_no_reaction: bool = False
 
     @property
     def final_equation(self) -> Equation | None:
@@ -131,11 +134,21 @@ class ReactionResult:
     reason: str = ""                       # can_react=False 时的原因说明
     branches: list[ReactionBranch] = field(default_factory=list)
     ambiguous: bool = False                # True 表示因条件缺失而给出了多个分支
+    status: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.status:
+            self.status = "predicted" if self.can_react else "unsupported"
 
     def pretty(self) -> str:
-        if not self.can_react:
-            return f"不反应：{self.reason}"
-        lines: list[str] = []
+        labels = {
+            "no_reaction": "不反应", "unsupported": "当前规则无法完成预测",
+            "insufficient_conditions": "条件不足", "partial": "已确认局部反应",
+        }
+        label = labels.get(self.status)
+        lines: list[str] = [f"{label}：{self.reason}"] if label else []
+        if not self.can_react and self.status != "partial":
+            return "\n".join(lines)
         for i, br in enumerate(self.branches, 1):
             head = f"分支{i}"
             if br.assumed:

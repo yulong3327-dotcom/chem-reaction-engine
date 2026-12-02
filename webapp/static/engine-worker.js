@@ -2,10 +2,12 @@
 importScripts("./runtime/pyodide.js");
 
 async function loadEngine() {
-  const python = await loadPyodide({
-    indexURL: new URL("./runtime/", self.location.href).href
-  });
-  const response = await fetch("./chemengine.zip");
+  const archiveUrl = new URL("./chemengine.zip", self.location.href);
+  archiveUrl.search = self.location.search;
+  const [python, response] = await Promise.all([
+    loadPyodide({indexURL: new URL("./runtime/", self.location.href).href}),
+    fetch(archiveUrl)
+  ]);
   if (!response.ok) throw new Error("引擎文件加载失败");
   python.unpackArchive(await response.arrayBuffer(), "zip");
   const api = python.pyimport("webapp.api");
@@ -19,7 +21,7 @@ self.onmessage = async ({data: {id, route, payload}}) => {
   try {
     engine ??= loadEngine();
     const request = await engine;
-    const result = JSON.parse(request(route, JSON.stringify(payload)));
+    const result = route === "ready" ? true : JSON.parse(request(route, JSON.stringify(payload)));
     self.postMessage({id, result});
   } catch (error) {
     engine = undefined;

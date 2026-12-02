@@ -177,7 +177,7 @@ def test_cl2_naoh_temperature_fork() -> None:
 
 
 def test_fe_hno3_passivation() -> None:
-    r = engine.predict("Fe", "HNO3", concentration={"HNO3": "浓"})
+    r = engine.predict("Fe", "HNO3", temperature="常温", concentration={"HNO3": "浓"})
     assert r.can_react is False
     assert "钝化" in r.reason
 

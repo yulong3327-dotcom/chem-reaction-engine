@@ -6,8 +6,10 @@
     python webapp/server.py
 
 接口：
+    POST /api/predict_products {"materials","mode","temperature","medium","condition","ratio","environment"}
     POST /api/predict      {"a","b","extra","temperature","medium","concentration","amounts","ratio"}
     POST /api/decompose    {"formula","temperature"}
+    POST /api/simulate_aqueous {"solutions","solids","environment"}
     GET  /api/examples     常用示例
 """
 from __future__ import annotations
@@ -22,14 +24,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from webapp.api import decompose, examples, predict  # noqa: E402
+from chemengine import __version__  # noqa: E402
+from webapp.api import decompose, examples, predict, predict_products, simulate_aqueous  # noqa: E402
 
 PORT = 8765
 STATIC = Path(__file__).resolve().parent / "static"
 
 # ---------------------------------------------------------------- HTTP
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ChemEngine/1.0"
+    server_version = f"ChemEngine/{__version__}"
 
     def log_message(self, fmt, *args):  # 静音访问日志
         pass
@@ -54,6 +57,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         if self.path in ("/", "/index.html"):
             self._file(STATIC / "index.html", "text/html; charset=utf-8")
+        elif self.path == "/app.js":
+            self._file(STATIC / "app.js", "application/javascript; charset=utf-8")
+        elif self.path == "/app.css":
+            self._file(STATIC / "app.css", "text/css; charset=utf-8")
+        elif self.path == "/reagents.json":
+            self._file(STATIC / "reagents.json", "application/json; charset=utf-8")
         elif self.path == "/api/examples":
             self._json(examples())
         else:
@@ -72,6 +81,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = self._predict(payload)
             elif self.path == "/api/decompose":
                 result = self._decompose(payload)
+            elif self.path == "/api/simulate_aqueous":
+                result = simulate_aqueous(payload)
+            elif self.path == "/api/predict_products":
+                result = predict_products(payload)
             else:
                 self.send_error(404)
                 return

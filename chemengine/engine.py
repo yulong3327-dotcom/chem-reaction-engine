@@ -12,18 +12,21 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Mapping
 from copy import deepcopy
-from math import gcd
+from math import gcd, lcm
 
+from .aqueous_models import AqueousMixture, AqueousResult
 from .balancer import BalanceError, balance, format_equation
-from .knowledge import KnowledgeBase, SpecialReaction
+from .knowledge import KnowledgeBase, RedoxCouple, SpecialReaction
 from .network import ReactionNetwork
 from .models import (
     AMOUNT_EXCESS, AMOUNT_LITTLE,
-    Condition, Equation, Ion, MEDIUM_AQUEOUS, MEDIUM_DRY,
-    ReactionBranch, ReactionResult, Substance, TEMP_ROOM,
+    Condition, Equation, Ion, MEDIUM_AQUEOUS, MEDIUM_DRY, MEDIUM_MOLTEN,
+    ReactionBranch, ReactionResult, Substance, TEMP_HEAT, TEMP_HIGH, TEMP_IGNITE, TEMP_ROOM,
 )
 from .parser import FormulaParser, parse_formula, strip_inline_markers
+from .validate import split_side
 
 _MAX_CHAIN_ROUNDS = 5
 
@@ -43,6 +46,13 @@ class ReactionEngine:
     # ==================================================================
     # 对外入口
     # ==================================================================
+    def simulate_aqueous(self, mixture: AqueousMixture | Mapping) -> AqueousResult:
+        """求解水溶液终态。JSON 投料使用 mL、mol/L 和 mmol。"""
+        from .aqueous import simulate
+
+        batch = mixture if isinstance(mixture, AqueousMixture) else AqueousMixture.from_payload(mixture)
+        return simulate(batch, self)
+
     def predict(
         self,
         a: str,
@@ -52,6 +62,8 @@ class ReactionEngine:
         concentration: dict[str, str] | None = None,
         amounts: dict[str, str] | None = None,
         ratio: str | None = None,
+        *,
+        infer_conditions: bool = True,
     ) -> ReactionResult:
         cond = Condition()
         if temperature:
@@ -93,12 +105,40 @@ class ReactionEngine:
                     any_react = True
 
         ambiguous = len(branches) > 1
+        if infer_conditions:
+            for option in self._special_condition_options([fa, fb], cond, temperature, medium):
+                if any_react and temperature is not None:
+                    break
+                alternate = self.predict(fa, fb, **option, amounts=cond.amounts,
+                                         ratio=ratio, infer_conditions=False)
+                self._add_condition_branches(branches, alternate, option, cond.concentration)
+            if not any_react and not any(br.reacts for br in branches):
+                if {sub_a.category, sub_b.category} == {"element"} or (
+                    any(f in self.kb.basic_oxides for f in (fa, fb))
+                    and any(f in self.kb.acidic_oxides for f in (fa, fb))
+                ):
+                    for heat in self._other_temperatures(temperature):
+                        option = {"temperature": heat, "medium": medium,
+                                  "concentration": cond.concentration}
+                        alternate = self.predict(fa, fb, **option, amounts=cond.amounts,
+                                                 ratio=ratio, infer_conditions=False)
+                        self._add_condition_branches(branches, alternate, option, cond.concentration)
+                        if temperature is not None and alternate.can_react:
+                            break
+            any_react = any(br.reacts for br in branches)
+            if any_react and not ambiguous:
+                branches = [br for br in branches if br.reacts or br.confirmed_no_reaction]
+            ambiguous = len(branches) > 1
         if not any_react:
             reason = branches[0].description if branches and branches[0].description else (
                 "混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生"
             )
             return ReactionResult(can_react=False, reason=reason, branches=branches,
-                                  ambiguous=ambiguous)
+                                  ambiguous=ambiguous, status=(
+                                      "no_reaction" if branches and all(
+                                          branch.confirmed_no_reaction for branch in branches
+                                      ) else "unsupported"
+                                  ))
         return ReactionResult(can_react=True, branches=branches, ambiguous=ambiguous)
 
     def predict_many(
@@ -109,6 +149,8 @@ class ReactionEngine:
         concentration: dict[str, str] | None = None,
         amounts: dict[str, str] | None = None,
         ratio: str | None = None,
+        *,
+        infer_conditions: bool = True,
     ) -> ReactionResult:
         """三种及以上反应物同时参与的反应（介质酸/碱参与的氧化还原、侯氏制碱等）。
 
@@ -119,7 +161,26 @@ class ReactionEngine:
         """
         if len(reactants) == 2:
             return self.predict(reactants[0], reactants[1], temperature=temperature,
-                                medium=medium, concentration=concentration)
+                                medium=medium, concentration=concentration,
+                                amounts=amounts, ratio=ratio, infer_conditions=infer_conditions)
+        if infer_conditions:
+            base = self.predict_many(reactants, temperature, medium, concentration, amounts,
+                                     ratio, infer_conditions=False)
+            parsed = Condition(concentration=dict(concentration or {}))
+            formulas = [self.parser.canonical(strip_inline_markers(f, parsed)) for f in reactants]
+            branches = list(base.branches) if base.can_react else []
+            if not (base.can_react and temperature is not None):
+                for option in self._special_condition_options(formulas, parsed, temperature, medium):
+                    alternate = self.predict_many(reactants, **option, amounts=amounts, ratio=ratio,
+                                                  infer_conditions=False)
+                    self._add_condition_branches(branches, alternate, option, parsed.concentration)
+            if branches:
+                return ReactionResult(True, branches=branches, ambiguous=len(branches) > 1)
+            if temperature is None and base.status == "unsupported" and medium != MEDIUM_AQUEOUS:
+                partial = self._non_aqueous_partial(formulas, parsed, None, medium)
+                if partial is not None:
+                    return self._partial_result(partial)
+            return base
         cond = Condition()
         if temperature:
             cond.temperature = temperature
@@ -143,17 +204,27 @@ class ReactionEngine:
             return ReactionResult(can_react=False, reason=invalid)
 
         eq: Equation | _NoReaction | None = None
+        missing_conditions: set[str] = set()
         cands = [s for s in self.kb.special_reactions
                  if set(s.reactants) == given
                  or ("H2O" not in given and set(s.reactants) - {"H2O"} == given
                      and not s.explicit_water)]
         cands.sort(key=lambda s: 0 if set(s.reactants) == given else 1)
         for s in cands:
+            needed = []
             if s.temperature and cond.temperature not in s.temperature:
-                continue
+                needed.append("温度")
             if not self._medium_matches(s, cond):
-                continue
+                needed.append("介质")
             if any(cond.concentration.get(k) != v for k, v in s.concentration.items()):
+                needed.append("浓度")
+            if any(cond.amount_of(k) != v for k, v in s.amounts.items()):
+                needed.append("用量")
+            if s.ratio and s.ratio != cond.ratio:
+                needed.append("计量比")
+            if needed:
+                if not s.no_reaction:
+                    missing_conditions.update(needed)
                 continue
             if s.no_reaction:
                 eq = _NoReaction(s.reason)
@@ -166,50 +237,161 @@ class ReactionEngine:
                 if s.coeffs:
                     eq = self._explicit_equation(
                         list(s.reactants), list(products), s.coeffs, cond,
-                        notes=list(s.notes), condition_label=s.condition_label,
+                        notes=list(s.notes), condition_label=self._special_label(s, cond),
                         non_aqueous=s.non_aqueous, display_order=[*formulas, *extras])
                 else:
                     eq = self._make_equation(
                         [*formulas, *extras], list(products), cond, tier="special",
-                        notes=list(s.notes), condition_label=s.condition_label,
+                        notes=list(s.notes), condition_label=self._special_label(s, cond),
                         no_ionic=s.no_ionic, non_aqueous=s.non_aqueous,
                         precipitates=s.precipitates)
             except BalanceError:
                 continue      # 该条目在当前写法下无法配平，尝试其余条目/通用推理
             if (cond.medium == MEDIUM_DRY and "H2O" in eq.reactant_dict()
                     and "H2O" not in given):
+                eq = None
                 continue      # 干燥介质不可能靠配平器自行补水；用户显式给出的水不算
             break
         if eq is None and cond.medium == MEDIUM_AQUEOUS:
-            # 1) 第三方只提供酸/碱介质的氧化还原（Cu + KNO3 + H2SO4、KMnO4 + H2O2 + HCl）：
-            #    合并粒子池，取最强氧化剂与最强还原剂
-            eq = self._redox_multi(subs, cond)
-            if eq is not None:
-                settled = ReactionNetwork(self, cond).settle(eq, formulas)
-                return ReactionResult(can_react=True, branches=[settled])
-            if eq is None:
-                # 2) 多反应物反应网络：按优先级逐对反应并沉降（见 network.py）
-                network = ReactionNetwork(self, cond)
-                chained = network.solve(formulas)
-                if chained is None:
-                    # 3) 部分反应物为旁观物质
-                    chained = network.solve_with_spectators(formulas)
-                if chained is not None:
-                    return ReactionResult(can_react=True, branches=[chained])
+            network = ReactionNetwork(self, cond)
+            pooled = self._redox_multi(subs, cond, network=network)
+            if pooled is not None:
+                settled = network.settle(pooled, formulas)
+                if network.account_for_feeds(settled, formulas):
+                    return ReactionResult(can_react=True, branches=[settled])
+            chained = network.solve(formulas) or network.solve_with_spectators(formulas)
+            if chained is not None:
+                return ReactionResult(can_react=True, branches=[chained])
+            partial = network.find_partial(formulas)
+            if partial is not None:
+                if not partial.unresolved:
+                    return ReactionResult(can_react=True, branches=[partial])
+                return self._partial_result(partial)
+            if network.search_limited:
+                return ReactionResult(False, "已达到多反应物搜索上限")
         if isinstance(eq, _NoReaction):
-            return ReactionResult(can_react=False, reason=eq.reason)
+            return ReactionResult(False, eq.reason, status="no_reaction")
         if eq is None:
-            return ReactionResult(
-                can_react=False,
-                reason="未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应",
-            )
+            if missing_conditions:
+                return ReactionResult(False, f"请核对{'、'.join(sorted(missing_conditions))}",
+                                      status="insufficient_conditions")
+            if cond.medium != MEDIUM_AQUEOUS or medium is None:
+                partial = self._non_aqueous_partial(formulas, cond, temperature, medium) if temperature else None
+                if partial is not None:
+                    return self._partial_result(partial)
+            return ReactionResult(False, "当前规则未覆盖该介质下的完整反应")
         return ReactionResult(can_react=True, branches=[ReactionBranch(steps=[eq])])
+
+    @staticmethod
+    def _other_temperatures(temperature: str | None) -> tuple[str, ...]:
+        if temperature is None:
+            return TEMP_HEAT, TEMP_HIGH, TEMP_IGNITE
+        if temperature == TEMP_HEAT:
+            return (TEMP_HIGH,)
+        if temperature == TEMP_HIGH:
+            return (TEMP_HEAT,)
+        return ()
+
+    def _special_condition_options(
+        self, formulas: list[str], cond: Condition, temperature: str | None, medium: str | None,
+    ):
+        given = set(formulas)
+        for entry in self.kb.special_reactions:
+            participants = set(entry.reactants)
+            if (entry.no_reaction or (participants != given and (
+                    entry.explicit_water or participants - {"H2O"} != given))):
+                continue
+            if entry.medium and medium and entry.medium != medium:
+                continue
+            if any(k in cond.concentration and cond.concentration[k] != v
+                   for k, v in entry.concentration.items()):
+                continue
+            effective_temperature = temperature
+            if entry.temperature and temperature not in entry.temperature:
+                effective_temperature = next(
+                    (value for value in entry.temperature
+                     if value in self._other_temperatures(temperature)), None
+                )
+                if effective_temperature is None:
+                    continue
+            effective_medium = medium or entry.medium
+            concentrations = {**cond.concentration, **entry.concentration}
+            if (effective_temperature, effective_medium, concentrations) != (
+                    temperature, medium, cond.concentration):
+                yield {"temperature": effective_temperature, "medium": effective_medium,
+                       "concentration": concentrations}
+
+    @staticmethod
+    def _add_condition_branches(branches, alternate, option, initial_concentrations) -> None:
+        def signature(branch):
+            eq = branch.final_equation
+            if eq is None:
+                return None
+            label = eq.condition_label
+            if label in ("Δ", TEMP_HEAT, TEMP_HIGH):
+                label = TEMP_HEAT
+            return frozenset(eq.reactants), frozenset(eq.products), eq.non_aqueous, label
+
+        known = {signature(branch) for branch in branches}
+        for branch in alternate.branches:
+            result = signature(branch)
+            if not branch.reacts or result is None or result in known:
+                continue
+            assumptions = {label: option[field] for field, label in (
+                ("temperature", "温度"), ("medium", "介质"), ("condition", "反应条件"),
+            ) if option.get(field)}
+            assumptions.update({f: v for f, v in (option.get("concentration") or {}).items()
+                                if f not in initial_concentrations})
+            branch.assumed = {**assumptions, **branch.assumed}
+            branches.append(branch)
+            known.add(result)
+
+    @staticmethod
+    def _partial_result(branch: ReactionBranch) -> ReactionResult:
+        unresolved = "、".join(branch.unresolved)
+        return ReactionResult(False, f"尚未确定 {unresolved} 在该体系中的反应",
+                              branches=[branch], status="partial")
+
+    def _non_aqueous_partial(
+        self, formulas: list[str], cond: Condition, temperature: str | None, medium: str | None,
+    ) -> ReactionBranch | None:
+        """复用已知的气固相规则给出有明确条件依据的子反应。"""
+        given = set(formulas)
+        for entry in self.kb.special_reactions:
+            participants = set(entry.reactants)
+            if (not entry.non_aqueous or len(participants) < 2 or not participants < given
+                    or (medium and not self._medium_matches(entry, cond))):
+                continue
+            required_temp = temperature
+            if entry.temperature and temperature not in entry.temperature:
+                required_temp = next((temp for temp in entry.temperature
+                                      if temp in self._other_temperatures(temperature)), None)
+                if required_temp is None:
+                    continue
+            result = self.predict_many(
+                [f for f in formulas if f in participants], temperature=required_temp,
+                medium=entry.medium or medium or MEDIUM_DRY,
+                concentration=cond.concentration, amounts=cond.amounts, infer_conditions=False,
+            )
+            if result.can_react:
+                for branch in result.branches:
+                    if branch.reacts and branch.final_equation and branch.final_equation.non_aqueous:
+                        branch.assumed["介质"] = entry.medium or medium or MEDIUM_DRY
+                        if required_temp:
+                            branch.assumed["温度"] = required_temp
+                        branch.unresolved = sorted(given - branch.final_equation.reactant_dict().keys())
+                        return branch
+        return None
 
     def predict_decomposition(
         self,
         formula: str,
         temperature: str | None = None,
         condition: str | None = None,
+        *,
+        medium: str | None = None,
+        concentration: str | None = None,
+        infer_conditions: bool = True,
     ) -> ReactionResult:
         """单反应物分解反应。
 
@@ -218,36 +400,130 @@ class ReactionEngine:
         「常温」输入误判成电解水一类的反应。
         """
         cond = Condition()
-        cond.medium = MEDIUM_DRY
+        cond.medium = medium or MEDIUM_DRY
         if temperature:
             cond.temperature = temperature
         given = {x for x in (temperature, condition) if x}
         target = strip_inline_markers(formula, cond)
+        if infer_conditions:
+            base = self.predict_decomposition(formula, temperature, condition, medium=medium,
+                                              concentration=concentration, infer_conditions=False)
+            return self._infer_decomposition_conditions(
+                base, formula, target, temperature, condition, medium,
+                concentration or cond.concentration.get(target),
+            )
+        if {"通电", "电解"} & given:
+            electrolysis = self._predict_electrolysis(target, cond, medium, concentration)
+            if electrolysis is not None:
+                return electrolysis
         br = ReactionBranch()
+        missing_conditions: set[str] = set()
         for entry in self.kb.decomposition_reactions:
             if entry["reactant"] != target:
                 continue
             required = entry.get("conditions")
             if required and not (set(required) & given):
+                if not condition:
+                    missing_conditions.add("反应条件")
                 continue
             temps = entry.get("temperature")
             if temps and cond.temperature not in temps:
+                if not temperature:
+                    missing_conditions.add("温度")
                 continue
+            if medium and entry.get("medium") and medium != entry["medium"]:
+                continue
+            if {"通电", "电解"} & given and not (required and set(required) & given):
+                continue
+            cond.medium = entry.get("medium", cond.medium)
             br.steps.append(self._make_equation(
                 [target], list(entry["products"]), cond, tier="decomposition",
+                no_ionic=entry.get("no_ionic", False),
                 notes=list(entry.get("notes", [])),
                 condition_label=entry.get("condition_label", ""),
                 non_aqueous=entry.get("non_aqueous", False),
             ))
             return ReactionResult(can_react=True, branches=[br])
+        if {"通电", "电解"} & given:
+            return ReactionResult(False, f"{target} 在给定介质下的电解规则尚未收录")
         generic = self._generic_decomposition(target, cond, given)
         if generic is not None:
             br.steps.append(generic)
             return ReactionResult(can_react=True, branches=[br])
+        if missing_conditions:
+            return ReactionResult(False, f"请补充{'、'.join(sorted(missing_conditions))}",
+                                  status="insufficient_conditions")
         return ReactionResult(
             can_react=False,
             reason=f"{target} 未收录分解反应规律（或缺少加热/催化条件）",
         )
+
+    def _infer_decomposition_conditions(
+        self, base: ReactionResult, formula: str, target: str, temperature: str | None,
+        condition: str | None, medium: str | None, concentration: str | None,
+    ) -> ReactionResult:
+        if base.can_react:
+            return base
+        options = []
+        if condition in (None, "通电", "电解"):
+            for rule in self.kb.electrolysis_rules:
+                if (target in rule["formulas"] and medium in (None, rule["medium"])
+                        and (not rule.get("concentration") or
+                             concentration in (None, rule["concentration"]))):
+                    options.append((temperature, condition or "通电", rule["medium"],
+                                    concentration or rule.get("concentration")))
+        if condition not in ("通电", "电解"):
+            options.extend((heat, condition, medium, concentration)
+                           for heat in self._other_temperatures(temperature))
+        if temperature is None and condition is None:
+            for entry in self.kb.decomposition_reactions:
+                if entry["reactant"] == target and entry.get("conditions"):
+                    options.append((None, entry["conditions"][0], medium, concentration))
+        branches: list[ReactionBranch] = []
+        for heat, trigger, phase, strength in dict.fromkeys(options):
+            alternate = self.predict_decomposition(formula, heat, trigger, medium=phase,
+                                                   concentration=strength, infer_conditions=False)
+            option = {"temperature": heat, "condition": trigger, "medium": phase,
+                      "concentration": {target: strength} if strength else {}}
+            self._add_condition_branches(branches, alternate, option,
+                                         {target: concentration} if concentration else {})
+        if branches:
+            return ReactionResult(True, branches=branches, ambiguous=len(branches) > 1)
+        return base
+
+    def _predict_electrolysis(
+        self, formula: str, cond: Condition, medium: str | None, concentration: str | None,
+    ) -> ReactionResult | None:
+        rules = [r for r in self.kb.electrolysis_rules if formula in r["formulas"]]
+        if not rules:
+            return None
+        if not medium:
+            return ReactionResult(False, "请指定熔融态或水溶液", status="insufficient_conditions")
+        for rule in rules:
+            if medium != rule["medium"]:
+                continue
+            strength = rule.get("concentration")
+            actual_concentration = concentration or cond.concentration.get(formula)
+            if strength and actual_concentration != strength:
+                if not actual_concentration:
+                    return ReactionResult(False, "请指定溶液浓度描述", status="insufficient_conditions")
+                continue
+            if medium == MEDIUM_MOLTEN:
+                salt = self.parser.parse(formula)
+                if salt.cation is None or salt.anion is None or salt.anion.formula != rule["anion"]:
+                    continue
+                products = [salt.cation.group, rule["anode_product"]]
+            else:
+                products = rule["products"]
+            label = "熔融、电解" if medium == MEDIUM_MOLTEN else "电解"
+            eq = self._make_equation(
+                [formula], products, cond, tier="electrolysis", condition_label=label,
+                non_aqueous=medium != MEDIUM_AQUEOUS, notes=list(rule.get("notes", [])),
+            )
+            return ReactionResult(True, branches=[ReactionBranch(
+                steps=[eq], assumed=dict(rule.get("assumed", {})),
+            )])
+        return ReactionResult(False, f"{formula} 在给定介质与浓度下的电解规则尚未收录")
 
     def _generic_decomposition(
         self, formula: str, cond: Condition, given: set[str]
@@ -437,6 +713,7 @@ class ReactionEngine:
         if isinstance(first, _NoReaction):
             br.reacts = False
             br.description = first.reason
+            br.confirmed_no_reaction = True
             return br
         if first is None:
             br.reacts = False
@@ -621,6 +898,9 @@ class ReactionEngine:
         hit = self._tier2_acid_salt_base(a, b, cond)
         if hit is not None:
             return hit
+        hit = self._tier2_basic_carbonate_acid(a, b, cond)
+        if hit is not None:
+            return hit
         hit = self._tier2_insoluble_salt_acid(a, b, cond)
         if hit is not None:
             return hit
@@ -702,14 +982,14 @@ class ReactionEngine:
                 if s.coeffs:
                     eq = self._explicit_equation(
                         list(s.reactants), list(products), s.coeffs, cond,
-                        notes=list(s.notes), condition_label=s.condition_label,
+                        notes=list(s.notes), condition_label=self._special_label(s, cond),
                         non_aqueous=s.non_aqueous,
                         display_order=[a.formula, b.formula, *extras])
                 else:
                     eq = self._make_equation(
                         [a.formula, b.formula, *extras], list(products), cond,
                         tier="special", notes=list(s.notes),
-                        condition_label=s.condition_label, no_ionic=s.no_ionic,
+                        condition_label=self._special_label(s, cond), no_ionic=s.no_ionic,
                         non_aqueous=s.non_aqueous, precipitates=s.precipitates,
                     )
             except BalanceError:
@@ -745,6 +1025,18 @@ class ReactionEngine:
         if needed is None:
             return True
         return cond.medium == needed
+
+    @staticmethod
+    def _special_label(entry: SpecialReaction, cond: Condition) -> str:
+        labels = []
+        if entry.temperature and cond.temperature != TEMP_ROOM:
+            labels.append(cond.temperature)
+        if entry.medium in (MEDIUM_DRY, MEDIUM_MOLTEN):
+            labels.append(entry.medium)
+        if entry.condition_label and entry.condition_label not in labels:
+            if not labels or entry.condition_label not in ("Δ", TEMP_HEAT, TEMP_HIGH, TEMP_IGNITE):
+                labels.append(entry.condition_label)
+        return "、".join(labels)
 
     def _ratio_combination(
         self, a: Substance, b: Substance, cond: Condition
@@ -897,7 +1189,7 @@ class ReactionEngine:
         return self._redox_multi([a, b], cond)
 
     def _redox_multi(
-        self, subs: list[Substance], cond: Condition
+        self, subs: list[Substance], cond: Condition, *, network: ReactionNetwork | None = None,
     ) -> Equation | None:
         """任意数目反应物的氧化还原：合并全部粒子池，第三方可提供 H+ 介质。"""
         if cond.medium != MEDIUM_AQUEOUS:
@@ -926,8 +1218,8 @@ class ReactionEngine:
                 reductants.append((c, src))
         if not oxidants or not reductants:
             return None
-        oxidants.sort(key=lambda t: t[0].rank)
-        reductants.sort(key=lambda t: -t[0].rank)
+        oxidants.sort(key=lambda t: (t[0].rank, subs[t[1]].formula))
+        reductants.sort(key=lambda t: (-t[0].rank, subs[t[1]].formula))
         for ox_c, ox_src in oxidants:
             for red_c, red_src in reductants:
                 if ox_src == red_src or ox_c.rank >= red_c.rank:
@@ -944,16 +1236,19 @@ class ReactionEngine:
                 # 沉淀优先于弱氧化还原：Ag+ + I- 生成极难溶 AgI 而非氧化还原
                 if self._precipitation_beats_redox(ox_c.ox, red_c.red):
                     continue
+                participants = subs
                 if len(subs) > 2:
-                    # 合并粒子池只用于"第三方提供介质"的情形（KMnO4 + FeSO4 + H2SO4）：
-                    # 其余反应物必须是酸、碱或水，否则它只是旁观者，不能被强行写进方程式
-                    others = [sub for i, sub in enumerate(subs) if i not in (ox_src, red_src)]
-                    if not all(self._is_medium(o, cond) for o in others):
-                        continue
                     # K/Na/Ca 等在水溶液中先与水反应，不作为溶液中氧化还原的还原剂（与酸除外）
                     if (red_c.red in self.kb.active_metals_water_first and ox_c.ox != "H+"):
                         continue
-                return self._build_redox(subs, ox_c, red_c, ox_src, red_src, cond)
+                    participants = [sub for i, sub in enumerate(subs)
+                                    if i in (ox_src, red_src) or self._is_medium(sub, cond)]
+                    if network is None and len(participants) != len(subs):
+                        continue
+                eq = self._build_redox(participants, ox_c, red_c, cond)
+                if eq is not None and (network is None or network.account_for_feeds(
+                        ReactionBranch(steps=[eq]), [sub.formula for sub in subs])):
+                    return eq
         return None
 
     def _is_medium(self, sub: Substance, cond: Condition) -> bool:
@@ -997,10 +1292,24 @@ class ReactionEngine:
             return False    # Fe3+ + S2-：氧化还原优先（2Fe3+ + S2- = 2Fe2+ + S↓）
         return self.kb.solubility(ox_i.formula, red_i.formula) == "insoluble"
 
+    def _paired_half_reactions(
+        self, oxidant: RedoxCouple, reductant: RedoxCouple, cond: Condition,
+    ) -> tuple[Counter, Counter] | None:
+        reduction, oxidation = oxidant.half_reaction, reductant.half_reaction
+        if not reduction or not oxidation:
+            return None
+        reduce_e, oxidize_e = -reduction["e-"], -oxidation["e-"]
+        electrons = lcm(reduce_e, oxidize_e)
+        net = Counter({f: n * (electrons // reduce_e) for f, n in reduction.items()})
+        net.subtract({f: n * (electrons // oxidize_e) for f, n in oxidation.items()})
+        lhs, rhs = -net, +net
+        self._validate_ionic(lhs, rhs, cond)
+        return lhs, rhs
+
     def _build_redox(
-        self, subs: list[Substance],
-        ox_c, red_c, ox_src: int, red_src: int, cond: Condition,
+        self, subs: list[Substance], ox_c: RedoxCouple, red_c: RedoxCouple, cond: Condition,
     ) -> Equation | None:
+        expected = self._paired_half_reactions(ox_c, red_c, cond)
         # 强氧化剂变价递升：若氧化剂强到足以继续氧化"还原剂的氧化产物"，
         # 则最终停在更高价态（Fe --Cl2--> Fe3+ 而非 Fe2+；I2 氧化不了 Fe2+ 故停在 Fe2+）
         red_product = red_c.ox
@@ -1078,6 +1387,9 @@ class ReactionEngine:
             try:
                 eq = self._make_equation(
                     reactant_formulas, cand, cond, tier="redox", notes=[note],
+                    condition_label=cond.temperature if (
+                        expected is not None and cond.temperature in (TEMP_HEAT, TEMP_HIGH)
+                    ) else "",
                     constraint_sets=sets,
                 )
             except BalanceError:
@@ -1086,6 +1398,13 @@ class ReactionEngine:
                 continue
             if eq.ionic_text and self._products_precipitate_each_other(cand):
                 continue
+            if expected is not None:
+                if not eq.ionic_text:
+                    continue
+                left, right = eq.ionic_text.split("=")
+                actual = tuple(Counter({f: n for n, f in split_side(side)}) for side in (left, right))
+                if actual != expected:
+                    continue
             return eq
         return None
 
@@ -1535,14 +1854,9 @@ class ReactionEngine:
                         continue
                 return None  # CuO 等不与水反应
             # 氧化物 + 酸 -> 盐 + 水
-            o_cat = other.cation
-            if (o_cat is not None and o_cat.formula == "H+"
-                    and other.formula in kb.strong_acids
-                    and self._ions_available(other, cond)):
-                an = other.anion
-                if an is None:
-                    continue
-                salt = self._compose_salt(cat, kb.ion(an.formula))
+            acid_anion = self._basic_solid_acid_anion(other, cond)
+            if acid_anion is not None:
+                salt = self._compose_salt(cat, acid_anion)
                 try:
                     return self._make_equation(
                         [a.formula, b.formula], [salt, "H2O"], cond, tier="basic_oxide",
@@ -1865,26 +2179,58 @@ class ReactionEngine:
                 continue
         return None
 
+    def _basic_solid_acid_anion(self, acid: Substance, cond: Condition) -> Ion | None:
+        """返回可溶解碱性固体的酸成盐时对应的阴离子。"""
+        if acid.formula in self.kb.strong_acids and self._ions_available(acid, cond):
+            return acid.anion
+        donor = self.kb.weak_acid_donors.get(acid.formula)
+        if donor and donor.get("dissolves_basic_solids"):
+            return self.kb.ion(donor["normal_anion"])
+        return None
+
+    def _tier2_basic_carbonate_acid(
+        self, a: Substance, b: Substance, cond: Condition
+    ) -> Equation | None:
+        """碱式碳酸盐遇酸，晶格内的 OH- 和 CO3^2- 都消耗质子。"""
+        if cond.medium != MEDIUM_AQUEOUS:
+            return None
+        for solid, acid in ((a, b), (b, a)):
+            if solid.category != "basic_salt" or solid.cation is None:
+                continue
+            an = self._basic_solid_acid_anion(acid, cond)
+            if an is None or self.kb.solubility(solid.cation.formula, an.formula) == "insoluble":
+                continue
+            salt = self._compose_salt(solid.cation, an)
+            try:
+                return self._make_equation(
+                    [a.formula, b.formula], [salt, "H2O", "CO2"], cond,
+                    tier="basic_carbonate_acid",
+                    notes=["酸消耗晶格内的氢氧根和碳酸根，固体溶解并放出二氧化碳"],
+                )
+            except BalanceError:
+                continue
+        return None
+
     def _tier2_insoluble_salt_acid(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
-        """难溶盐/难溶碱 + 强酸 -> 可溶盐 + 弱酸(或水)。FeS+HCl、CaCO3+HCl、Cu(OH)2+H2SO4。"""
+        """难溶盐遇强酸或难溶氢氧化物遇适用的酸，生成可溶盐。"""
         if cond.medium != MEDIUM_AQUEOUS:
             return None
         kb = self.kb
         for solid, acid in ((a, b), (b, a)):
-            if not solid.is_ionic or self._ions_available(solid, cond):
+            if (not solid.is_ionic or solid.category == "basic_salt"
+                    or self._ions_available(solid, cond)):
                 continue  # 可溶者走普通复分解
             if solid.formula in kb.acid_insoluble_salts:
                 continue  # CuS、AgCl 等不溶于非氧化性稀酸
-            a_cat = acid.cation
-            if (a_cat is None or a_cat.formula != "H+"
-                    or acid.formula not in kb.strong_acids
-                    or not self._ions_available(acid, cond)):
-                continue
             s_cat, s_an = solid.cation, solid.anion
-            an = acid.anion
-            if s_cat is None or s_an is None or an is None:
+            if s_cat is None or s_an is None:
+                continue
+            if s_an.formula != "OH-" and acid.formula not in kb.strong_acids:
+                continue  # 弱酸置换普通盐仍由 pKa 判据处理
+            an = self._basic_solid_acid_anion(acid, cond)
+            if an is None:
                 continue
             # 生成的盐必须可溶（驱动力：弱电解质/气体生成 + 固体溶解）
             if kb.solubility(s_cat.formula, an.formula) == "insoluble":
@@ -1897,7 +2243,7 @@ class ReactionEngine:
             try:
                 return self._make_equation(
                     [a.formula, b.formula], products, cond, tier="insoluble_salt_acid",
-                    notes=[f"难溶物 {solid.formula} 溶于强酸"],
+                    notes=[f"难溶物 {solid.formula} 溶于 {acid.formula}"],
                 )
             except BalanceError:
                 continue
@@ -1906,10 +2252,7 @@ class ReactionEngine:
     def _tier2_stepwise_acid(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
-        """少量酸 + 多质子酸盐 -> 只转移一个 H+（Na3PO4+HCl -> Na2HPO4）。
-
-        仅在酸被显式标注为少量（或按 1:1 计量）时生效，否则让权给普通复分解。
-        """
+        """少量酸使多质子酸盐生成酸式盐或中性酸。"""
         if cond.medium != MEDIUM_AQUEOUS:
             return None
         kb = self.kb
@@ -1933,17 +2276,25 @@ class ReactionEngine:
             step = kb.proton_steps.get(an.formula)
             if step is None or salt.cation is None:
                 continue
-            new_salt = self._compose_salt(kb.ion(salt.cation.formula), kb.ion(step))
             acid_an = acid.anion
             if acid_an is None:
                 continue
+            step_ion = kb.ions.get(step)
+            if step_ion is not None:
+                product = self._compose_salt(salt.cation, step_ion)
+                note = f"酸少量，只发生第一步质子转移，生成酸式盐 {product}"
+            elif kb.anion_to_acid.get(an.formula) == step:
+                product = step
+                note = f"按可用的酸计，部分或全部 {salt.formula} 转化为 {product}"
+            else:
+                continue
             # 旁观离子是原盐的阳离子（Na3PO4 + HCl -> Na2HPO4 + NaCl）
-            other = self._compose_salt(kb.ion(salt.cation.formula), acid_an)
+            other = self._compose_salt(salt.cation, acid_an)
             try:
                 return self._make_equation(
-                    [a.formula, b.formula], [new_salt, other], cond,
+                    [a.formula, b.formula], [product, other], cond,
                     tier="stepwise",
-                    notes=[f"酸少量，只发生第一步质子转移，生成酸式盐 {new_salt}"],
+                    notes=[note],
                 )
             except BalanceError:
                 continue
@@ -2247,7 +2598,7 @@ class ReactionEngine:
     def _tier2_ammonia_acid(
         self, a: Substance, b: Substance, cond: Condition
     ) -> Equation | None:
-        """NH3 + 强酸 -> 铵盐（NH3 + HBr -> NH4Br）。"""
+        """NH3 + 强酸 -> 铵盐，水相中氨分子接受质子。"""
         kb = self.kb
         for nh3, acid in ((a, b), (b, a)):
             if nh3.formula != "NH3" or acid.formula not in kb.strong_acids:
@@ -2256,10 +2607,14 @@ class ReactionEngine:
             if an is None:
                 continue
             salt = self._compose_salt(kb.ion("NH4+"), kb.ion(an.formula))
+            if cond.medium == MEDIUM_AQUEOUS:
+                note = "水溶液中氨分子接受质子生成铵离子"
+            else:
+                note = "氨与强酸化合生成铵盐"
             try:
                 return self._make_equation(
                     [a.formula, b.formula], [salt], cond, tier="ammonia_acid",
-                    notes=["氨气与强酸化合生成铵盐"])
+                    notes=[note])
             except BalanceError:
                 continue
         return None
@@ -2471,7 +2826,7 @@ class ReactionEngine:
         """
         if cond.medium != MEDIUM_AQUEOUS or not sub.is_ionic:
             return False
-        if sub.formula in self.kb.weak_electrolytes:
+        if sub.category == "basic_salt" or sub.formula in self.kb.weak_electrolytes:
             return False
         cat, an = sub.cation, sub.anion
         if cat is None or an is None:
@@ -2738,8 +3093,12 @@ class ReactionEngine:
             if f in self.kb.gases:
                 markers[f] = "↑"
                 continue
-            if f in self.kb.precipitate_colors and len(parse_formula(f)) == 1:
-                markers[f] = "↓"           # 单质沉淀（S）
+            if (f in self.kb.basic_carbonates
+                    or f in self.kb.precipitate_colors and (
+                        len(parse_formula(f)) == 1
+                        or self.kb.molecular_substances.get(f) == "weak_acid"
+                    )):
+                markers[f] = "↓"           # 单质、分子态硅酸或碱式盐的沉淀
                 continue
             try:
                 sub = self.parser.parse(f)

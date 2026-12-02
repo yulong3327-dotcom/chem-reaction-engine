@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import sys
+from itertools import permutations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -115,8 +116,64 @@ def test_spectator_is_not_forced_into_equation() -> None:
     br, reacts, prods = _run(["KNO3", "FeCl3", "Zn"])
     assert "KNO3" not in reacts
     assert "KNO3" in br.description
-    _, reacts, _ = _run(["AgNO3", "Cu", "NaAlO2"])
-    assert "NaAlO2" not in reacts
+
+
+def test_unresolved_feed_is_reported_as_partial() -> None:
+    result = engine.predict_many(["AgNO3", "Cu", "NaAlO2"])
+    assert result.status == "partial" and not result.can_react
+    branch = result.branches[0]
+    assert branch.unresolved == ["NaAlO2"]
+    assert not branch.spectators
+    assert "Ag" in branch.steps[0].product_dict()
+    assert not result_errors(result, engine.kb)
+
+
+def test_acidified_oxalate_redox_is_order_independent() -> None:
+    from chemengine.validate import split_side
+
+    for feeds in permutations(["KMnO4", "Na2C2O4", "H2SO4"]):
+        result = engine.predict_many(list(feeds), temperature="加热")
+        assert result.status == "predicted"
+        assert not result_errors(result, engine.kb)
+        left, right = result.branches[0].final_equation.ionic_text.split("=")
+        assert set(split_side(left)) == {(2, "MnO4-"), (5, "C2O4^2-"), (16, "H+")}
+        assert set(split_side(right)) == {(2, "Mn2+"), (10, "CO2"), (8, "H2O")}
+    neutral = engine.predict_many(["KMnO4", "Na2C2O4", "K2SO4"])
+    assert all("Mn2+" not in (step.ionic_text or "") for b in neutral.branches for step in b.steps)
+
+
+def test_pooled_redox_keeps_acid_source_with_extra_electrolyte() -> None:
+    base = ["KMnO4", "FeSO4", "H2SO4"]
+    _, _, products = _run(base)
+    branch, feeds, tested_products = _run([*base, "K2SO4"])
+    assert tested_products == products
+    assert "K2SO4" not in feeds and branch.spectators == ["K2SO4"]
+    chlorides = engine.predict_many([*base, "NaCl"])
+    assert all("NaCl" not in b.spectators for b in chlorides.branches)
+
+
+def test_high_temperature_subset_is_conditional_and_partial() -> None:
+    feeds = ["FeO", "Na2S2", "O2"]
+    assert engine.parser.parse("Na2S2").anion.formula == "S2^2-"
+    result = engine.predict_many(feeds, temperature="高温")
+    assert result.status == "partial"
+    assert result.branches[0].unresolved == ["Na2S2"]
+    assert result.branches[0].final_equation.non_aqueous
+    assert result.branches[0].final_equation.product_dict() == {"Fe3O4": 2}
+    assert engine.predict_many(feeds, temperature="高温", medium="水溶液").status == "unsupported"
+
+
+def test_missing_oxalate_rule_does_not_prove_permanganate_is_spectator() -> None:
+    from copy import deepcopy
+    from chemengine.knowledge import KnowledgeBase
+
+    data = deepcopy(engine.kb._raw)
+    data["redox_couples"] = [entry for entry in data["redox_couples"] if entry["ox"] != "CO2"]
+    incomplete = ReactionEngine(KnowledgeBase(data))
+    result = incomplete.predict_many(["KMnO4", "Na2C2O4", "H2SO4"], temperature="加热")
+    assert result.status == "partial"
+    assert result.branches[0].unresolved == ["KMnO4"]
+    assert result.branches[0].spectators == []
 
 
 def test_no_false_positive() -> None:

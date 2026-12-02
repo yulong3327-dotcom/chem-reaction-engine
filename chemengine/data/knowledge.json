@@ -115,6 +115,12 @@
       "group": "S"
     },
     {
+      "formula": "S2^2-",
+      "charge": -2,
+      "group": "S2",
+      "polyatomic": true
+    },
+    {
       "formula": "HS-",
       "charge": -1,
       "group": "HS",
@@ -162,6 +168,13 @@
       "group": "MnO4",
       "polyatomic": true,
       "color": "紫红色"
+    },
+    {
+      "formula": "MnO4^2-",
+      "charge": -2,
+      "group": "MnO4",
+      "polyatomic": true,
+      "color": "绿色"
     },
     {
       "formula": "ClO-",
@@ -459,6 +472,23 @@
     "H2C2O4",
     "HNO2"
   ],
+  "electrolysis_rules": [
+    {
+      "medium": "熔融",
+      "formulas": ["NaCl", "MgCl2", "CaCl2"],
+      "anion": "Cl-",
+      "anode_product": "Cl2"
+    },
+    {
+      "medium": "水溶液",
+      "formulas": ["MgCl2"],
+      "concentration": "浓",
+      "products": ["Mg(OH)2", "H2", "Cl2"],
+      "notes": ["按惰性电极、氯离子优先放电且阴极生成的 OH- 与 Mg2+ 形成沉淀的教材条件"],
+      "assumed": {"电极": "惰性", "阳极": "氯离子优先放电"}
+    }
+  ],
+  "spectator_ions": ["Li+", "Na+", "K+", "NO3-", "Cl-", "SO4^2-"],
   "strong_acid_anions": [
     "Cl-",
     "Br-",
@@ -636,6 +666,10 @@
         "Li+": "soluble"
       }
     },
+    "S2^2-": {
+      "default": "insoluble",
+      "exceptions": {"Na+": "soluble", "K+": "soluble"}
+    },
     "HS-": {
       "default": "soluble",
       "exceptions": {}
@@ -643,6 +677,13 @@
     "MnO4-": {
       "default": "soluble",
       "exceptions": {}
+    },
+    "MnO4^2-": {
+      "default": "insoluble",
+      "exceptions": {
+        "K+": "soluble",
+        "Na+": "soluble"
+      }
     },
     "ClO-": {
       "default": "soluble",
@@ -863,6 +904,7 @@
       "red": "Mn2+",
       "rank": 1,
       "requires": "H+",
+      "half_reaction": {"MnO4-": -1, "H+": -8, "e-": -5, "Mn2+": 1, "H2O": 4},
       "deep_oxidation": {
         "S": "SO4^2-",
         "H2S": "S",
@@ -877,7 +919,24 @@
       "ox": "Cr2O7^2-",
       "red": "Cr3+",
       "rank": 1.2,
-      "requires": "H+"
+      "requires": "H+",
+      "half_reaction": {"Cr2O7^2-": -1, "H+": -14, "e-": -6, "Cr3+": 2, "H2O": 7}
+    },
+    {
+      "ox": "CO2",
+      "red": "C2O4^2-",
+      "rank": 9.5,
+      "ox_active": false,
+      "ox_in": ["MnO4-", "Cr2O7^2-"],
+      "half_reaction": {"CO2": -2, "e-": -2, "C2O4^2-": 1}
+    },
+    {
+      "ox": "CO2",
+      "red": "H2C2O4",
+      "rank": 9.5,
+      "ox_active": false,
+      "ox_in": ["MnO4-", "Cr2O7^2-"],
+      "half_reaction": {"CO2": -2, "H+": -2, "e-": -2, "H2C2O4": 1}
     },
     {
       "ox": "ClO3-",
@@ -1346,6 +1405,10 @@
     "PbO": {
       "cation": "Pb2+"
     }
+  },
+  "basic_carbonates": {
+    "Cu2(OH)2CO3": {"Cu2+": 2, "OH-": 2, "CO3^2-": 1},
+    "Mg2(OH)2CO3": {"Mg2+": 2, "OH-": 2, "CO3^2-": 1}
   },
   "amphoteric_oxides": {
     "Al2O3": {
@@ -1875,6 +1938,7 @@
         "NH4Cl"
       ],
       "non_aqueous": true,
+      "medium": "干燥",
       "notes": [
         "氨气与氯化氢相遇产生大量白烟"
       ]
@@ -2987,6 +3051,7 @@
       "products": [
         "Fe3O4"
       ],
+      "non_aqueous": true,
       "temperature": [
         "加热",
         "高温"
@@ -4141,6 +4206,7 @@
         "Si",
         "HCl"
       ],
+      "non_aqueous": true,
       "temperature": [
         "高温"
       ]
@@ -6327,8 +6393,11 @@
     "HPO4^2-": "H2PO4-",
     "H2PO4-": "H3PO4",
     "CO3^2-": "HCO3-",
+    "HCO3-": "H2CO3",
     "SO3^2-": "HSO3-",
+    "HSO3-": "H2SO3",
     "S2-": "HS-",
+    "HS-": "H2S",
     "SiO3^2-": "H2SiO3"
   },
   "amphoteric_metals": {
@@ -6717,12 +6786,32 @@
         "O2"
       ],
       "condition_label": "光照",
+      "medium": "水溶液",
+      "no_ionic": true,
       "notes": [
         "次氯酸见光分解，故氯水应避光保存"
       ],
       "conditions": [
         "光照",
         "见光"
+      ]
+    },
+    {
+      "id": "hclo-heat",
+      "reactant": "HClO",
+      "products": [
+        "HCl",
+        "O2"
+      ],
+      "condition_label": "Δ",
+      "medium": "水溶液",
+      "no_ionic": true,
+      "notes": [
+        "次氯酸受热分解释放氧气"
+      ],
+      "conditions": [
+        "加热",
+        "高温"
       ]
     },
     {
@@ -6988,7 +7077,8 @@
       "pka": [
         4.76
       ],
-      "normal_anion": "CH3COO-"
+      "normal_anion": "CH3COO-",
+      "dissolves_basic_solids": true
     },
     "HCOOH": {
       "pka": [

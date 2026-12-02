@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
+from fractions import Fraction
 
-from chemengine import ReactionEngine
-from chemengine.models import Equation, ReactionResult
+from chemengine import ReactionEngine, __version__
+from chemengine.models import Condition, Equation, ReactionResult
+from chemengine.parser import parse_formula, strip_inline_markers
 
 engine = ReactionEngine()
 
@@ -44,28 +47,36 @@ DECOMPOSE_EXAMPLES = [
 
 
 # ---------------------------------------------------------------- 序列化
-def _eq(eq: Equation) -> dict:
-    return {
+def _eq(eq: Equation, include_products: bool) -> dict:
+    out = {
         "text": eq.text,
         "ionic": eq.ionic_text,
         "notes": eq.notes,
         "tier": eq.tier,
         "label": eq.condition_label,
     }
+    if include_products:
+        out["products"] = [{"coefficient": coefficient, "formula": formula}
+                           for coefficient, formula in eq.products]
+    return out
 
 
-def _result(r: ReactionResult) -> dict:
+def _result(r: ReactionResult, *, include_products: bool = False) -> dict:
     branches = []
     for br in r.branches:
         branches.append({
             "reacts": br.reacts,
             "assumed": br.assumed,
             "description": br.description,
-            "steps": [_eq(e) for e in br.steps],
-            "overall": _eq(br.overall) if br.overall else None,
+            "spectators": br.spectators,
+            "unresolved": br.unresolved,
+            "confirmed_no_reaction": br.confirmed_no_reaction,
+            "steps": [_eq(e, include_products) for e in br.steps],
+            "overall": _eq(br.overall, include_products) if br.overall else None,
         })
     return {
         "can_react": r.can_react,
+        "status": r.status,
         "reason": r.reason,
         "ambiguous": r.ambiguous,
         "branches": branches,
@@ -82,6 +93,140 @@ def _text(value) -> str:
 
 
 RATIO_RE = re.compile(r"^\s*[0-9]+\s*:\s*[0-9]+\s*$")
+SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉（）", "0123456789()")
+ION_SUFFIX_RE = re.compile(r"[+＋\-−－⁺⁻]\s*(?:\((?:aq|s|l|g)\)|(?:水)?溶液)?$")
+
+
+def predict_products(payload: dict) -> dict:
+    """Use one material list for qualitative predictions and aqueous batches."""
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("请求应为 JSON 对象")
+        materials = payload.get("materials")
+        if not isinstance(materials, list) or not materials:
+            raise ValueError("请至少填写一种物质")
+        rows = []
+        for index, material in enumerate(materials, 1):
+            if not isinstance(material, dict):
+                raise ValueError(f"第 {index} 行投料应为对象")
+            phase = _text(material.get("phase"))
+            formula = _text(material.get("formula")).translate(SUBSCRIPTS).lstrip("_＿").lstrip()
+            if phase == "water":
+                if formula and formula not in {"H2O", "H2O(l)"}:
+                    raise ValueError(f"第 {index} 行纯水的化学式应为 H2O")
+                formula = "H2O"
+            if not formula:
+                raise ValueError(f"请填写第 {index} 行的化学式")
+            if ION_SUFFIX_RE.search(formula):
+                raise ValueError(f"第 {index} 行暂不支持直接输入离子。请填写提供该离子的试剂，例如用 AgNO₃ 提供 Ag⁺。")
+            rows.append({**material, "formula": formula, "phase": phase})
+
+        mode = _text(payload.get("mode"))
+        if mode not in {"", "qualitative", "aqueous"}:
+            raise ValueError("mode 应为 qualitative 或 aqueous")
+        quantity_fields = ("volume_mL", "concentration_mol_L", "amount_mmol")
+        has_quantities = any(
+            row["phase"] or any(row.get(field) is not None for field in quantity_fields)
+            for row in rows
+        )
+        if mode == "qualitative" and has_quantities:
+            raise ValueError("含投料量的请求请选择水溶液定量模拟")
+        if mode == "aqueous" or has_quantities:
+            result = _predict_aqueous_rows(rows, payload)
+            mode = "aqueous"
+        else:
+            result = _predict_qualitative_rows(rows, payload)
+            mode = "qualitative"
+        return {**result, "engine_version": __version__, "mode": mode}
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+
+def _predict_qualitative_rows(rows: list[dict], payload: dict) -> dict:
+    formulas = [row["formula"] for row in rows]
+    temperature = _text(payload.get("temperature")) or None
+    condition = _text(payload.get("condition")) or None
+    ratio = _text(payload.get("ratio"))
+    parts = ratio.split(":") if ratio else []
+    if parts and (len(rows) < 2 or len(parts) != len(rows)
+                  or any(not re.fullmatch(r"[0-9]+", part.strip()) or int(part) == 0 for part in parts)):
+        raise ValueError(f"物质的量比须按填写顺序提供 {len(rows)} 个正整数（至少两种物质）")
+    if len(rows) == 1:
+        parse_formula(strip_inline_markers(formulas[0], Condition()))
+        result = engine.predict_decomposition(
+            formulas[0], temperature, condition,
+            medium=_text(payload.get("medium")) or None,
+            concentration=_text(rows[0].get("concentration")) or None,
+        )
+    else:
+        concentration = {}
+        amounts = {}
+        for row in rows:
+            strength = _text(row.get("concentration"))
+            amount = _text(row.get("amount"))
+            if strength:
+                if strength not in {"浓", "稀", "极稀"}:
+                    raise ValueError("浓度描述应为浓、稀或极稀")
+                concentration[row["formula"]] = strength
+            if amount:
+                if amount not in {"过量", "少量", "等物质的量"}:
+                    raise ValueError("用量描述应为过量、少量或等物质的量")
+                amounts[row["formula"]] = amount
+        result = engine.predict_many(
+            formulas, temperature=temperature, medium=_text(payload.get("medium")) or None,
+            concentration=concentration or None, amounts=amounts or None,
+            ratio=ratio if ratio and len(rows) == 2 else None,
+        )
+    output = _result(result, include_products=True)
+    if len(parts) > 2 and result.can_react:
+        _describe_limiting_reactants(output, result, formulas, [int(part) for part in parts])
+    return output
+
+
+def _describe_limiting_reactants(
+    output: dict, result: ReactionResult, formulas: list[str], amounts: list[int]
+) -> None:
+    """Assess the submitted mole ratio against the predicted net stoichiometry."""
+    inventory = Counter()
+    for formula, amount in zip(formulas, amounts):
+        canonical = engine.parser.canonical(strip_inline_markers(formula, Condition()))
+        inventory[canonical] += amount
+    ratio_label = ":".join(map(str, amounts))
+    for branch, serialized in zip(result.branches, output["branches"]):
+        if not branch.reacts:
+            continue
+        equation = branch.overall or (branch.steps[0] if len(branch.steps) == 1 else None)
+        if equation is None:
+            serialized["ratio_note"] = f"投料比 {ratio_label}。此分支没有总方程式，无法比较限量物质。"
+            continue
+        capacities = {
+            formula: Fraction(inventory[formula], coefficient)
+            for formula, coefficient in equation.reactant_dict().items() if formula in inventory
+        }
+        if capacities:
+            extent = min(capacities.values())
+            limiting = [formula for formula, capacity in capacities.items() if capacity == extent]
+            serialized["stoichiometry"] = {"limiting": limiting}
+
+
+def _predict_aqueous_rows(rows: list[dict], payload: dict) -> dict:
+    solutions = []
+    solids = []
+    for index, row in enumerate(rows, 1):
+        phase = row["phase"]
+        if phase == "solid":
+            solids.append({"species": row["formula"], "amount_mmol": row.get("amount_mmol")})
+        elif phase == "solution":
+            solutions.append({"volume_mL": row.get("volume_mL"), "solutes": [
+                {"formula": row["formula"], "concentration_mol_L": row.get("concentration_mol_L")}
+            ]})
+        elif phase == "water":
+            solutions.append({"volume_mL": row.get("volume_mL"), "solutes": []})
+        else:
+            raise ValueError(f"请选择第 {index} 行的投料形态（水溶液、固体或纯水）")
+    return engine.simulate_aqueous({
+        "solutions": solutions, "solids": solids, "environment": payload.get("environment", {}),
+    }).to_dict()
 
 
 def predict(p: dict) -> dict:
@@ -145,14 +290,24 @@ def decompose(p: dict) -> dict:
     r = engine.predict_decomposition(
         formula,
         (p.get("temperature") or "").strip() or None,
-        (p.get("condition") or "").strip() or None)
+        (p.get("condition") or "").strip() or None,
+        medium=_text(p.get("medium")) or None,
+        concentration=_text(p.get("concentration")) or None,
+    )
     out = _result(r)
     out["query"] = {"formula": formula}
     return out
 
 
+def simulate_aqueous(p: dict) -> dict:
+    try:
+        return engine.simulate_aqueous(p).to_dict()
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+
 def examples() -> dict:
-    return {"reactions": EXAMPLES, "decompose": DECOMPOSE_EXAMPLES}
+    return {"reactions": EXAMPLES, "decompose": DECOMPOSE_EXAMPLES, "engine_version": __version__}
 
 
 def browser_request(route: str, payload_json: str) -> str:
@@ -160,7 +315,8 @@ def browser_request(route: str, payload_json: str) -> str:
         if route == "examples":
             result = examples()
         else:
-            endpoint = {"predict": predict, "decompose": decompose}[route]
+            endpoint = {"predict": predict, "decompose": decompose,
+                        "simulate_aqueous": simulate_aqueous, "predict_products": predict_products}[route]
             result = endpoint(json.loads(payload_json))
     except Exception as exc:
         result = {"error": f"{type(exc).__name__}: {exc}"}
