@@ -22,12 +22,52 @@ function node(tag, className, text) {
 }
 
 function chemicalText(element, text) {
-  for (const part of String(text).split(/(\^\d*[+\-]|(?<=[A-Za-z)\]])\d+)/g)) {
-    if (/^\^\d*[+\-]$/.test(part)) element.append(node("sup", "", part.slice(1)));
-    else if (/^\d+$/.test(part)) element.append(node("sub", "", part));
+  const suffix = String(text).match(/(?:\((?:aq|s|l|g)\))?[↑↓]?$/)[0];
+  const formula = suffix ? text.slice(0, -suffix.length) : text;
+  const charge = formula.match(/\^(\d*[+\-])$/)
+    || formula.match(/^(?:\d*)[A-Z][a-z]?(\d*[+\-])$/)
+    || formula.match(/([+\-])$/);
+  const body = charge ? formula.slice(0, -charge[1].length).replace(/\^$/, "") : formula;
+  const parts = body.replace(/(?<=[A-Za-z)\]\d])\.(?=\d*[A-Z])/g, "·")
+    .split(/((?<=[A-Za-z)\]])\d+)/g);
+  for (const [index, part] of parts.entries()) {
+    if (index % 2) element.append(node("sub", "", part));
     else element.append(part);
   }
+  if (charge) element.append(node("sup", "", charge[1].replace("-", "−")));
+  if (suffix) element.append(suffix);
   return element;
+}
+
+function chemicalEquation(text) {
+  const row = node("div", "equation-line");
+  const operator = /\s+(?:=([^=]*)=|[=→⇌⇄⇋])\s+/.exec(text);
+  if (!operator) return chemicalText(row, text);
+
+  const [, condition] = operator;
+  const symbol = condition === undefined ? operator[0].trim() : "=";
+  const left = text.slice(0, operator.index);
+  const right = text.slice(operator.index + operator[0].length);
+  const connector = node("span", "equation-connector");
+  if (condition) {
+    const label = node("span", "equation-condition");
+    const conditions = condition.split(/(\s*,\s*)/);
+    conditions.forEach((value, i) => {
+      if (i % 2) label.append(", ");
+      else chemicalText(label, value);
+    });
+    connector.append(label);
+  }
+  connector.append(symbol);
+
+  for (const [sideIndex, side] of [left, right].entries()) {
+    if (sideIndex) row.append(" ", connector, " ");
+    for (const [index, term] of side.split(/\s+\+\s+/).entries()) {
+      if (index) row.append(" ", node("span", "equation-plus", "+"), " ");
+      row.append(chemicalText(node("span", "equation-term"), term));
+    }
+  }
+  return row;
 }
 
 function normalizeFormula(text) {
@@ -124,7 +164,8 @@ function banner(kind, title, detail) {
 function equation(eq, title) {
   const section = node("div", "step");
   if (title) section.append(node("h4", "", title));
-  const block = chemicalText(node("div", "eq"), eq.text);
+  const block = node("div", "eq");
+  block.append(chemicalEquation(eq.text));
   const copy = node("button", "copy", "复制");
   copy.type = "button";
   copy.onclick = async () => {
@@ -140,7 +181,7 @@ function equation(eq, title) {
   section.append(block);
   if (eq.ionic) {
     const ionic = node("div", "ionic");
-    ionic.append(node("span", "lead", "净离子方程式"), chemicalText(node("div"), eq.ionic));
+    ionic.append(node("span", "lead", "净离子方程式"), chemicalEquation(eq.ionic));
     section.append(ionic);
   }
   if (eq.notes?.length) {
@@ -325,67 +366,89 @@ for (const [label, payload] of examples) {
 }
 
 const reagentSearch = $("reagent-search");
+const reagentCategories = $("reagent-categories");
 const reagentList = $("reagent-list");
 const reagentCount = $("reagent-count");
+const reagentSelection = $("reagent-selection");
+const reagentMore = $("reagent-more");
+const reagentPageSize = 12;
 let reagents = [];
-let visibleReagents = 20;
+let reagentCategory = "";
+let visibleReagents = reagentPageSize;
 
 function addReagent(entry) {
   let row = rows().find(candidate => !field(candidate, "formula").value.trim());
   if (!row) row = addMaterial();
   field(row, "formula").value = entry.formula;
   field(row, "concentration").value = entry.concentration || "";
+  field(row, "amount").value = "";
   if (entry.concentration) {
     const details = field(row, "concentration").closest("details");
     if (details) details.open = true;
   }
   updateRows();
   invalidate();
-  status.textContent = `已添加 ${entry.name}。`;
+  reagentSelection.textContent = `已将${entry.name}填入物质 ${rows().indexOf(row) + 1}。`;
+}
+
+function renderReagentCategories() {
+  const categories = ["", ...new Set(reagents.map(entry => entry.category).filter(Boolean))];
+  for (const category of categories) {
+    const button = node("button", "button button-outline", category || "全部");
+    button.type = "button";
+    button.setAttribute("aria-controls", "reagent-list");
+    button.setAttribute("aria-pressed", String(category === reagentCategory));
+    button.onclick = () => {
+      reagentCategory = category;
+      for (const filter of reagentCategories.children) {
+        filter.setAttribute("aria-pressed", String(filter === button));
+      }
+      visibleReagents = reagentPageSize;
+      renderReagents();
+      reagentList.scrollTop = 0;
+    };
+    reagentCategories.append(button);
+  }
 }
 
 function renderReagents() {
   const term = normalize(reagentSearch.value).toLowerCase();
-  const matches = reagents.filter(entry => [entry.name, entry.identifier, entry.formula, entry.category]
-    .some(value => value && normalize(value).toLowerCase().includes(term)));
+  const matches = reagents.filter(entry =>
+    (!reagentCategory || entry.category === reagentCategory) &&
+    [entry.name, entry.identifier, entry.formula].some(value => value && normalize(value).toLowerCase().includes(term))
+  );
   reagentList.replaceChildren();
-  reagentCount.textContent = term ? `${matches.length} 条匹配` : `${reagents.length} 条试剂`;
+  reagentCount.textContent = term || reagentCategory ? `${matches.length} 条匹配` : `${reagents.length} 条试剂`;
   for (const entry of matches.slice(0, visibleReagents)) {
-    const item = node("div", "reagent-item");
-    const names = node("div", "reagent-name");
-    names.append(node("strong", "", entry.name), node("span", "meta", entry.category));
-    names.append(chemicalText(node("span", "reagent-formula"), entry.formula));
-    item.append(names);
-    const button = node("button", "reagent-add", "添加");
+    const button = node("button", "reagent-item");
     button.type = "button";
     button.setAttribute("aria-label", `添加 ${entry.name}`);
+    button.append(chemicalText(node("span", "reagent-formula"), entry.formula));
+    button.append(node("span", "reagent-name", entry.name));
     button.onclick = () => addReagent(entry);
-    item.append(button);
-    reagentList.append(item);
+    reagentList.append(button);
   }
   if (!matches.length) reagentList.append(node("p", "meta", "没有匹配的试剂。"));
-  if (matches.length > visibleReagents) {
-    const next = node("button", "example", "显示更多");
-    next.type = "button";
-    next.onclick = () => {
-      const offset = visibleReagents;
-      visibleReagents += 20;
-      renderReagents();
-      reagentList.children[offset]?.querySelector("button")?.focus();
-    };
-    reagentList.append(next);
-  }
+  reagentMore.hidden = matches.length <= visibleReagents;
 }
 
-reagentSearch.addEventListener("input", () => { visibleReagents = 20; renderReagents(); });
-reagentSearch.addEventListener("keydown", event => {
-  if (event.key === "Enter") event.preventDefault();
+reagentMore.addEventListener("click", () => {
+  const offset = visibleReagents;
+  visibleReagents += reagentPageSize;
+  renderReagents();
+  reagentList.children[offset]?.focus();
+});
+reagentSearch.addEventListener("input", () => {
+  visibleReagents = reagentPageSize;
+  if (reagents.length) renderReagents();
+  reagentList.scrollTop = 0;
 });
 async function loadReagents() {
   try {
     const response = await fetch("./reagents.json");
     if (!response.ok) throw new Error("试剂库暂时无法加载");
     ({materials: reagents} = await response.json());
+    renderReagentCategories();
     renderReagents();
   } catch {
     reagentCount.textContent = "试剂库加载失败，请刷新重试。";

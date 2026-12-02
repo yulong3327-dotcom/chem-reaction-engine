@@ -12,8 +12,8 @@
   --accent-soft: #e6f4ee;
   --danger: #942d35;
   --warn: #7a4812;
-  --numeric-font: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
-  font-family: "Instrument Sans", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --chemistry-font: "Times New Roman", "Songti SC", SimSun, "Noto Serif CJK SC", serif;
+  font-family: var(--chemistry-font);
   color: var(--ink);
   background: var(--canvas);
 }
@@ -63,12 +63,10 @@ button, input, textarea, select, summary { -webkit-tap-highlight-color: transpar
   border: 1px solid #6c9389;
   border-radius: 0.45rem;
   color: #ccf4e3;
-  font-family: var(--numeric-font);
 }
 
 .version {
   color: #cfe5df;
-  font-family: var(--numeric-font), sans-serif;
   font-size: 0.8rem;
 }
 
@@ -161,10 +159,9 @@ input:not([type="radio"]), select, textarea {
 input:not([type="radio"]):focus, select:focus, textarea:focus { border-color: var(--accent); }
 input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--danger); }
 input::placeholder, textarea::placeholder { opacity: 1; color: #61716e; }
-input[name="formula"], input[type="number"], #ratio, #bulk-formulas { font-family: var(--numeric-font); }
 textarea { resize: vertical; }
 
-.button, .examples button, .reagent-list button, #history-list button {
+.button, .examples button, .reagent-item, #history-list button {
   min-height: 2.5rem;
   border: 1px solid var(--border-control);
   border-radius: 0.42rem;
@@ -178,7 +175,7 @@ textarea { resize: vertical; }
 
 .button-outline:hover,
 .examples button:hover,
-.reagent-list button:hover,
+.reagent-item:hover,
 #history-list button:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
 
 .remove-material {
@@ -199,7 +196,7 @@ textarea { resize: vertical; }
 :is(.disclosure, .material-settings) summary:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 .material-settings { margin-top: 0.45rem; }
 .material-settings summary { font-size: 0.78rem; }
-.bulk-field, .library-field, .scope-note { margin-top: 0.55rem; }
+.bulk-field, .scope-note { margin-top: 0.55rem; }
 .condition-fields { display: grid; }
 
 .hint, .scope-note {
@@ -209,35 +206,50 @@ textarea { resize: vertical; }
 }
 
 #bulk-hint { margin: 0.3rem 0 0.55rem; }
-#reagent-count { margin-block: 0.38rem; }
+.reagent-bar { margin-bottom: 1.25rem; }
+.reagent-header, .reagent-toolbar, .reagent-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.reagent-header input { width: min(100%, 20rem); }
+.reagent-toolbar, .reagent-footer { margin-top: 0.65rem; }
+.reagent-categories { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.reagent-categories .button, .reagent-footer .button { min-height: 2rem; }
+.reagent-categories [aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
 
 .reagent-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
   gap: 0.4rem;
-  max-height: 15rem;
+  max-height: 11rem;
   overflow: auto;
-  padding: 0.25rem;
+  margin-top: 0.4rem;
+  padding: 0.3rem;
+  scroll-padding: 0.3rem;
   overscroll-behavior: contain;
   scrollbar-color: var(--border-control) var(--soft);
 }
 
 .reagent-list:empty { display: none; }
 .reagent-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.35rem;
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
   min-width: 0;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 0.38rem;
-  background: var(--soft);
+  min-height: 3.25rem;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  line-height: 1.25;
 }
-.reagent-name { display: grid; min-width: 0; font-size: 0.82rem; overflow-wrap: anywhere; }
-.reagent-formula, .product { font-family: var(--numeric-font); }
-.reagent-list .reagent-add { min-height: 2rem; padding: 0.3rem 0.5rem; flex-shrink: 0; }
+.reagent-name { font-size: 0.76rem; font-weight: 400; color: var(--muted); }
+.reagent-formula { font-weight: 400; font-size: 1.04rem; }
 
 .form-actions { display: flex; gap: 0.55rem; margin-top: 0.85rem; }
 .form-actions .button { min-height: 2.8rem; }
@@ -336,11 +348,19 @@ textarea { resize: vertical; }
 .eq, .equation, .ionic, .ionic-equation {
   padding-block: 0.5rem;
   color: var(--accent-dark);
-  font-family: var(--numeric-font);
   white-space: normal;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
+
+.eq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; }
+.equation-line { font-size: 1.15rem; line-height: 1.4; max-width: 100%; }
+.equation-term, .equation-connector {
+  display: inline-block;
+  white-space: nowrap;
+}
+.equation-connector { min-width: 1.45em; text-align: center; }
+.equation-condition { display: block; font-size: 0.72em; line-height: 1.05; }
+:is(.equation-line, .reagent-formula, .product) :is(sub, sup) { font-size: 0.72em; line-height: 0; }
 
 .results table { width: 100%; border-collapse: collapse; }
 .results :is(th, td) { padding: 0.42rem; text-align: start; border-bottom: 1px solid var(--line); }
@@ -367,7 +387,7 @@ textarea { resize: vertical; }
   padding-inline: 0.55rem;
   background: var(--soft);
 }
-.ionic .lead { color: var(--muted); font: 0.76rem system-ui, sans-serif; }
+.ionic .lead { color: var(--muted); font-size: 0.76rem; }
 
 #history-list { display: grid; gap: 0.4rem; margin-top: 0.55rem; }
 #history-list button { text-align: start; }

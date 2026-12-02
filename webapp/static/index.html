@@ -21,6 +21,23 @@
       <p>输入一种或多种物质，查看可能的产物和反应方程式。</p>
     </div>
 
+    <section class="panel reagent-bar" id="reagent-library" aria-labelledby="reagent-heading">
+      <div class="reagent-header">
+        <h2 id="reagent-heading">试剂库</h2>
+        <input id="reagent-search" type="search" aria-label="搜索试剂名称或化学式"
+          placeholder="搜索名称或化学式" autocomplete="off">
+      </div>
+      <div class="reagent-toolbar">
+        <div class="reagent-categories" id="reagent-categories" role="group" aria-label="试剂类别"></div>
+        <p class="hint" id="reagent-count" role="status">正在加载试剂…</p>
+      </div>
+      <div class="reagent-list" id="reagent-list"></div>
+      <div class="reagent-footer">
+        <p class="hint" id="reagent-selection" role="status">点选试剂，填入下方物质清单。</p>
+        <button type="button" class="button button-outline" id="reagent-more" hidden>显示更多</button>
+      </div>
+    </section>
+
     <div class="workspace">
       <section class="panel input-panel" aria-labelledby="input-heading">
         <h2 id="input-heading">实验输入</h2>
@@ -40,16 +57,6 @@
             </label>
             <p class="hint" id="bulk-hint">用逗号、加号或换行分隔。</p>
             <button type="button" class="button button-outline" id="apply-bulk">添加到清单</button>
-          </details>
-
-          <details class="disclosure" id="reagent-library">
-            <summary>查找试剂</summary>
-            <label class="field library-field">
-              <span>名称或化学式</span>
-              <input id="reagent-search" type="search" placeholder="例如 氯化钠、NaCl" autocomplete="off">
-            </label>
-            <p class="hint" id="reagent-count" role="status"></p>
-            <div class="reagent-list" id="reagent-list"></div>
           </details>
 
           <details class="disclosure" id="conditions">
