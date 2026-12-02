@@ -40,6 +40,11 @@
       "group": "Ba"
     },
     {
+      "formula": "Sr2+",
+      "charge": 2,
+      "group": "Sr"
+    },
+    {
       "formula": "Mg2+",
       "charge": 2,
       "group": "Mg"
@@ -216,6 +221,13 @@
       "color": "橙色"
     },
     {
+      "formula": "CrO4^2-",
+      "charge": -2,
+      "group": "CrO4",
+      "polyatomic": true,
+      "color": "黄色"
+    },
+    {
       "formula": "SCN-",
       "charge": -1,
       "group": "SCN",
@@ -371,7 +383,8 @@
     "H2C2O4": "weak_acid",
     "C2H2": "gas",
     "SiH4": "gas",
-    "HAlO2": "weak_acid"
+    "HAlO2": "weak_acid",
+    "HNO2": "weak_acid"
   },
   "strong_acids": [
     "HCl",
@@ -379,7 +392,13 @@
     "HI",
     "HNO3",
     "H2SO4",
-    "HClO4"
+    "HClO4",
+    "HClO3",
+    "HBrO3",
+    "HIO3",
+    "HMnO4",
+    "H2Cr2O7",
+    "HSCN"
   ],
   "strong_bases": [
     "NaOH",
@@ -437,7 +456,8 @@
     "H2S2O3",
     "HCOOH",
     "C6H5COOH",
-    "H2C2O4"
+    "H2C2O4",
+    "HNO2"
   ],
   "strong_acid_anions": [
     "Cl-",
@@ -474,7 +494,13 @@
     "HCOO-": "HCOOH",
     "C6H5COO-": "C6H5COOH",
     "C2O4^2-": "H2C2O4",
-    "AlO2-": "HAlO2"
+    "AlO2-": "HAlO2",
+    "NO2-": "HNO2",
+    "ClO3-": "HClO3",
+    "BrO3-": "HBrO3",
+    "IO3-": "HIO3",
+    "MnO4-": "HMnO4",
+    "Cr2O7^2-": "H2Cr2O7"
   },
   "cation_to_base": {
     "NH4+": "NH3·H2O"
@@ -515,12 +541,11 @@
         "Na+": "soluble",
         "K+": "soluble",
         "Ba2+": "soluble",
+        "Sr2+": "soluble",
         "Ca2+": "slightly",
         "NH4+": "soluble",
         "Li+": "soluble",
-        "Pb2+": "insoluble",
-        "Cs+": "soluble",
-        "Rb+": "soluble"
+        "Pb2+": "insoluble"
       }
     },
     "Cl-": {
@@ -540,7 +565,8 @@
       "default": "soluble",
       "exceptions": {
         "Ag+": "insoluble",
-        "Pb2+": "insoluble"
+        "Pb2+": "insoluble",
+        "Hg2+": "insoluble"
       }
     },
     "F-": {
@@ -548,7 +574,13 @@
       "exceptions": {
         "Ca2+": "insoluble",
         "Mg2+": "insoluble",
-        "Li+": "insoluble"
+        "Li+": "slightly",
+        "Pb2+": "insoluble",
+        "Sr2+": "insoluble",
+        "Ba2+": "slightly",
+        "Al3+": "slightly",
+        "Fe3+": "slightly",
+        "Cr3+": "slightly"
       }
     },
     "NO3-": {
@@ -559,6 +591,7 @@
       "default": "soluble",
       "exceptions": {
         "Ba2+": "insoluble",
+        "Sr2+": "insoluble",
         "Ca2+": "slightly",
         "Ag+": "slightly",
         "Pb2+": "insoluble"
@@ -569,7 +602,8 @@
       "exceptions": {
         "Na+": "soluble",
         "K+": "soluble",
-        "NH4+": "soluble"
+        "NH4+": "soluble",
+        "Li+": "soluble"
       }
     },
     "CO3^2-": {
@@ -578,7 +612,8 @@
         "Na+": "soluble",
         "K+": "soluble",
         "NH4+": "soluble",
-        "Li+": "slightly"
+        "Li+": "slightly",
+        "Mg2+": "slightly"
       }
     },
     "HCO3-": {
@@ -597,7 +632,8 @@
         "NH4+": "soluble",
         "Ba2+": "soluble",
         "Ca2+": "soluble",
-        "Pb2+": "insoluble"
+        "Pb2+": "insoluble",
+        "Li+": "soluble"
       }
     },
     "HS-": {
@@ -629,7 +665,7 @@
       "exceptions": {
         "Na+": "soluble",
         "K+": "soluble",
-        "Li+": "soluble",
+        "Li+": "insoluble",
         "NH4+": "soluble"
       }
     },
@@ -649,7 +685,8 @@
     "SCN-": {
       "default": "soluble",
       "exceptions": {
-        "Ag+": "insoluble"
+        "Ag+": "insoluble",
+        "Hg2+": "insoluble"
       }
     },
     "ZnO2^2-": {
@@ -662,7 +699,10 @@
     },
     "S2O3^2-": {
       "default": "soluble",
-      "exceptions": {}
+      "exceptions": {
+        "Ag+": "insoluble",
+        "Pb2+": "insoluble"
+      }
     },
     "BrO-": {
       "default": "soluble",
@@ -680,10 +720,10 @@
       "default": "insoluble",
       "exceptions": {
         "Na+": "soluble",
-        "K+": "soluble"
+        "K+": "soluble",
+        "Li+": "insoluble"
       }
     },
-    "Sn4+": {},
     "HSO4-": {
       "default": "soluble",
       "exceptions": {}
@@ -707,6 +747,40 @@
         "K+": "soluble",
         "NH4+": "soluble",
         "Li+": "soluble"
+      }
+    },
+    "NO2-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "slightly"
+      }
+    },
+    "BrO3-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "slightly",
+        "Ba2+": "slightly",
+        "Pb2+": "slightly"
+      }
+    },
+    "IO3-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "insoluble",
+        "Ba2+": "insoluble",
+        "Pb2+": "insoluble",
+        "Hg2+": "insoluble",
+        "Ca2+": "slightly"
+      }
+    },
+    "CrO4^2-": {
+      "default": "soluble",
+      "exceptions": {
+        "Ag+": "insoluble",
+        "Ba2+": "insoluble",
+        "Pb2+": "insoluble",
+        "Hg2+": "insoluble",
+        "Ca2+": "slightly"
       }
     }
   },
@@ -6906,7 +6980,8 @@
     "ClO-": 7.5,
     "BrO-": 8.6,
     "SiO3^2-": 9.8,
-    "IO-": 10.6
+    "IO-": 10.6,
+    "NO2-": 3.3
   },
   "weak_acid_donors": {
     "CH3COOH": {
@@ -6965,6 +7040,12 @@
       ],
       "normal_anion": "SO3^2-",
       "acid_anion": "HSO3-"
+    },
+    "HNO2": {
+      "pka": [
+        3.3
+      ],
+      "normal_anion": "NO2-"
     }
   },
   "anion_first_salts": [
@@ -7021,7 +7102,15 @@
     "PbI2": 7.1e-09,
     "CuCO3": 2.5e-10,
     "ZnCO3": 1.4e-11,
-    "MnS": 2.5e-13
+    "MnS": 2.5e-13,
+    "AgIO3": 3e-08,
+    "Ba(IO3)2": 1.5e-09,
+    "Pb(IO3)2": 2.5e-13,
+    "Li2CO3": 0.00082,
+    "Li3PO4": 2.4e-11,
+    "PbF2": 3.3e-08,
+    "HgI2": 2.9e-29,
+    "Ag2S2O3": 1e-13
   },
   "binary_hydrolysis": {
     "CaC2": {
@@ -7117,6 +7206,7 @@
     "oxide": [
       "Ca",
       "Ba",
+      "Sr",
       "Mg",
       "Al",
       "Zn",
@@ -7308,5 +7398,14 @@
   "acid_only_reductants": [
     "Cl-",
     "Br-"
-  ]
+  ],
+  "always_soluble_cations": [
+    "Na+",
+    "K+",
+    "Rb+",
+    "Cs+",
+    "NH4+"
+  ],
+  "always_soluble_exempt_anions": [],
+  "coexistence_redox_rank_max": 4.0
 }

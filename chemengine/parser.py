@@ -113,18 +113,28 @@ def _comp_sub(a: Composition, b: Composition, times: int) -> Composition | None:
 class FormulaParser:
     """化学式 -> Substance。离子拆分通过"组成匹配"自动完成。"""
 
-    def __init__(self, kb: KnowledgeBase) -> None:
-        self.kb = kb
-
     # 常见的非规范书写：NH3H2O / NH3.H2O 都是一水合氨（弱碱），不能拆成 NH4+ + OH- 的强碱
     _ALIASES = {"NH3H2O": "NH3·H2O", "NH3.H2O": "NH3·H2O", "NH4OH": "NH3·H2O"}
 
+    def __init__(self, kb: KnowledgeBase) -> None:
+        self.kb = kb
+        self._cache: dict[str, Substance] = {}
+
+    def canonical(self, formula: str) -> str:
+        """别名归一化为知识库中的规范写法（NH4OH -> NH3·H2O）。"""
+        return self._ALIASES.get(formula.strip(), formula.strip())
+
     def parse(self, formula: str) -> Substance:
-        formula = formula.strip()
-        formula = self._ALIASES.get(formula, formula)
+        formula = self.canonical(formula)
+        # 反应网络会对同一化学式反复解析（多步推理里上千次）；
+        # Substance 解析后只读，缓存共享安全。
+        cached = self._cache.get(formula)
+        if cached is not None:
+            return cached
         comp = parse_formula(formula)
         sub = Substance(formula=formula, composition=comp)
         self._classify_and_split(sub)
+        self._cache[formula] = sub
         return sub
 
     # ------------------------------------------------------------------

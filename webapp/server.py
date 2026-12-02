@@ -76,9 +76,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
         except Exception as exc:  # noqa: BLE001
-            self._json({"error": f"{type(exc).__name__}: {exc}"}, 200)
+            self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
             return
-        self._json(result)
+        # 请求本身不合法（字段类型错误、计量比写错）用 400 明确区分，不要一律 200
+        self._json(result, 400 if isinstance(result, dict) and "error" in result else 200)
 
     _predict = staticmethod(predict)
     _decompose = staticmethod(decompose)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from chemengine import ReactionEngine
 from chemengine.models import Equation, ReactionResult
@@ -71,38 +72,66 @@ def _result(r: ReactionResult) -> dict:
     }
 
 
+def _text(value) -> str:
+    """请求字段一律按字符串处理：数字、列表等非字符串不该让引擎抛 AttributeError。"""
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value.strip()
+    raise ValueError(f"字段应为字符串，收到 {type(value).__name__}")
+
+
+RATIO_RE = re.compile(r"^\s*[0-9]+\s*:\s*[0-9]+\s*$")
+
+
 def predict(p: dict) -> dict:
-    a = (p.get("a") or "").strip()
-    b = (p.get("b") or "").strip()
+    try:
+        return _predict(p)
+    except ValueError as exc:      # 字段类型/格式不对：返回可读错误，不抛给调用方
+        return {"error": str(exc)}
+
+
+def _predict(p: dict) -> dict:
+    a = _text(p.get("a"))
+    b = _text(p.get("b"))
     if not a or not b:
         return {"error": "请填写两种反应物"}
-    extra = [x.strip() for x in (p.get("extra") or []) if x and x.strip()]
+    extra = [_text(x) for x in (p.get("extra") or []) if _text(x)]
     concentration = {}
     for sub, val in (p.get("concentration") or {}).items():
-        sub = (sub or "").strip()
+        sub = _text(sub)
         if sub and val in ("浓", "稀"):
             concentration[sub] = val
     amounts = {}
     for sub, val in (p.get("amounts") or {}).items():
-        sub = (sub or "").strip()
+        sub = _text(sub)
         if sub and val in ("过量", "少量"):
             amounts[sub] = val
+    ratio = _text(p.get("ratio"))
+    if ratio and not RATIO_RE.match(ratio):
+        # 形如 "2:" 的半截比例不能静默吞掉：它会让条件分支失效
+        return {"error": f"计量比格式应为 整数:整数 ，收到 {ratio!r}"}
+    temperature = _text(p.get("temperature")) or None
+    medium = _text(p.get("medium")) or None
     if extra:
-        # 三种及以上反应物：用量/比例不参与，只传温度、介质与浓度
+        # 三种及以上反应物：温度、介质、浓度、用量与计量比都要传下去，
+        # 否则网页上填的用量在多反应物分支里会被静默丢弃。
         r = engine.predict_many(
             [a, b, *extra],
-            temperature=(p.get("temperature") or "").strip() or None,
-            medium=(p.get("medium") or "").strip() or None,
+            temperature=temperature,
+            medium=medium,
             concentration=concentration or None,
+            amounts=amounts or None,
+            ratio=ratio or None,
         )
     else:
         r = engine.predict(
             a, b,
-            temperature=(p.get("temperature") or "").strip() or None,
-            medium=(p.get("medium") or "").strip() or None,
+            temperature=temperature,
+            medium=medium,
             concentration=concentration or None,
             amounts=amounts or None,
-            ratio=(p.get("ratio") or "").strip() or None,
+            ratio=ratio or None,
         )
     out = _result(r)
     out["query"] = {"a": a, "b": b, "extra": extra}

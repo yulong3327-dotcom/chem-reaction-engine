@@ -399,8 +399,12 @@ async function loadExamples(){
       if (MODE === "react"){
         $("a").value = ex.a; $("b").value = ex.b; $("c").value = ex.c || "";
         TEMP = ex.temperature || "";
+        // 示例未指定介质时必须回到默认水溶液，否则会沿用上一次手动选择的介质
+        MEDIUM = ex.medium || "水溶液";
         document.querySelectorAll("#temp-chips .chip").forEach(c =>
           c.classList.toggle("on", c.dataset.v === TEMP));
+        document.querySelectorAll("#medium-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === MEDIUM));
         $("conc-a").value = (ex.concentration || {})[ex.a] || "";
         $("conc-b").value = (ex.concentration || {})[ex.b] || "";
         $("amt-a").value = (ex.amounts || {})[ex.a] || "";
@@ -551,7 +555,8 @@ async function runDecompose(){
     const data = await request("decompose",
       {formula, temperature: DTEMP, condition: DCOND});
     renderResult(data);
-    if (data.can_react) remember(`${formula} 分解`, {mode:"decompose", formula, temperature: DTEMP});
+    if (data.can_react) remember(`${formula} 分解`, {mode:"decompose", formula,
+                                                  temperature: DTEMP, condition: DCOND});
   } catch (error) {
     renderResult({error: error.message});
   } finally {
@@ -587,7 +592,13 @@ function renderHistory(){
       const p = item.payload;
       if (p.mode === "decompose"){
         document.querySelector('.tab[data-mode="decompose"]').click();
-        $("dformula").value = p.formula; DTEMP = p.temperature || ""; runDecompose();
+        $("dformula").value = p.formula;
+        DTEMP = p.temperature || ""; DCOND = p.condition || "";
+        document.querySelectorAll("#dtemp-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === DTEMP));
+        document.querySelectorAll("#dcond-chips .chip").forEach(c =>
+          c.classList.toggle("on", c.dataset.v === DCOND));
+        runDecompose();
       } else {
         document.querySelector('.tab[data-mode="react"]').click();
         $("a").value = p.a; $("b").value = p.b; $("c").value = (p.extra || []).join(", ");

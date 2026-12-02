@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .models import Condition, Equation, ReactionBranch, TEMP_ROOM
+from .models import AMOUNT_EXCESS, Condition, Equation, ReactionBranch, TEMP_ROOM
 
 if TYPE_CHECKING:  # pragma: no cover
     from .engine import ReactionEngine
@@ -95,36 +95,65 @@ class ReactionNetwork:
     def solve_with_spectators(self, reactants: list[str]) -> ReactionBranch | None:
         """部分反应物完全不参与反应时（KNO3 + FeCl3 + Zn 中的 KNO3），对其余反应物求解。
 
-        被排除的物质必须与其他反应物、水以及求解所得的全部产物都不反应，
-        结果中注明它是旁观物质。
+        判定为旁观的条件是"与其余反应物、水都不反应"，可以一次去掉多个
+        （KOH + HBr + NaNO3 + NaCl 里的两种盐）；不是逐个试错。
+        被排除的物质必须与求解所得的全部产物也不反应。
         """
         targets = [f for f in dict.fromkeys(reactants) if f != "H2O"]
-        if len(targets) < 3:
+        if len(reactants) < 3 or len(targets) < 1:
             return None
+        inert: list[str] = []
         for idle in targets:
-            # 只有知识库能完整判断其反应性的物质（离子化合物、单质、已收录分子）才能判为旁观；
-            # 未收录的有机物等"不认识"不等于"不反应"
             sub = self._sub(idle)
-            if sub is None or (not sub.is_ionic and sub.category not in ("element", "water")
-                               and idle not in self.kb.molecular_substances):
+            # 只有知识库能完整判断其反应性的物质才能判为旁观；
+            # 未收录的有机物等"不认识"不等于"不反应"，整组退回
+            if not self._knowable(idle, sub):
+                return None
+            if (sub.category == "element" and len(sub.composition) == 1
+                    and idle not in self.kb.metal_activity and idle not in self.kb.gases):
+                return None
+            if any(self._step(idle, other) is not None for other in targets if other != idle):
                 continue
-            if sub.category == "element" and len(sub.composition) == 1                     and idle not in self.kb.metal_activity and idle not in self.kb.gases:
+            if self._step(idle, "H2O") is not None:
                 continue
-            rest = [t for t in targets if t != idle]
-            if any(self._step(idle, x) is not None for x in rest + ["H2O"]):
-                continue
+            inert.append(idle)
+        if not inert or len(inert) == len(targets):
+            return None
+        rest = [f for f in targets if f not in inert]
+        br: ReactionBranch | None
+        if len(rest) == 1 and "H2O" in reactants:
+            # 剩下唯一的反应物只是"与水反应"（CaO + H2O + KNO3）
+            eq = self._step(rest[0], "H2O")
+            br = self._finish(rest, [eq]) if eq is not None else None
+        elif len(rest) >= 2:
             self._expansions = 0
             br = self._dfs(rest, [], set())
-            if br is None:
-                continue
-            final = br.overall or br.steps[-1]
-            if any(self._step(idle, p) is not None for p in final.product_dict()):
-                continue
-            note = f"{idle} 不参与反应（与体系中其他物质及生成物均不反应，作旁观物质）"
-            final.notes = list(final.notes) + [note]
-            br.description = note
-            return br
-        return None
+        else:
+            br = None
+        if br is None:
+            return None
+        final = br.overall or br.steps[-1]
+        if any(self._step(idle, p) is not None
+               for idle in inert for p in final.product_dict()):
+            return None
+        note = (f"{'、'.join(inert)} 不参与反应（与体系中其他物质及生成物均不反应，作旁观物质）")
+        final.notes = list(final.notes) + [note]
+        br.description = note
+        return br
+
+    def _knowable(self, formula: str, sub) -> bool:
+        """知识库能否对该物质的反应性下结论（不认识就不能判旁观）。"""
+        if sub is None:
+            return False
+        if sub.is_ionic or sub.category in ("element", "water"):
+            return True
+        kb = self.kb
+        return (formula in kb.molecular_substances
+                or formula in kb.acidic_oxides
+                or formula in kb.basic_oxides
+                or formula in kb.amphoteric_oxides
+                or formula in kb.reducible_oxides
+                or formula in kb.gases)
 
     def _is_acid(self, s) -> bool:
         return (s.category in ("acid", "weak_acid")
@@ -254,13 +283,17 @@ class ReactionNetwork:
         steps = list(steps)
         if self._futile(steps):
             return None
+        # 被显式标为过量的反应物必须真的过量：它不能停在"已经被消耗的产物"上，
+        # 例如 N08/N10 里过量盐酸不会让 Mg(OH)2、Fe(OH)3 留在最终产物中。
+        excess = {t for t in targets if self.cond.amount_of(t) == AMOUNT_EXCESS}
         for _ in range(_MAX_SETTLE + 1):
             overall = self._overall(steps, targets)
             if overall is None:
                 return None
-            if not all(t in overall.reactant_dict() for t in targets):
-                return None
-            pair = self._incompatible_pair(list(overall.product_dict()))
+            products = list(overall.product_dict())
+            pair = self._incompatible_pair(products)
+            if pair is None:
+                pair = self._excess_conflict(products, excess)
             if pair is None:
                 if len(steps) == 1:
                     return ReactionBranch(steps=steps)
@@ -269,7 +302,63 @@ class ReactionNetwork:
             if eq is None or len(steps) >= len(targets) + _MAX_SETTLE:
                 return None
             steps.append(eq)
+            if self._futile(steps):
+                return None
         return None
+
+    def _excess_conflict(self, products: list[str],
+                         excess: set[str]) -> tuple[str, str] | None:
+        """总式产物中仍会被过量反应物消耗的一种（过量盐酸溶解 Mg(OH)2）。"""
+        if not excess:
+            return None
+        for p in products:
+            if p == "H2O" or self._gaseous(p):
+                continue
+            for x in excess:
+                if p != x and self._step(p, x) is not None:
+                    return p, x
+        return None
+
+    def _overall_linear(self, steps: list[Equation], vecs, species, targets,
+                        zero_allowed: bool) -> Equation | None:
+        """把各步系数当作有理数未知量，求"中间体净变化为 0"的唯一方向。"""
+        from collections import Counter
+        from fractions import Fraction
+        from .balancer import _nullspace_1d, _to_min_integers
+
+        # 只有"会被后续步骤消耗的中间体"需要净变为 0；最终产物只出现在产物侧，不受约束
+        consumed = {f for st in steps for f in st.reactant_dict()}
+        rows_species = [f for f in species
+                        if f not in targets and f != "H2O" and f in consumed]
+        matrix = [[Fraction(v.get(s, 0)) for v in vecs] for s in rows_species]
+        if not matrix:
+            return None
+        basis = _nullspace_1d(matrix, len(steps))
+        if basis is None:
+            return None
+        ks = _to_min_integers(basis)
+        if any(k <= 0 for k in ks):
+            return None
+        net: Counter = Counter()
+        for k, v in zip(ks, vecs):
+            for f, n in v.items():
+                net[f] += k * n
+        for t in targets:
+            if zero_allowed:
+                if net[t] > 0:
+                    return None
+            elif net[t] >= 0:
+                return None
+        if any(net[f] < 0 for f in rows_species):
+            return None
+        acc_r = Counter({f: -n for f, n in net.items() if n < 0})
+        acc_p = Counter({f: n for f, n in net.items() if n > 0})
+        if not acc_r or not acc_p:
+            return None
+        try:
+            return self.e._equation_from_counts(acc_r, acc_p, steps, self.cond)
+        except Exception:  # noqa: BLE001
+            return None
 
     def _overall(self, steps: list[Equation], targets: list[str] | None = None
                  ) -> Equation | None:
@@ -297,23 +386,62 @@ class ReactionNetwork:
             vecs.append(v)
         species = set().union(*vecs)
         produced = {f for st in steps for f in st.product_dict()}
-        best = None
-        for ks in iproduct(range(1, 7), repeat=len(steps)):
-            net = Counter()
-            for k, v in zip(ks, vecs):
+        participated = {f for st in steps for f in st.reactant_dict()}
+        zero_allowed = any(self.cond.amount_of(t) == AMOUNT_EXCESS for t in targets)
+
+        # 快速路径：把"中间体净变化为 0"当作精确等式，用有理数高斯消元求系数。
+        # 常见链式反应的零空间恰好一维，一步就能得到系数，不必枚举 6^k 种倍数
+        # （8 步时是 160 万种组合，占总耗时的大头）。
+        linear = self._overall_linear(steps, vecs, species, targets, zero_allowed)
+        if linear is not None:
+            return linear
+
+        # 回退路径：零空间不止一维时逐个枚举倍数，但带剪枝。
+        # 纯 itertools.product 在 8 步时是 160 万种组合；这里一旦某条中间体
+        # 变成负值且后续没有步骤能再生成它，整棵子树就不必展开。
+        n_steps = len(steps)
+        check_species = [f for f in species if f not in targets and f != "H2O"]
+        consumed = participated
+        suffix: list[set[str]] = [set() for _ in range(n_steps + 1)]
+        for i in range(n_steps - 1, -1, -1):
+            suffix[i] = suffix[i + 1] | {f for f, n in vecs[i].items() if n > 0}
+        best: tuple[tuple[int, int], Counter] | None = None
+
+        def search(i: int, net: Counter, total: int) -> None:
+            nonlocal best
+            # 已经找到"无残留"的解时，系数和只增不减，系数和更大的分支不可能更优
+            if best is not None and best[0][0] == 0 and total >= best[0][1]:
+                return
+            if i == n_steps:
+                if any(net[t] > 0 for t in targets):
+                    return
+                if zero_allowed:
+                    if any(net[t] == 0 and t not in consumed for t in targets):
+                        return
+                elif any(net[t] >= 0 for t in targets):
+                    return
+                if any(net[f] < 0 for f in check_species):
+                    return
+                leftover = sum(net[f] for f in produced
+                               if f not in targets and f != "H2O" and net[f] > 0
+                               and f in consumed)
+                key = (leftover, total)
+                if best is None or key < best[0]:
+                    best = (key, Counter(net))
+                return
+            v = vecs[i]
+            for k in range(1, 7):
+                nxt = Counter(net)
                 for f, n in v.items():
-                    net[f] += k * n
-            if any(net[t] >= 0 for t in targets):
-                continue
-            if any(net[f] < 0 for f in species
-                   if f not in targets and f != "H2O"):
-                continue
-            leftover = sum(net[f] for f in produced
-                           if f not in targets and f != "H2O" and net[f] > 0
-                           and any(f in st.reactant_dict() for st in steps))
-            key = (leftover, sum(ks))
-            if best is None or key < best[0]:
-                best = (key, net)
+                    nxt[f] += k * n
+                if any(nxt[t] > 0 for t in targets):
+                    continue
+                if any(nxt[f] < 0 and f not in suffix[i + 1] for f in check_species):
+                    continue
+                search(i + 1, nxt, total + k)
+
+        search(0, Counter(), 0)
+
         if best is None:
             return None
         net = best[1]

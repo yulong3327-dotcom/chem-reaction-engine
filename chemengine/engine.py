@@ -67,8 +67,19 @@ class ReactionEngine:
         # 支持 "浓HNO3"、"过量NaOH" 内联写法
         fa = strip_inline_markers(a, cond)
         fb = strip_inline_markers(b, cond)
+        # 别名统一到规范式，用量与浓度条件跟着迁移：否则 "过量NH4OH" 写的条件
+        # 对不上规则里的 NH3·H2O，配位溶解会被漏判。
+        if cond.amounts:
+            cond.amounts = {self.parser.canonical(k): v for k, v in cond.amounts.items()}
+        if cond.concentration:
+            cond.concentration = {self.parser.canonical(k): v
+                                  for k, v in cond.concentration.items()}
+        fa, fb = self.parser.canonical(fa), self.parser.canonical(fb)
         sub_a = self.parser.parse(fa)
         sub_b = self.parser.parse(fb)
+        invalid = self._invalid_inputs([fa, fb], cond)
+        if invalid:
+            return ReactionResult(can_react=False, reason=invalid)
 
         # --- 条件歧义枚举（目前针对特例表的浓/稀维度）
         cond_variants = self._enumerate_condition_branches(sub_a, sub_b, cond)
@@ -96,6 +107,8 @@ class ReactionEngine:
         temperature: str | None = None,
         medium: str | None = None,
         concentration: dict[str, str] | None = None,
+        amounts: dict[str, str] | None = None,
+        ratio: str | None = None,
     ) -> ReactionResult:
         """三种及以上反应物同时参与的反应（介质酸/碱参与的氧化还原、侯氏制碱等）。
 
@@ -114,9 +127,20 @@ class ReactionEngine:
             cond.medium = medium
         if concentration:
             cond.concentration.update(concentration)
+        if amounts:
+            cond.amounts.update(amounts)
+        if ratio:
+            cond.ratio = ratio
         formulas = [strip_inline_markers(f, cond) for f in reactants]
+        cond.amounts = {self.parser.canonical(k): v for k, v in cond.amounts.items()}
+        cond.concentration = {self.parser.canonical(k): v
+                              for k, v in cond.concentration.items()}
+        formulas = [self.parser.canonical(f) for f in formulas]
         subs = [self.parser.parse(f) for f in formulas]
         given = set(formulas)
+        invalid = self._invalid_inputs(formulas, cond)
+        if invalid:
+            return ReactionResult(can_react=False, reason=invalid)
 
         eq: Equation | _NoReaction | None = None
         cands = [s for s in self.kb.special_reactions
@@ -126,6 +150,8 @@ class ReactionEngine:
         cands.sort(key=lambda s: 0 if set(s.reactants) == given else 1)
         for s in cands:
             if s.temperature and cond.temperature not in s.temperature:
+                continue
+            if not self._medium_matches(s, cond):
                 continue
             if any(cond.concentration.get(k) != v for k, v in s.concentration.items()):
                 continue
@@ -150,6 +176,9 @@ class ReactionEngine:
                         precipitates=s.precipitates)
             except BalanceError:
                 continue      # 该条目在当前写法下无法配平，尝试其余条目/通用推理
+            if (cond.medium == MEDIUM_DRY and "H2O" in eq.reactant_dict()
+                    and "H2O" not in given):
+                continue      # 干燥介质不可能靠配平器自行补水；用户显式给出的水不算
             break
         if eq is None and cond.medium == MEDIUM_AQUEOUS:
             # 1) 第三方只提供酸/碱介质的氧化还原（Cu + KNO3 + H2SO4、KMnO4 + H2O2 + HCl）：
@@ -655,7 +684,7 @@ class ReactionEngine:
         # 比例 > 用量 > 普适：越具体的条件越先匹配
         candidates.sort(key=lambda s: (0 if s.ratio else 1, 0 if s.amounts else 1))
         for s in candidates:
-            if not _amount_ok(s):
+            if not _amount_ok(s) or not self._medium_matches(s, cond):
                 continue
             if s.ratio is not None and not self._ratio_matches(s, a.formula, cond.ratio):
                 continue
@@ -669,23 +698,53 @@ class ReactionEngine:
             if isinstance(products, dict):  # 铝酸盐书写模式切换
                 products = products[self.kb.aluminate_mode]
             extras = [f for f in s.reactants if f not in (a.formula, b.formula)]
-            if s.coeffs:
-                return self._explicit_equation(
-                    list(s.reactants), list(products), s.coeffs, cond,
-                    notes=list(s.notes), condition_label=s.condition_label,
-                    non_aqueous=s.non_aqueous,
-                    display_order=[a.formula, b.formula, *extras])
-            return self._make_equation(
-                [a.formula, b.formula, *extras], list(products), cond,
-                tier="special", notes=list(s.notes),
-                condition_label=s.condition_label, no_ionic=s.no_ionic,
-                non_aqueous=s.non_aqueous, precipitates=s.precipitates,
-            )
+            try:
+                if s.coeffs:
+                    eq = self._explicit_equation(
+                        list(s.reactants), list(products), s.coeffs, cond,
+                        notes=list(s.notes), condition_label=s.condition_label,
+                        non_aqueous=s.non_aqueous,
+                        display_order=[a.formula, b.formula, *extras])
+                else:
+                    eq = self._make_equation(
+                        [a.formula, b.formula, *extras], list(products), cond,
+                        tier="special", notes=list(s.notes),
+                        condition_label=s.condition_label, no_ionic=s.no_ionic,
+                        non_aqueous=s.non_aqueous, precipitates=s.precipitates,
+                    )
+            except BalanceError:
+                continue
+            # 干燥介质里不可能有"配平器自行补水"的反应：特例表排在干燥门控之前，
+            # 若不作此检查，NaAlO2 + CO2 在干燥条件下会被配平成水溶液反应。
+            # 只拦"水不是用户给定的反应物"，否则 CuSO4 + 5H2O = CuSO4·5H2O 这类
+            # 明确以水为反应物的特例会一并被误杀。
+            if (cond.medium == MEDIUM_DRY and "H2O" in eq.reactant_dict()
+                    and "H2O" not in pair):
+                continue
+            return eq
         if cond.ratio:
             combined = self._ratio_combination(a, b, cond)
             if combined is not None:
                 return combined
         return None
+
+    def _invalid_inputs(self, formulas: list[str], cond: Condition) -> str | None:
+        """反应物在当前介质中根本不能存在时给出原因（水溶液中的 Al2(CO3)3、FeI3）。"""
+        if any(f == "H2O" for f in formulas):
+            return None      # 遇水水解正是这类物质应有的反应（Al2S3 + H2O）
+        for f in formulas:
+            why = self._species_invalid_reason(f, cond)
+            if why is not None:
+                return why
+        return None
+
+    @staticmethod
+    def _medium_matches(entry, cond: Condition) -> bool:
+        """特例条目的介质门控：medium 未声明表示任意介质。"""
+        needed = getattr(entry, "medium", None)
+        if needed is None:
+            return True
+        return cond.medium == needed
 
     def _ratio_combination(
         self, a: Substance, b: Substance, cond: Condition
@@ -1361,10 +1420,26 @@ class ReactionEngine:
                 cat = other.cation
                 if cat is None:
                     continue
-                # 难溶碱（Al(OH)3、Fe(OH)3、Cu(OH)2 等）不吸收 CO2/SO2：
-                # 对应的弱酸盐不存在或会完全双水解
                 if self.kb.solubility(cat.formula, "OH-") == "insoluble":
-                    continue
+                    # 难溶碱（Al(OH)3、Fe(OH)3、Cu(OH)2 等）一般不吸收 CO2/SO2：
+                    # 对应的弱酸盐难溶、不会完全双水解。
+                    # 例外：碱土金属氢氧化物（Mg(OH)2）能与过量 CO2 生成可溶酸式盐，
+                    # 判据是"该阳离子的酸式盐可溶"，不是逐物质写死。
+                    acid_an = rule.get("acid_anion")
+                    if not (acid_an
+                            and cond.amount_of(oxide.formula) == AMOUNT_EXCESS
+                            and self.kb.solubility(cat.formula, acid_an) == "soluble"):
+                        continue
+                    salt = self._compose_salt(self.kb.ion(cat.formula), self.kb.ion(acid_an))
+                    try:
+                        return self._make_equation(
+                            [a.formula, b.formula], [salt], cond,
+                            tier="acidic_oxide",
+                            notes=[f"过量 {oxide.formula} 把难溶氢氧化物 {other.formula} "
+                                   f"转化为可溶酸式盐 {salt}"],
+                        )
+                    except BalanceError:
+                        continue
                 salt = self._compose_salt(self.kb.ion(cat.formula),
                                           self.kb.ion(rule["normal_anion"]))
                 try:
@@ -1372,6 +1447,23 @@ class ReactionEngine:
                         [a.formula, b.formula], [salt, "H2O"], cond,
                         tier="acidic_oxide",
                         notes=[f"酸性氧化物 {oxide.formula} 与碱反应生成正盐"],
+                    )
+                except BalanceError:
+                    continue
+            # 规则3：偏铝酸盐 + 酸性氧化物 -> Al(OH)3 + 正盐/酸式盐。
+            # 特例表只收了钠盐；钾、铷、铯的偏铝酸盐同一化学行为，按阳离子通用处理。
+            al_an = other.anion
+            if (al_an is not None and al_an.formula in ("AlO2-", "[Al(OH)4]-")
+                    and other.cation is not None and rule.get("acid_anion")
+                    and self.kb.solubility(other.cation.formula, rule["normal_anion"]) == "soluble"):
+                excess = cond.amount_of(oxide.formula) == AMOUNT_EXCESS
+                anion = rule["acid_anion"] if excess else rule["normal_anion"]
+                salt = self._compose_salt(self.kb.ion(other.cation.formula), self.kb.ion(anion))
+                try:
+                    return self._make_equation(
+                        [a.formula, b.formula], ["Al(OH)3", salt], cond,
+                        tier="acidic_oxide",
+                        notes=[f"{al_an.formula} 夺取 {oxide.formula} 形成的酸根，析出 Al(OH)3"],
                     )
                 except BalanceError:
                     continue
@@ -1828,7 +1920,14 @@ class ReactionEngine:
                 continue
             if not self._ions_available(salt, cond) or not self._ions_available(acid, cond):
                 continue
-            if cond.amount_of(acid.formula) != AMOUNT_LITTLE:
+            # 逐步转移的触发：酸被显式标注少量，或题设给出 1:1 计量比
+            # （1:1 意味着只有一半质子可用，K2CO3 + HBr 1:1 -> KHCO3 而不是放完 CO2）。
+            one_to_one = False
+            got = self._parse_ratio(cond.ratio)
+            if got is not None:
+                pair = got if salt is a else (got[1], got[0])
+                one_to_one = pair == (1, 1)
+            if cond.amount_of(acid.formula) != AMOUNT_LITTLE and not one_to_one:
                 continue
             an = salt.anion
             step = kb.proton_steps.get(an.formula)
@@ -2095,8 +2194,13 @@ class ReactionEngine:
                 continue
             normal = kb.ion("SO4^2-")
             # (1) 与弱酸盐：H+ 置换弱酸
+            #     难溶碳酸盐/亚硫酸盐/硫化物同样能被 H+ 溶解（CaCO3 + NaHSO4），
+            #     判据是"阴离子可被 H+ 质子化生成弱酸或气体"，而不是"原盐能否电离"。
             o_cat, o_an = other.cation, other.anion
-            if other.is_ionic and o_an is not None and self._ions_available(other, cond):
+            protonatable = (o_an is not None and o_an.formula in kb.proton_steps
+                            and other.formula not in kb.acid_insoluble_salts)
+            if (other.is_ionic and o_an is not None
+                    and (self._ions_available(other, cond) or protonatable)):
                 driven = self._metathesis_driver(kb.ion("H+"), o_an, cond)
                 if driven:
                     products = list(driven)
@@ -2294,6 +2398,8 @@ class ReactionEngine:
                     continue
             if kb.solubility(cat.formula, "OH-") != "insoluble":
                 continue
+            if kb.solubility(cat.formula, an.formula) != "soluble":
+                continue      # 氨水只能沉淀溶液中的金属离子；微溶固体（MgCO3）不被氨水转化
             hydroxy = self._compose_salt(kb.ion(cat.formula), kb.ion("OH-"))
             ammonium = self._compose_salt(kb.ion("NH4+"), kb.ion(an.formula))
             try:
@@ -2358,6 +2464,11 @@ class ReactionEngine:
         return pool
 
     def _ions_available(self, sub: Substance, cond: Condition) -> bool:
+        """该物质在水溶液中是否以自由离子大量存在——全引擎唯一的"可用性"判据。
+
+        反应规则（复分解/沉淀/氧化还原的粒子池）与离子方程式拆写都必须由这里裁决，
+        否则会出现"规则把它当离子用、离子式却写成分子"或反之的不一致。
+        """
         if cond.medium != MEDIUM_AQUEOUS or not sub.is_ionic:
             return False
         if sub.formula in self.kb.weak_electrolytes:
@@ -2365,7 +2476,37 @@ class ReactionEngine:
         cat, an = sub.cation, sub.anion
         if cat is None or an is None:
             return False
+        if cat.formula == "H+":
+            # 酸：只有强酸完全电离；未登记强弱的 H+ 盐不能默认为强酸
+            return sub.formula in self.kb.strong_acids
+        if an.formula == "OH-" and sub.formula in self.kb.strong_bases:
+            return True
+        # 自身离子不能共存的物质（Al2(CO3)3、FeI3）在水中不存在，更谈不上电离
+        if self.kb.coexistence_issue(cat.formula, an.formula):
+            return False
+        # 微溶物（MgCO3、CaSO4、PbCl2）能提供少量自由离子，足够参与 Ksp 驱动的转化；
+        # 但"由氨水沉淀"这类需要大量游离阳离子的模板另有更严的门控（见 _tier3_weak_base_precipitate）
+        if sub.formula in self.kb.strong_bases:
+            return True
         return self.kb.solubility(cat.formula, an.formula) in ("soluble", "slightly")
+
+    def _species_invalid_reason(self, formula: str, cond: Condition) -> str | None:
+        """水溶液中不能存在的物质（双水解或自身氧化还原）返回原因，否则 None。"""
+        if cond.medium != MEDIUM_AQUEOUS:
+            return None
+        try:
+            sub = self.parser.parse(formula)
+        except Exception:  # noqa: BLE001
+            return None
+        cat, an = sub.cation, sub.anion
+        if cat is None or an is None:
+            return None
+        issue = self.kb.coexistence_issue(cat.formula, an.formula)
+        if issue == "hydrolysis":
+            return f"{cat.formula} 与 {an.formula} 在水中完全双水解，{formula} 不能在水溶液中存在"
+        if issue == "redox":
+            return f"{cat.formula} 与 {an.formula} 会发生氧化还原，{formula} 不能在水溶液中存在"
+        return None
 
     def _compose_salt(self, cat: Ion, an: Ion) -> str:
         if cat.formula == "NH4+" and an.formula == "OH-":
@@ -2455,6 +2596,12 @@ class ReactionEngine:
             notes = [n for n in notes if "不稳定" not in n]
         if not final_products:
             raise BalanceError("产物与反应物相同")
+        if (tier != "special" and not non_aqueous and cond.medium == MEDIUM_AQUEOUS):
+            for p in final_products:
+                why = self._species_invalid_reason(p, cond)
+                if why is not None:
+                    # 装配出的盐在水中不能存在（Al2(CO3)3、FeI3）：该方案无效，交由其余规律
+                    raise BalanceError(f"产物不能在水溶液中存在：{why}")
 
         bal_r = bal_p = None
         last_err: BalanceError | None = None
@@ -2660,26 +2807,23 @@ class ReactionEngine:
     def _split_for_ionic(
         self, formula: str, cond: Condition
     ) -> list[tuple[str, int]] | None:
+        """离子方程式中是否拆写为离子。
+
+        以 _ions_available（全引擎唯一的可用性判据）为前提，再叠加教材书写惯例：
+        微溶盐（CaSO4、Ag2SO4）不拆，微溶强碱 Ca(OH)2 按澄清石灰水拆写。
+        """
         kb = self.kb
-        if formula in kb.weak_electrolytes or formula == "H2O":
+        if formula == "H2O":
             return None
         try:
             sub = self.parser.parse(formula)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return None
-        if not sub.is_ionic:
-            return None
-        if sub.category == "acid" and formula not in kb.strong_acids:
-            return None
-        if sub.category == "base" and formula not in kb.strong_bases:
+        if not self._ions_available(sub, cond):
             return None
         cat, an = sub.cation, sub.anion
-        if cat is None or an is None:
-            return None
-        sol = kb.solubility(cat.formula, an.formula)
-        if sub.category == "base" and formula in kb.strong_bases:
-            pass  # 澄清石灰水等按惯例拆写
-        elif sol != "soluble":
+        if (kb.solubility(cat.formula, an.formula) != "soluble"
+                and formula not in kb.strong_bases):
             return None
         return [(ion.formula, n) for ion, n in sub.ions]
 

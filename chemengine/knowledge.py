@@ -73,6 +73,7 @@ class SpecialReaction:
     ratio: str | None = None          # 计量比门控，如 "2:1"
     reason: str = ""
     precipitates: list[str] = field(default_factory=list)  # 强制标 ↓ 的析出物（如侯氏制碱 NaHCO3）
+    medium: str | None = None         # 介质门控：水溶液/熔融/干燥；None 表示任意介质
 
 
 class KnowledgeBase:
@@ -163,6 +164,17 @@ class KnowledgeBase:
         self.element_combination: dict[str, Any] = data.get("element_combination", {})
         self.nitrate_decomposition: dict[str, list[str]] = data.get("nitrate_decomposition", {})
         self.acid_only_reductants: set[str] = set(data.get("acid_only_reductants", []))
+        # 全表通行的溶解度规律：强碱金属阳离子/NH4+ 的盐、硝酸盐与含氧强酸盐一律可溶。
+        # 放在这里而不是散落在每条 solubility rule 的 exceptions 中，
+        # 否则新增一个阳离子（Rb+、Cs+）就会在 8 条规则里同时漏配，被判成难溶。
+        self.always_soluble_cations: set[str] = set(
+            data.get("always_soluble_cations", ["Na+", "K+", "Rb+", "Cs+", "NH4+"]))
+        self.always_soluble_exempt_anions: set[str] = set(
+            data.get("always_soluble_exempt_anions", []))
+        # "能否共存"里把氧化还原算作冲突的氧化剂强度门槛：只承认强氧化剂，
+        # 否则 Sn4+、Ag+ 这类弱氧化剂会与常见还原性阴离子被误判为不能共存
+        self.coexistence_redox_rank_max: float = float(
+            data.get("coexistence_redox_rank_max", 4.0))
 
         self.decomposition_reactions: list[dict[str, Any]] = data.get(
             "decomposition_reactions", [])
@@ -186,6 +198,7 @@ class KnowledgeBase:
                 ratio=e.get("ratio"),
                 reason=e.get("reason", ""),
                 precipitates=e.get("precipitates", []),
+                medium=e.get("medium"),
             )
             for e in data["special_reactions"]
         ]
@@ -259,11 +272,60 @@ class KnowledgeBase:
         return min(lst, key=lambda c: c.rank) if lst else None
 
     def solubility(self, cation: str, anion: str) -> str:
-        """返回 soluble / slightly / insoluble。"""
+        """返回 soluble / slightly / insoluble。
+
+        单一事实源：所有"能否溶于水/能否以离子存在"的判断都必须经由此方法。
+        两条全表通行的溶解度规律在加载表之上统一施加，避免逐条规则表各写一份例外：
+          - 强碱金属阳离子（K+、Na+、Rb+、Cs+）与 NH4+ 的盐一律可溶；
+          - 硝酸盐、氯酸盐、高氯酸盐、高锰酸盐一律可溶。
+        """
         rule = self.solubility_rules.get(anion)
         if rule is None:
             return "soluble"
+        if cation in self.always_soluble_cations and anion not in self.always_soluble_exempt_anions:
+            return "soluble"
         return rule.get("exceptions", {}).get(cation, rule["default"])
+
+    def coexistence_issue(self, cation: str, anion: str) -> str | None:
+        """阳离子与阴离子能否在同一份水溶液中大量共存。
+
+        返回 None 表示可以共存；否则返回不可共存的原因：
+          "hydrolysis"  完全双水解（Al3+/CO3^2- 等）
+          "redox"       相互氧化还原（Fe3+/I- 等）
+        与溶解度无关（CuS 是可共存的一对：Cu2+ 与 S2- 因溶解度太低而不共存，
+        那属于溶解度问题，由 solubility() 回答）。
+        """
+        if (cation, anion) in self.double_hydrolysis:
+            return "hydrolysis"
+        if self._redox_pair(cation, anion) or self._redox_pair(anion, cation):
+            return "redox"
+        return None
+
+    def _redox_pair(self, ox: str, red: str) -> bool:
+        """ox 在中性水溶液中能直接氧化 red。
+
+        与引擎氧化还原推理同一口径：需要额外介质（requires H+）或浓度门控的电对不算，
+        生成难溶物的组合按"沉淀优先"处理（除非登记在 redox_beats_precipitation）。"""
+        for oc in self.couples_by_ox(ox):
+            if not oc.ox_active or oc.requires or oc.acid_only:
+                continue
+            if oc.rank > self.coexistence_redox_rank_max:
+                continue      # 弱氧化剂与还原性阴离子可以共存（SnSO3、AgHSO3）
+            for rc in self.couples_by_red(red):
+                if not rc.red_active or rc.requires or oc.rank >= rc.rank:
+                    continue
+                if oc.red_in and rc.red not in oc.red_in:
+                    continue
+                if rc.ox_in and oc.ox not in rc.ox_in:
+                    continue
+                if rc.red in ((oc.conc or {}).get("when_red") or []):
+                    continue
+                if [oc.ox, rc.red] in self.redox_beats_precipitation:
+                    return True
+                if self.solubility(ox, red) == "insoluble" or self.solubility(red, ox) == "insoluble":
+                    continue
+                return True
+        return False
 
     def ion(self, formula: str) -> Ion:
         return self.ions[formula]
