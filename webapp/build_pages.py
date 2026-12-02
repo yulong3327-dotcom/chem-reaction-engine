@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import shutil
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -26,12 +27,6 @@ def build(output: Path, runtime: Path) -> None:
     (output / "runtime").mkdir(parents=True, exist_ok=True)
     for name in RUNTIME_FILES:
         shutil.copy2(runtime / name, output / "runtime" / name)
-    html = (STATIC / "index.html").read_text(encoding="utf-8")
-    html = html.replace(
-        "<!-- pages-runtime -->",
-        '<script src="./pages-runtime.js"></script>',
-    )
-    (output / "index.html").write_text(html, encoding="utf-8")
     for name in ("pages-runtime.js", "engine-worker.js", "app.css", "app.js", "reagents.json"):
         shutil.copy2(STATIC / name, output / name)
     files = (sorted((ROOT / "chemengine").glob("*.py"))
@@ -40,6 +35,17 @@ def build(output: Path, runtime: Path) -> None:
     with ZipFile(output / "chemengine.zip", "w", ZIP_DEFLATED) as archive:
         for path in files:
             archive.write(path, path.relative_to(ROOT).as_posix())
+    digest = hashlib.sha256()
+    for name in ("pages-runtime.js", "engine-worker.js", "chemengine.zip"):
+        digest.update((output / name).read_bytes())
+    revision = digest.hexdigest()[:12]
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    html = html.replace(
+        "<!-- pages-runtime -->",
+        f'<script src="./pages-runtime.js?v={revision}"></script>',
+    )
+    html = html.replace("./app.js", f"./app.js?v={revision}")
+    (output / "index.html").write_text(html, encoding="utf-8")
     (output / ".nojekyll").touch()
 
 

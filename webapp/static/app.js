@@ -243,8 +243,11 @@ form.addEventListener("submit", async event => {
   result.replaceChildren();
   result.setAttribute("aria-busy", "true");
   emptyResult.hidden = true;
-  status.textContent = "正在计算产物。首次加载可能需要几秒。";
+  status.textContent = window.chemReady ? "正在准备浏览器引擎…" : "正在计算产物…";
   try {
+    if (window.chemReady) await window.chemReady();
+    if (current !== activeRequest) return;
+    status.textContent = "正在计算产物…";
     const data = await request("predict_products", payload);
     if (current !== activeRequest) return;
     if (data.engine_version) $("engine-version").textContent = `引擎 V${data.engine_version}`;
