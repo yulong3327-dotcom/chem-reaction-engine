@@ -207,7 +207,7 @@ textarea { resize: vertical; }
 
 #bulk-hint { margin: 0.3rem 0 0.55rem; }
 .reagent-bar { margin-bottom: 1.25rem; }
-.reagent-header, .reagent-toolbar, .reagent-footer {
+.reagent-header, .reagent-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -215,9 +215,9 @@ textarea { resize: vertical; }
   gap: 0.5rem 1rem;
 }
 .reagent-header input { width: min(100%, 20rem); }
-.reagent-toolbar, .reagent-footer { margin-top: 0.65rem; }
+.reagent-toolbar, .reagent-selection { margin-top: 0.65rem; }
 .reagent-categories { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.reagent-categories .button, .reagent-footer .button { min-height: 2rem; }
+.reagent-categories .button { min-height: 2rem; }
 .reagent-categories [aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent);
@@ -228,8 +228,8 @@ textarea { resize: vertical; }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
   gap: 0.4rem;
-  max-height: 11rem;
-  overflow: auto;
+  max-block-size: clamp(11rem, 30vh, 18rem);
+  overflow-y: auto;
   margin-top: 0.4rem;
   padding: 0.3rem;
   scroll-padding: 0.3rem;
@@ -247,6 +247,7 @@ textarea { resize: vertical; }
   padding: 0.35rem 0.5rem;
   text-align: left;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .reagent-name { font-size: 0.76rem; font-weight: 400; color: var(--muted); }
 .reagent-formula { font-weight: 400; font-size: 1.04rem; }

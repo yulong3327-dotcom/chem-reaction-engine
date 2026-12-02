@@ -370,11 +370,8 @@ const reagentCategories = $("reagent-categories");
 const reagentList = $("reagent-list");
 const reagentCount = $("reagent-count");
 const reagentSelection = $("reagent-selection");
-const reagentMore = $("reagent-more");
-const reagentPageSize = 12;
 let reagents = [];
 let reagentCategory = "";
-let visibleReagents = reagentPageSize;
 
 function addReagent(entry) {
   let row = rows().find(candidate => !field(candidate, "formula").value.trim());
@@ -392,8 +389,10 @@ function addReagent(entry) {
 }
 
 function renderReagentCategories() {
-  const categories = ["", ...new Set(reagents.map(entry => entry.category).filter(Boolean))];
-  for (const category of categories) {
+  const categories = new Set(reagents.map(entry => entry.category));
+  const commonCategories = ["酸", "碱", "盐", "单质", "氧化物", "离子"];
+  const order = [...commonCategories.filter(category => categories.delete(category)), ...categories];
+  for (const category of ["", ...order]) {
     const button = node("button", "button button-outline", category || "全部");
     button.type = "button";
     button.setAttribute("aria-controls", "reagent-list");
@@ -403,9 +402,7 @@ function renderReagentCategories() {
       for (const filter of reagentCategories.children) {
         filter.setAttribute("aria-pressed", String(filter === button));
       }
-      visibleReagents = reagentPageSize;
       renderReagents();
-      reagentList.scrollTop = 0;
     };
     reagentCategories.append(button);
   }
@@ -415,37 +412,31 @@ function renderReagents() {
   const term = normalize(reagentSearch.value).toLowerCase();
   const matches = reagents.filter(entry =>
     (!reagentCategory || entry.category === reagentCategory) &&
-    [entry.name, entry.identifier, entry.formula].some(value => value && normalize(value).toLowerCase().includes(term))
+    [entry.name, entry.formula, ...(entry.aliases || [])]
+      .some(value => normalize(value).toLowerCase().includes(term))
   );
-  reagentList.replaceChildren();
+  const items = document.createDocumentFragment();
   reagentCount.textContent = term || reagentCategory ? `${matches.length} 条匹配` : `${reagents.length} 条试剂`;
-  for (const entry of matches.slice(0, visibleReagents)) {
+  for (const entry of matches) {
     const button = node("button", "reagent-item");
     button.type = "button";
     button.setAttribute("aria-label", `添加 ${entry.name}`);
     button.append(chemicalText(node("span", "reagent-formula"), entry.formula));
     button.append(node("span", "reagent-name", entry.name));
     button.onclick = () => addReagent(entry);
-    reagentList.append(button);
+    items.append(button);
   }
-  if (!matches.length) reagentList.append(node("p", "meta", "没有匹配的试剂。"));
-  reagentMore.hidden = matches.length <= visibleReagents;
+  if (!matches.length) items.append(node("p", "meta", "没有匹配的试剂。"));
+  reagentList.replaceChildren(items);
+  reagentList.scrollTop = 0;
 }
 
-reagentMore.addEventListener("click", () => {
-  const offset = visibleReagents;
-  visibleReagents += reagentPageSize;
-  renderReagents();
-  reagentList.children[offset]?.focus();
-});
 reagentSearch.addEventListener("input", () => {
-  visibleReagents = reagentPageSize;
   if (reagents.length) renderReagents();
-  reagentList.scrollTop = 0;
 });
 async function loadReagents() {
   try {
-    const response = await fetch("./reagents.json");
+    const response = await fetch(reagentList.dataset.catalog);
     if (!response.ok) throw new Error("试剂库暂时无法加载");
     ({materials: reagents} = await response.json());
     renderReagentCategories();

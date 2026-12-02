@@ -25,17 +25,15 @@
       <div class="reagent-header">
         <h2 id="reagent-heading">试剂库</h2>
         <input id="reagent-search" type="search" aria-label="搜索试剂名称或化学式"
-          placeholder="搜索名称或化学式" autocomplete="off">
+          placeholder="搜索名称或化学式" autocomplete="off" aria-controls="reagent-list">
       </div>
       <div class="reagent-toolbar">
         <div class="reagent-categories" id="reagent-categories" role="group" aria-label="试剂类别"></div>
         <p class="hint" id="reagent-count" role="status">正在加载试剂…</p>
       </div>
-      <div class="reagent-list" id="reagent-list"></div>
-      <div class="reagent-footer">
-        <p class="hint" id="reagent-selection" role="status">点选试剂，填入下方物质清单。</p>
-        <button type="button" class="button button-outline" id="reagent-more" hidden>显示更多</button>
-      </div>
+      <div class="reagent-list" id="reagent-list" data-catalog="./reagents.json"
+        role="group" aria-label="可滚动的试剂列表" tabindex="0"></div>
+      <p class="hint reagent-selection" id="reagent-selection" role="status">点选试剂，填入下方物质清单。</p>
     </section>
 
     <div class="workspace">

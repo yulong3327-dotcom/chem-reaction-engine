@@ -44,7 +44,7 @@ def build(output: Path, runtime: Path) -> None:
         "<!-- pages-runtime -->",
         f'<script src="./pages-runtime.js?v={revision}"></script>',
     )
-    for name in ("app.js", "app.css"):
+    for name in ("app.js", "app.css", "reagents.json"):
         asset_revision = hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
         html = html.replace(f"./{name}", f"./{name}?v={asset_revision}")
     (output / "index.html").write_text(html, encoding="utf-8")
