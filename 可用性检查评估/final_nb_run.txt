@@ -1,0 +1,299 @@
+== NB 规则 1021 条；职责外 100 条 {'SKIP_NONFORMULA': 18, 'SKIP_IONIZATION': 29, 'SKIP_ION': 25, 'SKIP_PHASE': 24, 'SKIP_FORMAT': 4}
+== 职责内 921 条：严格条件下通过 590（64.1%，其中完全一致 439）；放宽条件后 646（70.1%）
+   WRONG    30
+   NOREACT  227
+   UNKNOWN  18
+   INVALID  0
+   ERROR    0
+== 去重后反应物组合 747 组：通过 532（71.2%）  {'EXACT': 384, 'PASS_ALT': 26, 'UNKNOWN': 16, 'PASS': 122, 'WRONG': 12, 'NOREACT': 187}
+
+== 分组
+   有机         21/215  (10%)  {'EXACT': 16, 'PASS': 5, 'NOREACT': 194}
+   双反应物      397/434  (91%)  {'PASS_ALT': 49, 'EXACT': 336, 'UNKNOWN': 8, 'WRONG': 16, 'PASS': 12, 'NOREACT': 13}
+   单反应物       48/60   (80%)  {'UNKNOWN': 5, 'EXACT': 41, 'PASS_ALT': 7, 'NOREACT': 5, 'WRONG': 2}
+   离子方程式     139/166  (84%)  {'NOREACT': 13, 'PASS': 134, 'UNKNOWN': 2, 'WRONG': 12, 'EXACT': 5}
+   多反应物       41/46   (89%)  {'EXACT': 41, 'UNKNOWN': 3, 'NOREACT': 2}
+   NB 标记 fake=1 的规则：{'PASS': 2, 'EXACT': 8, 'WRONG': 2, 'NOREACT': 2, 'PASS_ALT': 1}
+== 无机（可解析）688 条：严格通过 569（82.7%），放宽后 625（90.8%）
+
+== 物质表 594 条：{'water': 1, '仅元素组成（未分类）': 195, 'element': 48, 'salt': 188, 'base': 14, 'gas': 8, 'oxide': 3, 'molecular': 1, 'weak_acid': 15, 'acid': 18, '无法解析': 99, 'weak_base': 1}
+   无法解析示例: ['O2，N2', '粗盐', 'C20H14O4%1&H2O%99', '饱和碳酸钠溶液', '饱和氯化钠溶液', '饱和碳酸氢钠溶液', 'NH3H2O%28&H2O%100', '海水', '干海带', '面粉', '红墨水', 'I2%0.008&H2O%99.992', 'NaCl%75&SiO2%5&CaCl2%0.5&MgCl2%1&Na2SO4%1', 'H2O2%30&H2O%70', '(C6H10O5)n%1&H2O%99', '(C6H10O5)n', 'AmBpO2p·nH2O', 'Cl2%3.5&H2O%96.5', 'Br2%1.2&H2O%98.8', 'C20H19N3%1&H2O%99.9']
+
+== 失败明细（-v 显示全部）
+   nb-rxn-0008 UNKNOWN   (C₆H₁₀O₅)n(l) + H₂O(l) + H₂SO₄(l) → C₆H₁₂O₆(葡萄糖)(l) + H₂SO₄(l) [H2SO4(稀)-△] | 无法解析: (C6H10O5)n
+   nb-rxn-0010 UNKNOWN   (C₆H₁₀O₅)n(纤维素)(s) + H₂O(l) + H₂SO₄(l) → C₆H₁₂O₆(葡萄糖)(s) + H₂SO₄(l) [H2SO4(浓)] | 无法解析: (C6H10O5)n
+   nb-rxn-0011 UNKNOWN   (C₆H₁₀O₅)n(纤维素)(s) + H₂SO₄(l) → C₆H₁₀O₅(l) + H₂SO₄(l) [H2SO4(浓)] | 无法解析: (C6H10O5)n
+   nb-rxn-0021 WRONG     3Ag₂S(s) + 8HNO₃(l) → 6AgNO₃(l) + 2NO(g) + 3S(s) + 4H₂O(l) [] | 预测=Ag++AgNO3+H2O+H2SO4+NO2+SO42-
+   nb-rxn-0023 NOREACT   Ag(NH₃)₂Cl(l) + 2H⁺ → AgCl(s) + 2NH₄⁺ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0056 NOREACT   Al³⁺ + 3H₂O(l) → Al(OH)₃(s) + 3H⁺ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0133 NOREACT   Ba²⁺ + 2HCO₃⁻ → ? Ba(HCO₃)₂(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0137 NOREACT   2B(OCH₃)₃(g) + 9O₂(g) → B₂O₃(s) + 6CO₂(g) + 9H₂O(g) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0138 NOREACT   2B(OC₂H₅)₃(g) + 18O₂(g) → B₂O₃(s) + 12CO₂(g) + 15H₂O(g) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0139 NOREACT   2B(OCH₃)₃(l) → B₂O₃(s) + 2CO₂(g) + 9H₂O(g) [点燃] | B(OCH3)3 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0140 NOREACT   2B(OC₂H₅)₃(l) → B₂O₃(s) + 12CO₂(g) + 15H₂O(g) [点燃] | B(OC2H5)3 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0150 NOREACT   C₁₂H₂₂O₁₁(l) + H₂SO₄(l) → 12C(s) + 11H₂O(l) + H₂SO₄(l) [H2SO4(浓)] | C12H22O11 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0151 NOREACT   C₁₂H₂₂O₁₁(s) + H₂SO₄(l) → 12C(s) + 11H₂O(l) + H₂SO₄(l) [H2SO4(浓)] | C12H22O11 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0152 NOREACT   C₁₂H₂₂O₁₁(熔融)(l) + 12O₂(g) → 12CO₂(g) + 11H₂O(g) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0153 NOREACT   C₁₂H₂₂O₁₁(熔融)(l) + 6O₂(g) → 12CO(g) + 11H₂O(g) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0154 NOREACT   C₁₂H₂₂O₁₁(熔融)(l) → 12C(s) + 11H₂O(g) [点燃] | C12H22O11 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0155 NOREACT   C₆H₁₂O₆(熔融)(l) + 6O₂(g) → 6CO₂(g) + 6H₂O(g) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0156 NOREACT   C₆H₁₂O₆(熔融)(l) + 3O₂(g) → 6CO(g) + 6H₂O(g) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0157 NOREACT   C₆H₁₂O₆(熔融)(l) → 6C(s) + 6H₂O(g) [点燃] | C6H12O6 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0180 NOREACT   CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0207 WRONG     Cu₂S(s) + 8HNO₃(l) → Cu(NO₃)₂(l) + CuSO₄(l) + 2NO(g) + 4NO₂(g) + 4H₂O(l) [] | 预测=Cu(NO3)2+Cu2++H2O+H2SO4+NO+SO42-
+   nb-rxn-0213 NOREACT   CuO(s) + 2CH₃COOH(l) → (CH₃COO)₂Cu(l) + H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0223 NOREACT   C₂₀H₁₄O₄(l) + H₂O(l) → C₂₀H₁₅O₅(l) + H₂O(l) [] | C20H14O4 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0224 NOREACT   C₂₀H₁₅O₅(l) + H₂O(l) → C₂₀H₁₄O₄(l) + H₂O(l) [] | C20H15O5 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0226 NOREACT   2CH₃COOH(l) + Mg(s) → (CH₃COO)₂Mg(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0227 NOREACT   Cr₂O₇²⁻ + H₂O(l) ⇌ 2CrO₄²⁻ + 2H⁺ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0228 NOREACT   2CrO₄²⁻ + 2H⁺ ⇌ Cr₂O₇²⁻ + H₂O(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0233 NOREACT   C₂₀H₁₉N₃(l) + H₂SO₃(l) → C₂₀H₁₉N₃·H₂SO₃(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0234 NOREACT   C₂₀H₁₉N₃·H₂SO₃(l) → C₂₀H₁₉N₃(l) + H₂SO₃(l) [△] | C20H19N3·H2SO3 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0236 NOREACT   C₂₀H₁₉N₃(l) + 0C(s) → C₂₀H₁₉N₃(C)₀(s) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0237 NOREACT   C₂₀H₁₉N₃(C)₀(s) → C₂₀H₁₉N₃(l) + 0C(s) [] | C20H19N3(C)0 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0245 NOREACT   CO₃²⁻ + H₂O(l) → HCO₃⁻ + OH⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0246 NOREACT   CH₃COO⁻ + H₂O(l) → CH₃COOH(l) + OH⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0254 NOREACT   C₁₂H₂₂O₁₁(l) + H₂O(l) + H₂SO₄(l) → C₆H₁₂O₆(葡萄糖)(l) + C₆H₁₂O₆(果糖)(l) + H₂SO₄(l) [H2SO4(稀)-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0255 NOREACT   C₂H₅OH(g) + CuO(s) → CH₃CHO(g) + Cu(s) + H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0256 NOREACT   C₂H₅OH(l) + CuO(s) → CH₃CHO(g) + Cu(s) + H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0257 NOREACT   2C₂H₅OH(l) + O₂(g) → 2CH₃CHO(l) + 2H₂O(l) [Cu-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0258 NOREACT   C₆H₁₂O₆(葡萄糖)(l) + 2Cu(OH)₂(s) + NaOH(l) → C₅H₁₁O₅COONa(l) + Cu₂O(s) + 3H₂O(l) [△] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0259 NOREACT   CH₃COOH(l) + C₂H₅OH(l) + H₂SO₄(l) ⇌ CH₃COOCH₂CH₃(l) + H₂O(l) + H₂SO₄(l) [H2SO4(浓)-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0260 NOREACT   CH₃COOCH₂CH₃(l) + NaOH(l) → CH₃COONa(l) + C₂H₅OH(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0267 UNKNOWN   5CH₂=CH₂(g) + 12KMnO₄(l) + 18H₂SO₄(l) → 10CO₂(g) + 6K₂SO₄(l) + 12MnSO₄(l) + 28H₂O(l) [] | 无法解析: CH2=CH2
+   nb-rxn-0268 NOREACT   C₂H₂(g) + 2KMnO₄(l) + 3H₂SO₄(l) → 2CO₂(g) + K₂SO₄(l) + 2MnSO₄(l) + 4H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0269 UNKNOWN   CH₂=CH₂(g) + Br₂(l) → CH₂BrCH₂Br(l) [] | 无法解析: CH2=CH2
+   nb-rxn-0270 UNKNOWN   CHBr=CHBr(l) + Br₂(l) → CHBr₂CHBr₂(l) [] | 无法解析: CHBr=CHBr
+   nb-rxn-0271 NOREACT   C₂H₂(g) + Br₂(l) → CHBr=CHBr(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0272 NOREACT   C₂H₂(g) + 2Br₂(l) → CHBr₂CHBr₂(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0273 NOREACT   5C₇H₈(l) + 6KMnO₄(l) + 9H₂SO₄(l) → 5C₆H₅COOH(l) + 3K₂SO₄(l) + 6MnSO₄(l) + 14H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0274 NOREACT   5C₂H₅OH(l) + 4KMnO₄(l) + 6H₂SO₄(l) → 5CH₃COOH(l) + 4MnSO₄(l) + 11H₂O(l) + 2K₂SO₄(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0275 NOREACT   CH₄(g) + Cl₂(g) → CH₃Cl(g) + HCl(g) [光照] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0276 NOREACT   CH₃Cl(g) + Cl₂(g) → CH₂Cl₂(l) + HCl(g) [光照] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0277 NOREACT   CH₂Cl₂(l) + Cl₂(g) → CHCl₃(l) + HCl(g) [光照] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0278 NOREACT   CHCl₃(l) + Cl₂(g) → CCl₄(l) + HCl(g) [光照] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0279 UNKNOWN   CH₂=CH₂(g) + 3O₂(g) → 2CO₂(g) + 2H₂O(g) [点燃] | 无法解析: CH2=CH2
+   nb-rxn-0280 NOREACT   2C₂H₂(g) + 5O₂(g) → 4CO₂(g) + 2H₂O(g) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0281 NOREACT   2C₆H₁₂O₆(葡萄糖)(l) + 10Na(s) → 2CH₂ONa(CHONa)₄CHO(l) + 5H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0282 NOREACT   C₆H₆(l) + Br₂(l) + Fe(s) → C₆H₅Br(l) + HBr(g) + Fe(s) [FeBr3] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0285 NOREACT   C₂H₅OH(l) + H₂SO₄(l) → CH₂=CH₂(g) + H₂O(l) + H₂SO₄(l) [浓硫酸-170℃] | C2H5OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0286 NOREACT   C₂H₅OH(l) + 2H₂SO₄(l) → 2C(s) + 5H₂O(l) + 2SO₂(g) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0287 NOREACT   2C₂H₅OH(l) + H₂SO₄(l) → CH₃CH₂OCH₂CH₃(g) + H₂O(l) + H₂SO₄(l) [浓硫酸-140℃] | C2H5OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0288 NOREACT   2CH₃COOH(l) + Fe(s) → Fe(CH₃COO)₂(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0292 NOREACT   C₆H₁₂O₆(葡萄糖)(l) + 2Ag(NH₃)₂OH(l) → C₅H₁₁O₅COONH₄(l) + 3NH₃(g) + 2Ag(s) + H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0294 NOREACT   Cu₂(OH)₂CO₃(s) + 4H⁺ → 2Cu²⁺ + 3H₂O(l) + CO₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0295 NOREACT   Cu₂(OH)₂CO₃(s) + 4CH₃COOH(l) → 2(CH₃COO)₂Cu(l) + 3H₂O(l) + CO₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0296 NOREACT   10C₇H₇O₄N(l) + HClO(l) → C₇₀H₇₁O₄₁N₁₀Cl(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0298 NOREACT   CH₂O(l) + 4Ag(NH₃)₂OH(l) → (NH₄)₂CO₃(l) + 4Ag(s) + 4NH₃(g) + 2H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0299 NOREACT   CH₃CHO(l) + 2Cu(OH)₂(s) + NaOH(l) → CH₃COONa(l) + Cu₂O(s) + 3H₂O(l) [△] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0300 NOREACT   C₆H₆(l) + HNO₃(l) + H₂SO₄(l) → C₆H₅NO₂(l) + H₂O(l) + H₂SO₄(l) [H2SO4(浓)-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0301 NOREACT   C₆H₆(l) + 2HNO₃(l) + H₂SO₄(l) → C₆H₄(NO₂)₂(l) + 2H₂O(l) + H₂SO₄(l) [H2SO4(浓)-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0302 NOREACT   C₆H₅NO₂(l) + HNO₃(l) + H₂SO₄(l) → C₆H₄(NO₂)₂(l) + H₂O(l) + H₂SO₄(l) [H2SO4(浓)-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0303 NOREACT   C₆H₆(l) + H₂SO₄(l) → C₆H₅SO₃H + H₂O [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0304 NOREACT   CH₃CH₂Br(l) + NaOH(l) + C₂H₅OH(l) → CH₂=CH₂(g) + NaBr(l) + H₂O(l) + C₂H₅OH(l) [C2H5OH-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0305 NOREACT   CH₃CH₂Br(l) + NaOH(l) + H₂O(l) → C₂H₅OH(l) + NaBr(l) + H₂O(l) [H2O-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0306 NOREACT   CH₃CHO(l) + 2Ag(NH₃)₂OH(l) → H₂O(l) + 2Ag(s) + 3NH₃(l) + CH₃COONH₄(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0307 NOREACT   C₆H₅ONa(l) + CO₂(g) + H₂O(l) → C₆H₅OH(l) + NaHCO₃(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0308 NOREACT   6C₆H₅OH(l) + FeCl₃(l) → H₃[Fe(C₆H₅O)₆](l) + 3HCl(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0309 NOREACT   C₆H₅OH(l) + 3Br₂(l) → C₆H₃Br₃O(s) + 3HBr(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0310 NOREACT   C₆H₅ONa(l) + CH₃COOH(l) → C₆H₅OH(l) + CH₃COONa(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0312 NOREACT   2Cu²⁺ + 4Cl⁻ → Cu₂Cl₄(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0314 NOREACT   Cu₂Cl₄(l) + 4H₂O(l) → 2Cu(OH)₂(s) + 4HCl(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0315 NOREACT   C₂₀H₁₉N₃(l) + H₂O₂(l) → C₂₀H₂₁O₂N₃(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0316 UNKNOWN   C6H5O7!1 + 3H⁺ → C₆H₈O₇(l) [] | 无法解析: C6H5O7!1
+   nb-rxn-0318 NOREACT   2C₆H₈O₇(l) + 3CaCO₃(s) → (C₆H₅O₇)₂Ca₃(s) + 3CO₂(g) + 3H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0320 NOREACT   C₂H₅OH(l) → 2CO₂(g) + 3H₂O(g) [点燃] | C2H5OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0322 NOREACT   C₆H₅OH(l) + Na₂CO₃(l) → C₆H₅ONa(l) + NaHCO₃(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0323 NOREACT   C₆H₅OH(l) + Na₂CO₃(l) → C₆H₅ONa(l) + NaHCO₃(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0324 NOREACT   CH₃COOCH₂CH₃(l) + H₂O(l) + H₂SO₄(l) ⇌ CH₃COOH(l) + C₂H₅OH(l) + H₂SO₄(l) [H2SO4-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0325 NOREACT   C₁₂H₂₂O₁₁(麦芽糖)(l) + 2Cu(OH)₂(s) + NaOH(l) → C₁₂H₂₁O₁₂Na(l) + Cu₂O(s) + 3H₂O(l) [△] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0331 NOREACT   C₆H₅OH(l) + NaOH(l) → C₆H₅ONa(l) + H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0332 NOREACT   C₆H₅ONa(l) + HCl(l) → C₆H₅OH(l) + NaCl(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0333 NOREACT   CH₃CH₂CH₂CH₂Br(l) + NaOH(l) + C₂H₅OH(l) → CH₃CH₂CH=CH₂(g) + NaBr(l) + H₂O(l) + C₂H₅OH(l) [C2H5OH-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0334 UNKNOWN   CH₃CH₂CH=CH₂(g) + 2KMnO₄(l) + 3H₂SO₄(l) → CH₃CH₂COOH(l) + CO₂(g) + K₂SO₄(l) + 2MnSO₄(l) + 4H₂O(l) [] | 无法解析: CH3CH2CH=CH2
+   nb-rxn-0337 NOREACT   CH₃CH₂CH₂Br(l) + NaOH(l) + H₂O(l) → CH₃CH₂CH₂OH(l) + NaBr(l) + H₂O(l) [H2O-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0340 UNKNOWN   CH₂=CH(CH₂)₃CH₃(l) + Br₂(l) → BrCH₂CHBr(CH₂)₃CH₃(l) [] | 无法解析: CH2=CH(CH2)3CH3
+   nb-rxn-0341 UNKNOWN   CH₂=CH(CH₂)₃CH₃(l) + 2KMnO₄(l) + 3H₂SO₄(l) → CH₃(CH₂)₃COOH(l) + CO₂(g) + K₂SO₄(l) + 2MnSO₄(l) + 4H₂O(l) [] | 无法解析: CH2=CH(CH2)3CH3
+   nb-rxn-0342 NOREACT   CH₃CH₂CH₂CH₂Br(l) + NaOH(l) + H₂O(l) → CH₃CH₂CH₂CH₂OH(l) + NaBr(l) + H₂O(l) [H2O-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0347 NOREACT   CH₃CH₂CHO(l) + 2Cu(OH)₂(s) + NaOH(l) → CH₃CH₂COONa(l) + Cu₂O(s) + 3H₂O(l) [△] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0348 NOREACT   C₉H₈O₄(l) + H₂O(l) + H₂SO₄(l) ⇌ C₇H₆O₃(l) + CH₃COOH(l) + H₂SO₄(l) [H2SO4-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0349 NOREACT   3C₇H₆O₃(l) + FeCl₃(l) → Fe(C₇H₅O₃)₃(l) + 3HCl(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0353 NOREACT   5CH₃CHO(l) + 2KMnO₄(l) + 3H₂SO₄(l) → 5CH₃COOH(l) + K₂SO₄(l) + 2MnSO₄(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0354 NOREACT   3CH₃CHO(l) + 2KMnO₄(l) + NaOH(l) → 2CH₃COOK(l) + CH₃COONa(l) + 2MnO₂(s) + 2H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0355 NOREACT   CH₃CHO(l) + Br₂(l) + H₂O(l) → CH₃COOH(l) + 2HBr(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0361 NOREACT   CH₃CH₂CHO(l) + Br₂(l) + H₂O(l) → CH₃CH₂COOH(l) + 2HBr(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0373 NOREACT   2CH₃COOH(l) + Zn(s) → (CH₃COO)₂Zn(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0375 NOREACT   CH₃COCH₃(l) + 3I₂(l) + 4NaOH(l) → CHI₃(s) + CH₃COONa(l) + 3NaI(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0376 NOREACT   CH₃CHO(g) + 3I₂(l) + 4NaOH(l) → CHI₃(s) + HCOONa(l) + 3NaI(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0377 NOREACT   CH₃CHO(l) + 3I₂(l) + 4NaOH(l) → CHI₃(s) + HCOONa(l) + 3NaI(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0378 NOREACT   C₂H₅OH(l) + I₂(l) + 2NaOH(l) → CH₃CHO(l) + 2NaI(l) + 2H₂O(l) [△] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0379 NOREACT   CH₃COCH₃(l) + 3Br₂(l) + 4NaOH(l) → CHBr₃(l) + CH₃COONa(l) + 3NaBr(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0380 NOREACT   CH₃CHO(g) + 3Br₂(l) + 4NaOH(l) → CHBr₃(l) + HCOONa(l) + 3NaBr(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0381 NOREACT   CH₃CHO(l) + 3Br₂(l) + 4NaOH(l) → CHBr₃(l) + HCOONa(l) + 3NaBr(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0382 NOREACT   C₂H₅OH(l) + 2Br₂(l) + NaOH(l) → ? CH₃CHO + ? NaBr + ? H₂O [△] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0383 NOREACT   CH₃COCH₃(l) + 3Cl₂(g) + 4NaOH(l) → CHCl₃(l) + CH₃COONa(l) + 3NaCl(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0384 NOREACT   CH₃CHO(g) + 3Cl₂(g) + 4NaOH(l) → CHCl₃(l) + HCOONa(l) + 3NaCl(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0385 NOREACT   CH₃CHO(l) + 3Cl₂(g) + 4NaOH(l) → CHCl₃(l) + HCOONa(l) + 3NaCl(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0386 NOREACT   C₂H₅OH(l) + Cl₂(g) + 2NaOH(l) → CH₃CHO(l) + 2NaCl(l) + 2H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0387 NOREACT   CHI₃(l) + 4NaOH(l) → HCOONa(l) + 3NaI(l) + 2H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0388 NOREACT   CHBr₃(l) + 4NaOH(l) → HCOONa(l) + 3NaBr(l) + 2H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0389 NOREACT   CHCl₃(l) + 4NaOH(l) → HCOONa(l) + 3NaCl(l) + 2H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0390 NOREACT   CHI₃(s) + 4NaOH(l) → HCOONa(l) + 3NaI(l) + 2H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0393 WRONG     ClO⁻ + 3I⁻ + H₂O(l) → I₃⁻ + Cl⁻ + 2OH⁻ [] | 预测=Cl-+I2+KOH+NaCl+OH-
+   nb-rxn-0394 NOREACT   C₆H₅COOH(l) + C₆H₅ONa(l) → C₆H₅COONa(l) + C₆H₅OH(s) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0397 NOREACT   C₂H₄(s) + 3O₂(g) → 2CO₂(g) + 2H₂O(l) [点燃] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0399 WRONG     Cu²⁺ + 2Cl⁻ + 2H₂O(l) → Cu(OH)₂(s) + 2HCl(g) [] | 预测=CuSO4·5H2O
+   nb-rxn-0400 NOREACT   CuSO₄(l) + 4NaCl(l) → Na₂[CuCl₄](l) + Na₂SO₄(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0401 NOREACT   0C₆H₅OH(s) + H₂O(l) → 0Phenol(l) + H₂O(l) [] | C6H5OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0402 NOREACT   CuSO₄(l) + 3NaBr(l) → Na[CuBr₃](l) + Na₂SO₄(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0403 NOREACT   CuSO₄(l) + 4CH₃COONa(l) → Na₂[Cu(CH₃COO)₄](l) + Na₂SO₄(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0404 NOREACT   Cu(OH)₂(s) + 2NaOH(l) → Na₂[Cu(OH)₄](l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0406 NOREACT   CH₄(g) + 4CuO(s) → 4Cu(s) + CO₂(g) + 2H₂O(g) [高温] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0407 NOREACT   2C₆H₅COOH(l) + Fe(s) → Fe(C₆H₅COO)₂(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0408 NOREACT   2C₆H₅COOH(l) + Mg(s) → Mg(C₆H₅COO)₂(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0409 NOREACT   2C₆H₅COOH(l) + Zn(s) → Zn(C₆H₅COO)₂(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0412 NOREACT   CH₃CHClCH₃(l) + NaOH(l) + C₂H₅OH(l) → CH₃CH=CH₂(g) + NaCl(l) + H₂O(l) + C₂H₅OH(l) [C2H5OH-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0413 NOREACT   CH₃CHClCH₃(l) + NaOH(l) + H₂O(l) → CH₃CHOHCH₃(l) + NaCl(l) + H₂O(l) [H2O-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0414 NOREACT   CH₃CH₂CH₂Br(l) + NaOH(l) + C₂H₅OH(l) → CH₃CH=CH₂(g) + NaBr(l) + H₂O(l) + C₂H₅OH(l) [C2H5OH-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0415 NOREACT   C₂H₂(g) + 2Ag(NH₃)₂OH(l) → Ag₂C₂(s) + 4NH₃(g) + 2H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0416 NOREACT   CaCO₃(s) + H₂C₂O₄(l) → CaC₂O₄(s) + H₂O(l) + CO₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0418 NOREACT   5CH₃CH₂CH₂OH(l) + 4KMnO₄(l) + 6H₂SO₄(l) → 5CH₃CH₂COOH(l) + 4MnSO₄(l) + 11H₂O(l) + 2K₂SO₄(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0419 NOREACT   CH₃CH₂CH₂OH(l) + H₂SO₄(l) → CH₃CH=CH₂(g) + H₂O(l) + H₂SO₄(l) [浓硫酸-△] | CH3CH2CH2OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0420 NOREACT   CH₃CH₂CH₂OH(l) + 3H₂SO₄(l) → 3C(s) + 7H₂O(l) + 3SO₂(g) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0421 NOREACT   2CH₃CH₂CH₂OH(l) + H₂SO₄(l) → CH₃CH₂CH₂OCH₂CH₂CH₃(l) + H₂O(l) + H₂SO₄(l) [浓硫酸-△] | CH3CH2CH2OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0422 NOREACT   CH₃CH₂CH₂OH(l) + CuO(s) → CH₃CH₂CHO(g) + Cu(s) + H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0423 NOREACT   5CH₃CH₂CH₂CH₂OH(l) + 4KMnO₄(l) + 6H₂SO₄(l) → 5CH₃CH₂CH₂COOH(l) + 4MnSO₄(l) + 11H₂O(l) + 2K₂SO₄(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0424 NOREACT   CH₃CH₂CH₂CH₂OH(l) + H₂SO₄(l) → CH₃CH₂CH=CH₂(g) + H₂O(l) + H₂SO₄(l) [浓硫酸-△] | CH3CH2CH2CH2OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0425 NOREACT   CH₃CH₂CH₂CH₂OH(l) + 4H₂SO₄(l) → 4C(s) + 9H₂O(l) + 4SO₂(g) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0426 NOREACT   2CH₃CH₂CH₂CH₂OH(l) + H₂SO₄(l) → CH₃CH₂CH₂CH₂OCH₂CH₂CH₂CH₃(l) + H₂O(l) + H₂SO₄(l) [浓硫酸-△] | CH3CH2CH2CH2OH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0427 NOREACT   CH₃CH₂CH₂CH₂OH(l) + CuO(s) → CH₃CH₂CH₂CHO(g) + Cu(s) + H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0428 NOREACT   5CH₂O(l) + 4KMnO₄(l) + 6H₂SO₄(l) → 2K₂SO₄(l) + 4MnSO₄(l) + 11H₂O(l) + 5CO₂(g) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0429 NOREACT   CH₂O(l) + 4Cu(OH)₂(s) + 2NaOH(l) → Na₂CO₃(l) + 2Cu₂O(s) + 6H₂O(l) [△] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0430 NOREACT   2CH₂O(l) + NaOH(l) → HCOONa(l) + CH₃OH(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0431 NOREACT   CH₃CH₂CHO(l) + 2Ag(NH₃)₂OH(l) → H₂O(l) + 2Ag(s) + 3NH₃(l) + CH₃CH₂COONH₄(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0432 NOREACT   5CH₃CH₂CHO(l) + 2KMnO₄(l) + 3H₂SO₄(l) → 5CH₃CH₂COOH(l) + K₂SO₄(l) + 2MnSO₄(l) + 3H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0433 NOREACT   C₅₇H₁₁₀O₆(l) + 3NaOH(l) → C₃H₈O₃(l) + 3C₁₇H₃₅COONa(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0434 NOREACT   C₅₇H₁₁₀O₆(s) + 3NaOH(l) → C₃H₈O₃(l) + 3C₁₇H₃₅COONa(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0435 NOREACT   C₅₇H₁₁₀O₆(l) + 3KOH(l) → C₃H₈O₃(l) + 3C₁₇H₃₅COOK(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0436 NOREACT   C₅₇H₁₁₀O₆(s) + 3KOH(l) → C₃H₈O₃(l) + 3C₁₇H₃₅COOK(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0442 NOREACT   C₆H₈O₇(s) + 3NaOH(l) → C₆H₅O₇Na₃(l) + 3H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0443 NOREACT   C₆H₈O₇(l) + 3NaOH(l) → C₆H₅O₇Na₃(l) + 3H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0444 NOREACT   2C₆H₈O₇(s) + 3Ca(OH)₂(l) → (C₆H₅O₇)₂Ca₃(s) + 6H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0445 NOREACT   2C₆H₈O₇(l) + 3Ca(OH)₂(l) → (C₆H₅O₇)₂Ca₃(s) + 6H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0448 NOREACT   C₆H₈O₆(s) + I₂(l) → C₆H₆O₆(l) + 2HI(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0449 NOREACT   C₆H₈O₆(l) + I₂(l) → C₆H₆O₆(l) + 2HI(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0450 NOREACT   5C₆H₈O₆(l) + 2KMnO₄(l) → 2C₆H₇O₆K(l) + 2MnO₂(s) + 3C₆H₆O₆(l) + 4H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0451 NOREACT   C₆H₈O₆(l) + 4MnO₄⁻ + 12H⁺ → 6CO₂(g) + 4Mn²⁺ + 10H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0452 NOREACT   2C₆H₈O₆(s) + O₂(g) → 2C₆H₆O₆(s) + 2H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0453 NOREACT   2C₆H₈O₆(l) + O₂(g) → 2C₆H₆O₆(l) + 2H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0454 NOREACT   C₆H₈O₆(l) + HCO₃⁻ → C₆H₇O₆⁻ + CO₂(g) + H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0455 NOREACT   C₆H₈O₆(l) + CO₃²⁻ → C₆H₇O₆⁻ + HCO₃⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0456 NOREACT   C₆H₈O₆(l) + 2Fe³⁺ → C₆H₆O₆(l) + 2Fe²⁺ + 2H⁺ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0457 NOREACT   C₆H₈O₆(l) + OH⁻ → C₆H₇O₆⁻ + H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0458 NOREACT   C₆H₈O₆(l) + NaOH(l) → C₆H₇O₆Na(l) + H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0459 NOREACT   2C₆H₈O₆(l) + 2Na(s) → 2C₆H₇O₆Na(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0460 NOREACT   2C₆H₈O₆(l) + Mg(s) → (C₆H₇O₆)₂Mg(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0464 NOREACT   C₈H₁₈(异辛烷)(l) → 8CO₂(g) + 9H₂O(g) [点燃] | C8H18 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0465 NOREACT   C₁₀H₂₂(l) → 10CO₂(g) + 11H₂O(g) [点燃] | C10H22 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0466 NOREACT   C₁₃H₂₈(l) → 13CO₂(g) + 14H₂O(g) [点燃] | C13H28 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0467 NOREACT   C₁₇H₃₆(l) → 17CO₂(g) + 18H₂O(g) [点燃] | C17H36 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0468 NOREACT   3C₆H₁₂O₆(葡萄糖)(s) + KClO₃(s) → 3C₆H₁₂O₇(s) + KCl(s) [浓硫酸] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0469 NOREACT   3C₆H₁₂O₆(葡萄糖)(s) + KClO₃(s) → 3C₆H₁₂O₇(s) + KCl(s) [高温] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0477 WRONG     4Fe(s) + 3O₂(g) → 2Fe₂O₃(s) [] | 预测=Fe3O4
+   nb-rxn-0487 WRONG     3FeCl₂(l) + 6HNO₃(l) → 2FeCl₃(l) + Fe(NO₃)₃(l) + 3NO₂(g) + 3H₂O(l) [] | 预测=Fe(NO3)3+Fe3++FeCl3+H2O+NO
+   nb-rxn-0488 NOREACT   Fe(NO₃)₃(l) + 3HCl(l) → FeCl₃(l) + 3HNO₃(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0497 WRONG     4Fe(OH)₂(s) + O₂(g) → 2Fe₂O₃(s) + 4H₂O(l) [△] | 预测=Fe(OH)3
+   nb-rxn-0511 NOREACT   Fe³⁺ + H₂O(l) → FeOH²⁺ + H⁺ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0514 WRONG     2Fe(SCN)₃(l) + Fe(s) → 3Fe²⁺ + 6SCN⁻ [] | 预测=Fe(SCN)2+Fe2+
+   nb-rxn-0541 NOREACT   2Fe²⁺ + 2I₂(l) → 2Fe³⁺ + I⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0545 NOREACT   Fe³⁺ + 3H₂O(l) → Fe(OH)₃(胶体)(l) + 3H⁺ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0557 UNKNOWN   FeSpinach(l) → FeSO₄(l) [] | 无法解析: FeSpinach
+   nb-rxn-0558 UNKNOWN   FeSpinach(s) + 3HNO₃(l) → Fe(NO₃)₃(l) [] | 无法解析: FeSpinach
+   nb-rxn-0559 UNKNOWN   3FeFungusColor(l) + 4HNO₃(l) → 3Fe³⁺ + 3NO₃⁻ + 2H₂O(l) + NO(g) + 3SO₄²⁻ [] | 无法解析: FeFungusColor
+   nb-rxn-0560 UNKNOWN   FeFungus(l) → FeFungusColor(l) [] | 无法解析: FeFungus
+   nb-rxn-0562 NOREACT   H₂O₂(l) + Na₂O₂(s) + C₂₀H₁₄O₄(l) → H₂O₂C₂₀H₁₄O₄(l) + Na₂O₂(s) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0563 NOREACT   H₂O₂(l) + C₂₀H₁₄O₄(l) → H₂O₂C₂₀H₁₄O₄(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0573 WRONG     H₂S(g) + 4NO₂(g) → 4NO(g) + H₂SO₄(l) [] | 预测=H2O+NO+SO3
+   nb-rxn-0575 WRONG     3H₂S(g) + 4O₃(g) → 3H₂SO₄(l) [] | 预测=H2O+O2+S+SO2
+   nb-rxn-0580 NOREACT   HCl(l) + NH₄NO₃(s) → NH₄Cl(s) + HNO₃(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0600 NOREACT   5H₂C₂O₄(l) + 2KMnO₄(l) + 3H₂SO₄(l) → 10CO₂(g) + 2MnSO₄(l) + K₂SO₄(l) + 8H₂O(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0602 WRONG     2HNO₃(l) + H₂S(g) → S(s) + 2NO₂(g) + 2H₂O(l) [] | 预测=H2O+H2SO4+NO2+SO42-
+   nb-rxn-0609 NOREACT   HClO(l) + C₇H₇O₄N(l) → C₇H₈O₅NCl(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0610 NOREACT   HClO(l) + C₂₀H₁₄O₄(l) → C₂₀H₁₅O₅Cl(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0611 NOREACT   HClO(l) + C₂₀H₁₉N₃(l) → C₂₀H₂₀N₃ClO(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0613 NOREACT   2HClO(l) → 2HCl(l) + O₂(g) [△] | HClO 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0615 NOREACT   HCO₃⁻ + H₂O(l) → H₂CO₃(l) + OH⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0620 WRONG     HPO₄²⁻ + H⁺ → H₂PO₄⁻ [] | 预测=H3PO4+NaCl
+   nb-rxn-0633 WRONG     H⁺ + S²⁻ → HS⁻ [] | 预测=H2S+NaCl
+   nb-rxn-0637 WRONG     H⁺ + SiO₃²⁻ → HSiO₃⁻ [] | 预测=H2SiO3+NaCl
+   nb-rxn-0639 NOREACT   H₂O(l) + SiO₃²⁻ ⇌ HSiO₃⁻ + OH⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0644 NOREACT   HAlO₂(l) + H₂O(l) → H⁺ + Al(OH)₄⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0645 WRONG     H⁺ + Al(OH)₄⁻ → HAlO₂(l) + H₂O(l) [] | 预测=Al(OH)3+Al3++AlCl3+H2O+NaCl
+   nb-rxn-0647 UNKNOWN   H⁺ + HC2O4!1 → H₂C₂O₄(l) [] | 无法解析: HC2O4!1
+   nb-rxn-0655 NOREACT   H₂C₂O₄(l) + H₂SO₄(l) → CO₂(g) + CO(g) + H₂O(l) + H₂SO₄(l) [浓硫酸] | H2C2O4 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0673 WRONG     H⁺ + NH₃(g) → NH₄⁺ [] | 预测=NH4Cl
+   nb-rxn-0681 NOREACT   H₂C₂O₄(l) + 2C₆H₅ONa(l) → Na₂C₂O₄(l) + 2C₆H₅OH(s) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0684 NOREACT   HCOOH(l) + C₆H₅ONa(l) → HCOONa(l) + C₆H₅OH(s) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0686 NOREACT   H₂C₂O₄(l) + Fe(s) → FeC₂O₄(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0687 NOREACT   H₂C₂O₄(l) + Mg(s) → MgC₂O₄(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0688 NOREACT   H₂C₂O₄(l) + Zn(s) → ZnC₂O₄(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0689 NOREACT   2HCOOH(l) + Fe(s) → Fe(HCOO)₂(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0690 NOREACT   2HCOOH(l) + Mg(s) → Mg(HCOO)₂(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0691 NOREACT   2HCOOH(l) + Zn(s) → Zn(HCOO)₂(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0693 NOREACT   HCOOH(l) + H₂SO₄(l) → CO(g) + H₂O(l) + H₂SO₄(l) [浓硫酸-80℃] | HCOOH 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0694 NOREACT   HCOOH(l) + H₂SO₄(l) → CO₂(g) + SO₂(g) + 2H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0695 NOREACT   HCOOH(l) + 2Cu(OH)₂(s) + 3NaOH(l) → Cu₂O(s) + CO₂(g) + 3H₂O(l) + 3NaOH(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0696 NOREACT   HCOOH(l) + 2Ag(NH₃)₂OH(l) → (NH₄)₂CO₃(l) + 2Ag(s) + 2NH₃(l) + H₂O(l) [△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0697 NOREACT   2HCOOH(l) + Cu(OH)₂(s) → Cu(HCOO)₂(l) + 2H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0698 NOREACT   HCOOH(l) + CH₃OH(l) + H₂SO₄(l) → HCOOCH₃(l) + H₂O(l) + H₂SO₄(l) [H2SO4(浓)-△] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0699 NOREACT   H₂O₂(l) + C₇H₇O₄N(l) → H₂O₂C₇H₇O₄N(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0700 NOREACT   H₃BO₃(l) + 3CH₃OH(l) + 3H₂SO₄(l) → B(OCH₃)₃(l) + 3H₂O(l) + 3H₂SO₄(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0701 NOREACT   H₃BO₃(l) + 3C₂H₅OH(l) + 3H₂SO₄(l) → B(OC₂H₅)₃(l) + 3H₂O(l) + 3H₂SO₄(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0702 NOREACT   H₃BO₃(s) + 3CH₃OH(l) + 3H₂SO₄(l) → B(OCH₃)₃(l) + 3H₂O(l) + 3H₂SO₄(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0703 NOREACT   H₃BO₃(s) + 3C₂H₅OH(l) + 3H₂SO₄(l) → B(OC₂H₅)₃(l) + 3H₂O(l) + 3H₂SO₄(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0707 WRONG     I⁻ + 6MnO₄⁻ + 6OH⁻ → 6MnO₄²⁻ + IO₃⁻ + 3H₂O(l) [] | 预测=H2O+IO3-+K2MnO4+KIO3+Na2MnO4
+   nb-rxn-0711 NOREACT   I₂(l) + I⁻ → I₃⁻ [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0721 WRONG     2K(s) + O₂(g) → K₂O₂(s) [△] | 预测=K2O+KO2
+   nb-rxn-0725 NOREACT   2K₂Cr₂O₇(l) + 8H₂SO₄(l) + 3C₂H₅OH(l) → 3CH₃COOH(l) + 2Cr₂(SO₄)₃(l) + 11H₂O(l) + 2K₂SO₄(l) [] | 未命中多反应物规律：特例表无此组合，且合并粒子池后无可发生的氧化还原反应
+   nb-rxn-0727 WRONG     K₂CO₃(l) + H⁺ → 2K⁺ + HCO₃⁻ [] | 预测=CO2+H2O+HCO3-+KCl+KHCO3
+   nb-rxn-0742 NOREACT   8KClO₃(s) + C₁₂H₂₂O₁₁(s) → 8KCl(s) + 12CO₂(g) + 11H₂O(g) [浓硫酸] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0745 NOREACT   8KClO₃(s) + C₁₂H₂₂O₁₁(s) → 8KCl(s) + 12CO₂(g) + 11H₂O(g) [高温] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0753 NOREACT   KI(OTHERS)₉(s) + 9H₂O(l) → KI(l) + 9OTHERS(s) + 9H₂O(l) [] | KI(OTHERS)9 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0754 NOREACT   KI(OTHERS)₉(s) → KI(s) + 9OTHERS(s) [] | KI(OTHERS)9 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0757 NOREACT   4KMnO₄(s) + 6H₂SO₄(l) → Mn₂O₇(l) + 2[MnO₃]HSO₄(s) + 4KHSO₄(l) + 3H₂O(l) [] | 混合后无沉淀、气体、弱电解质生成，也无氧化还原反应发生，各离子在溶液中大量共存
+   nb-rxn-0806 WRONG     Mn(s) + 4HNO₃(l) → Mn(NO₃)₂(l) + 2NO₂(g) + 2H₂O(l) [] | 预测=H2O+Mn(NO3)2+Mn2++NO
+   nb-rxn-0811 WRONG     Mg(s) + 2H₂SO₄(l) → MgSO₄(l) + SO₂(g) + 2H₂O(l) [] | 预测=H2+Mg2++MgSO4
+   nb-rxn-0813 WRONG     4Mg(s) + 10HNO₃(l) → 4Mg(NO₃)₂(l) + NH₄NO₃(l) + 3H₂O(l) [] | 预测=H2O+Mg(NO3)2+Mg2++NO
+   nb-rxn-0830 NOREACT   Mn₂O₇(l) + 3H₂SO₄(l) → (MnO₃)₂(H₃O)(HSO₄)₃(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0831 WRONG     3Mn₂O₇(l) → 6MnO₂(s) + 3O₂(g) + O₃(g) [] | 预测=MnO2+O2
+   nb-rxn-0832 WRONG     3Mn₂O₇(l) → 6MnO₂(s) + 3O₂(g) + O₃(g) [] | 预测=MnO2+O2
+   nb-rxn-0833 NOREACT   4Mn₂O₇(l) + 3CH₄(g) → 8MnO₂(s) + 6H₂O(l) + 3CO₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0839 NOREACT   Na₂O₂(s) + C₂₀H₁₄O₄(l) → Na₂O₂C₂₀H₁₄O₄(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0841 WRONG     Na₂O₂(s) + 2H₂O(l) → 2NaOH(l) + H₂O₂(l) [] | 预测=Na++NaOH+O2+OH-
+   nb-rxn-0857 NOREACT   2Na(s) + 2C₂H₅OH(l) → 2C₂H₅ONa(l) + H₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0863 NOREACT   NO₂(g) + 0C(s) → NO₂(C)₀(s) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0864 NOREACT   NO₂(C)₀(s) → NO₂(g) + 0C(s) [] | NO2(C)0 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0904 WRONG     Na₂CO₃(l) + H⁺ → 2Na⁺ + HCO₃⁻ [] | 预测=CO2+H2O+HCO3-+NaCl+NaHCO3
+   nb-rxn-0918 NOREACT   3NaHCO₃(s) + C₆H₈O₇(l) → C₆H₅O₇Na₃(l) + 3H₂O(l) + 3CO₂(g) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0925 WRONG     2NO₃⁻ + 2I⁻ + 4H⁺ → I₂(l) + 2H₂O(l) + 2NO₂(g) [] | 预测=H2O+I2+KNO3+NO
+   nb-rxn-0926 WRONG     Na₂O₂(s) + 3I⁻ + 2H₂O(l) → I₃⁻ + 2Na⁺ + 4OH⁻ [] | 预测=I2+KOH+Na++NaOH+OH-
+   nb-rxn-0928 NOREACT   Na[CuBr₃](l) + Na₂SO₄(l) → CuSO₄(l) + 3NaBr(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0929 NOREACT   Na₂[Cu(CH₃COO)₄](l) + Na₂SO₄(l) → CuSO₄(l) + 4CH₃COONa(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0930 NOREACT   Na₂[CuCl₄](l) + Na₂SO₄(l) → CuSO₄(l) + 4NaCl(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0931 NOREACT   Na₂[Cu(OH)₄](l) → Cu(OH)₂(s) + 2NaOH(l) [] | Na2[Cu(OH)4] 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0933 NOREACT   Na₄C₂O₆·3H₂O₂(s) → 2Na₂CO₃(s) + 3H₂O₂(l) [△] | Na4C2O6·3H2O2 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0934 NOREACT   Na₄C₂O₆·3H₂O₂(s) + H₂O(l) → 2Na₂CO₃(s) + 3H₂O₂(l) + H₂O(l) [H2O] | Na4C2O6·3H2O2 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0935 NOREACT   2Na₄C₂O₆·3H₂O₂(s) + H₂O(l) + MnO₂(s) → 4Na₂CO₃(l) + 3O₂(g) + 7H₂O(l) + MnO₂(s) [MnO2] | Na4C2O6·3H2O2 未收录分解反应规律（或缺少加热/催化条件）
+   nb-rxn-0936 NOREACT   2Na₄C₂O₆·3H₂O₂(s) + 4H₂SO₄(l) → 4Na₂SO₄(l) + 4CO₂(g) + 3O₂(g) + 10H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0937 NOREACT   2Na₄C₂O₆·3H₂O₂(s) + 8HCl(l) → 8NaCl(l) + 4CO₂(g) + 3O₂(g) + 10H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0938 NOREACT   Na₄C₂O₆·3H₂O₂(s) + 3Na₂SO₃(l) → 2Na₂CO₃(l) + 3Na₂SO₄(l) + 3H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0939 NOREACT   Na₂O₂(s) + C₇H₇O₄N(l) → Na₂O₂C₇H₇O₄N(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0962 UNKNOWN   0Phenol(l) + H₂O(l) → 0C₆H₅OH(s) + H₂O(l) [] | 无法解析: Phenol
+   nb-rxn-0963 UNKNOWN   0Phenol(l) + H₂O(l) → 0C₆H₅OH(l) + H₂O(l) [] | 无法解析: Phenol
+   nb-rxn-0966 WRONG     S(s) + 6HNO₃(l) → H₂SO₄(l) + 6NO₂(g) + 2H₂O(l) [] | 预测=H++H2O+H2SO4+NO+SO2+SO42-
+   nb-rxn-0981 NOREACT   3SO₂(g) + 3Ba(NO)₃(l) + 2H₂O(l) → 3BaSO₄(s) + 13NO(g) + 4HNO₃(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-0991 WRONG     4Zn(s) + 10HNO₃(l) → 4Zn(NO₃)₂(l) + NH₄NO₃(l) + 3H₂O(l) [] | 预测=H2O+NO+Zn(NO3)2+Zn2+
+   nb-rxn-1005 NOREACT   [Cu(NH₃)₄](OH)₂(l) + (NH₄)₂SO₄(l) + H₂O(l) + 2C₂H₅OH(l) → [Cu(NH₃)₄]SO₄·H₂O(s) + 2NH₃H₂O(l) + 2C₂H₅OH(l) [C2H5OH] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+   nb-rxn-1006 NOREACT   [Cu(NH₃)₄](OH)₂(l) + 4H₂O(l) → Cu(OH)₂(s) + 4NH₃H₂O(l) [] | 未命中任何反应规律：无氧化还原、复分解、双水解或特例反应条件
+
+明细已写入 E:\15引擎设计库\竞品覆盖测试\nb_coverage_results.json

@@ -1,0 +1,6 @@
+# 评估产物（可由脚本重新生成，体积大，不入库）
+*.json
+!requirements-none.json
+*.log
+shard*.json
+baseline/
